@@ -71,6 +71,27 @@ func (c *Client) Create(
 	return response.Body, nil
 }
 
+// Call this endpoint to fetch the details on a specified user.<br/>
+// <br/>
+// <b>Required scopes:</b>&nbsp;&nbsp;`user:read`
+func (c *Client) Get(
+	ctx context.Context,
+	organizationId kard.OrganizationId,
+	userId kard.UserId,
+	opts ...option.RequestOption,
+) (*kard.UserResponseObject, error) {
+	response, err := c.WithRawResponse.Get(
+		ctx,
+		organizationId,
+		userId,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
 // Call this endpoint to update the details on a specified user.<br/>
 //
 // <b>Required scopes:</b> `user:update`
@@ -104,27 +125,6 @@ func (c *Client) Delete(
 	opts ...option.RequestOption,
 ) (*kard.DeleteUserResponseObject, error) {
 	response, err := c.WithRawResponse.Delete(
-		ctx,
-		organizationId,
-		userId,
-		opts...,
-	)
-	if err != nil {
-		return nil, err
-	}
-	return response.Body, nil
-}
-
-// Call this endpoint to fetch the details on a specified user.<br/>
-// <br/>
-// <b>Required scopes:</b>&nbsp;&nbsp;`user:read`
-func (c *Client) Get(
-	ctx context.Context,
-	organizationId kard.OrganizationId,
-	userId kard.UserId,
-	opts ...option.RequestOption,
-) (*kard.UserResponseObject, error) {
-	response, err := c.WithRawResponse.Get(
 		ctx,
 		organizationId,
 		userId,

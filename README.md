@@ -1,6 +1,6 @@
 # Kard Go Library
 
-[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=https%3A%2F%2Fgithub.com%2FKardFinancial%2Fkard-go-sdk)
+[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=Kard%2FGo)
 
 The Kard Go library provides convenient access to the Kard APIs from Go.
 
@@ -21,7 +21,7 @@ The Kard Go library provides convenient access to the Kard APIs from Go.
 
 ## Reference
 
-A full reference for this library is available [here](https://github.com/KardFinancial/kard-go-sdk/blob/HEAD/./reference.md).
+A full reference for this library is available [here](./reference.md).
 
 ## Usage
 
@@ -51,9 +51,6 @@ func do() {
                 User: &kard.UserRequestData{
                     Id: "1234567890",
                     Attributes: &kard.UserRequestAttributes{
-                        ZipCode: kard.String(
-                            "11238",
-                        ),
                         EnrolledRewards: []kard.EnrolledRewardsType{
                             kard.EnrolledRewardsTypeCardlinked,
                         },
@@ -63,14 +60,34 @@ func do() {
                         HashedEmail: kard.String(
                             "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
                         ),
-                        PhoneNumber: kard.String(
-                            "+14155552671",
-                        ),
                         BirthYear: kard.String(
                             "1990",
                         ),
                         HistoricalTransactionsSent: kard.Bool(
                             true,
+                        ),
+                        PhoneNumbers: []*kard.PhoneNumber{
+                            &kard.PhoneNumber{
+                                Number: "+14155552671",
+                                Type: kard.PhoneNumberTypeMobile.Ptr(),
+                            },
+                            &kard.PhoneNumber{
+                                Number: "+12125550188",
+                                Type: kard.PhoneNumberTypeHome.Ptr(),
+                            },
+                        },
+                        PostalCodes: []*kard.PostalCode{
+                            &kard.PostalCode{
+                                Code: "11238",
+                                Type: kard.PostalCodeTypePhysical.Ptr(),
+                            },
+                            &kard.PostalCode{
+                                Code: "10028",
+                                Type: kard.PostalCodeTypeBilling.Ptr(),
+                            },
+                        },
+                        FederatedUserId: kard.String(
+                            "9876543210",
                         ),
                     },
                 },

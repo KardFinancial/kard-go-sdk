@@ -11,6 +11,52 @@ import (
 )
 
 var (
+	subscriptionRequestBodyFieldData = big.NewInt(1 << 0)
+)
+
+type SubscriptionRequestBody struct {
+	Data []*SubscriptionRequestUnion `json:"data" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (s *SubscriptionRequestBody) require(field *big.Int) {
+	if s.explicitFields == nil {
+		s.explicitFields = big.NewInt(0)
+	}
+	s.explicitFields.Or(s.explicitFields, field)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SubscriptionRequestBody) SetData(data []*SubscriptionRequestUnion) {
+	s.Data = data
+	s.require(subscriptionRequestBodyFieldData)
+}
+
+func (s *SubscriptionRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler SubscriptionRequestBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*s = SubscriptionRequestBody(body)
+	return nil
+}
+
+func (s *SubscriptionRequestBody) MarshalJSON() ([]byte, error) {
+	type embed SubscriptionRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
 	getSubscriptionsRequestFieldFilterEventName = big.NewInt(1 << 0)
 )
 
@@ -736,90 +782,6 @@ func (s *SubscriptionRequestAttributes) String() string {
 	return fmt.Sprintf("%#v", s)
 }
 
-var (
-	subscriptionRequestBodyFieldData = big.NewInt(1 << 0)
-)
-
-type SubscriptionRequestBody struct {
-	Data []*SubscriptionRequestUnion `json:"data" url:"data"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (s *SubscriptionRequestBody) GetData() []*SubscriptionRequestUnion {
-	if s == nil {
-		return nil
-	}
-	return s.Data
-}
-
-func (s *SubscriptionRequestBody) GetExtraProperties() map[string]interface{} {
-	if s == nil {
-		return nil
-	}
-	return s.extraProperties
-}
-
-func (s *SubscriptionRequestBody) require(field *big.Int) {
-	if s.explicitFields == nil {
-		s.explicitFields = big.NewInt(0)
-	}
-	s.explicitFields.Or(s.explicitFields, field)
-}
-
-// SetData sets the Data field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SubscriptionRequestBody) SetData(data []*SubscriptionRequestUnion) {
-	s.Data = data
-	s.require(subscriptionRequestBodyFieldData)
-}
-
-func (s *SubscriptionRequestBody) UnmarshalJSON(data []byte) error {
-	type unmarshaler SubscriptionRequestBody
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*s = SubscriptionRequestBody(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *s)
-	if err != nil {
-		return err
-	}
-	s.extraProperties = extraProperties
-	s.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (s *SubscriptionRequestBody) MarshalJSON() ([]byte, error) {
-	type embed SubscriptionRequestBody
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*s),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (s *SubscriptionRequestBody) String() string {
-	if s == nil {
-		return "<nil>"
-	}
-	if len(s.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(s); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", s)
-}
-
 type SubscriptionRequestUnion struct {
 	Type         string
 	Subscription *SubscriptionRequest
@@ -1293,90 +1255,6 @@ func (u *UpdateSubscriptionRequestAttributes) String() string {
 	return fmt.Sprintf("%#v", u)
 }
 
-var (
-	updateSubscriptionRequestBodyFieldData = big.NewInt(1 << 0)
-)
-
-type UpdateSubscriptionRequestBody struct {
-	Data *UpdateSubscriptionRequestUnion `json:"data" url:"data"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (u *UpdateSubscriptionRequestBody) GetData() *UpdateSubscriptionRequestUnion {
-	if u == nil {
-		return nil
-	}
-	return u.Data
-}
-
-func (u *UpdateSubscriptionRequestBody) GetExtraProperties() map[string]interface{} {
-	if u == nil {
-		return nil
-	}
-	return u.extraProperties
-}
-
-func (u *UpdateSubscriptionRequestBody) require(field *big.Int) {
-	if u.explicitFields == nil {
-		u.explicitFields = big.NewInt(0)
-	}
-	u.explicitFields.Or(u.explicitFields, field)
-}
-
-// SetData sets the Data field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UpdateSubscriptionRequestBody) SetData(data *UpdateSubscriptionRequestUnion) {
-	u.Data = data
-	u.require(updateSubscriptionRequestBodyFieldData)
-}
-
-func (u *UpdateSubscriptionRequestBody) UnmarshalJSON(data []byte) error {
-	type unmarshaler UpdateSubscriptionRequestBody
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*u = UpdateSubscriptionRequestBody(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *u)
-	if err != nil {
-		return err
-	}
-	u.extraProperties = extraProperties
-	u.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (u *UpdateSubscriptionRequestBody) MarshalJSON() ([]byte, error) {
-	type embed UpdateSubscriptionRequestBody
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*u),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (u *UpdateSubscriptionRequestBody) String() string {
-	if u == nil {
-		return "<nil>"
-	}
-	if len(u.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(u); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", u)
-}
-
 type UpdateSubscriptionRequestUnion struct {
 	Type         string
 	Subscription *UpdateSubscriptionRequest
@@ -1552,4 +1430,50 @@ func (u *UpdateSubscriptionsResponseObject) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", u)
+}
+
+var (
+	updateSubscriptionRequestBodyFieldData = big.NewInt(1 << 0)
+)
+
+type UpdateSubscriptionRequestBody struct {
+	Data *UpdateSubscriptionRequestUnion `json:"data" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (u *UpdateSubscriptionRequestBody) require(field *big.Int) {
+	if u.explicitFields == nil {
+		u.explicitFields = big.NewInt(0)
+	}
+	u.explicitFields.Or(u.explicitFields, field)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateSubscriptionRequestBody) SetData(data *UpdateSubscriptionRequestUnion) {
+	u.Data = data
+	u.require(updateSubscriptionRequestBodyFieldData)
+}
+
+func (u *UpdateSubscriptionRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler UpdateSubscriptionRequestBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*u = UpdateSubscriptionRequestBody(body)
+	return nil
+}
+
+func (u *UpdateSubscriptionRequestBody) MarshalJSON() ([]byte, error) {
+	type embed UpdateSubscriptionRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
 }

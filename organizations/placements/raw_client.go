@@ -32,53 +32,6 @@ func NewRawClient(options *core.RequestOptions) *RawClient {
 	}
 }
 
-func (r *RawClient) Create(
-	ctx context.Context,
-	// Unique identifier of the organization
-	organizationId string,
-	request *organizations.CreatePlacementRequestBody,
-	opts ...option.RequestOption,
-) (*core.Response[*organizations.PlacementFormatUnion], error) {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		r.baseURL,
-		"https://rewards-api.getkard.com",
-	)
-	endpointURL := internal.EncodeURL(
-		baseURL+"/v2/issuers/%v/placements",
-		organizationId,
-	)
-	headers := internal.MergeHeaders(
-		r.options.ToHeader(),
-		options.ToHeader(),
-	)
-	var response *organizations.PlacementFormatUnion
-	raw, err := r.caller.Call(
-		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodPost,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			Request:         request,
-			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(organizations.ErrorCodes),
-		},
-	)
-	if err != nil {
-		return nil, err
-	}
-	return &core.Response[*organizations.PlacementFormatUnion]{
-		StatusCode: raw.StatusCode,
-		Header:     raw.Header,
-		Body:       response,
-	}, nil
-}
-
 func (r *RawClient) List(
 	ctx context.Context,
 	// Unique identifier of the organization
@@ -126,6 +79,54 @@ func (r *RawClient) List(
 		return nil, err
 	}
 	return &core.Response[*organizations.PlacementListResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) Create(
+	ctx context.Context,
+	// Unique identifier of the organization
+	organizationId string,
+	request *organizations.CreatePlacementRequestBody,
+	opts ...option.RequestOption,
+) (*core.Response[*organizations.PlacementFormatUnion], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://rewards-api.getkard.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v2/issuers/%v/placements",
+		organizationId,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	headers.Add("Content-Type", "application/json")
+	var response *organizations.PlacementFormatUnion
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Request:         request,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(organizations.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*organizations.PlacementFormatUnion]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -212,6 +213,7 @@ func (r *RawClient) Update(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
+	headers.Add("Content-Type", "application/json")
 	var response *organizations.PlacementFormatUnion
 	raw, err := r.caller.Call(
 		ctx,
@@ -280,6 +282,54 @@ func (r *RawClient) Delete(
 		return nil, err
 	}
 	return &core.Response[*kard.DeleteResourceResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) CreateOnDemand(
+	ctx context.Context,
+	// Unique identifier of the organization
+	organizationId string,
+	request *organizations.CreateOnDemandPlacementRequestBody,
+	opts ...option.RequestOption,
+) (*core.Response[*organizations.OnDemandPlacementResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://rewards-api.getkard.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v2/issuers/%v/placements/onDemand",
+		organizationId,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	headers.Add("Content-Type", "application/json")
+	var response *organizations.OnDemandPlacementResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Request:         request,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(organizations.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*organizations.OnDemandPlacementResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,

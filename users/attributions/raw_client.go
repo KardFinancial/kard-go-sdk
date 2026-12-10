@@ -54,6 +54,7 @@ func (r *RawClient) Create(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
+	headers.Add("Content-Type", "application/json")
 	var response *users.CreateAttributionResponse
 	raw, err := r.caller.Call(
 		ctx,

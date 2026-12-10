@@ -154,6 +154,29 @@ func TestOrganizationsChildrenGetWithWireMock(
 	VerifyRequestCount(t, "TestOrganizationsChildrenGetWithWireMock", "GET", "/v2/issuers/organizationId/children/childId", nil, 1)
 }
 
+func TestOrganizationsChildrenDeleteWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewClient(
+		option.WithBaseURL(WireMockBaseURL),
+	)
+	_, invocationErr := client.Organizations.Children.Delete(
+		context.TODO(),
+		"organizationId",
+		"childId",
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestOrganizationsChildrenDeleteWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestOrganizationsChildrenDeleteWithWireMock", "DELETE", "/v2/issuers/organizationId/children/childId", nil, 1)
+}
+
 func TestOrganizationsChildrenUpdateWithWireMock(
 	t *testing.T,
 ) {
@@ -181,27 +204,4 @@ func TestOrganizationsChildrenUpdateWithWireMock(
 
 	require.NoError(t, invocationErr, "Client method call should succeed")
 	VerifyRequestCount(t, "TestOrganizationsChildrenUpdateWithWireMock", "PATCH", "/v2/issuers/organizationId/children/childId", nil, 1)
-}
-
-func TestOrganizationsChildrenDeleteWithWireMock(
-	t *testing.T,
-) {
-	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
-	if WireMockBaseURL == "" {
-		WireMockBaseURL = "http://localhost:8080"
-	}
-	client := client.NewClient(
-		option.WithBaseURL(WireMockBaseURL),
-	)
-	_, invocationErr := client.Organizations.Children.Delete(
-		context.TODO(),
-		"organizationId",
-		"childId",
-		option.WithHTTPHeader(
-			http.Header{"X-Test-Id": []string{"TestOrganizationsChildrenDeleteWithWireMock"}},
-		),
-	)
-
-	require.NoError(t, invocationErr, "Client method call should succeed")
-	VerifyRequestCount(t, "TestOrganizationsChildrenDeleteWithWireMock", "DELETE", "/v2/issuers/organizationId/children/childId", nil, 1)
 }

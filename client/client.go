@@ -12,9 +12,10 @@ import (
 	core "github.com/KardFinancial/kard-go-sdk/v27/core"
 	files "github.com/KardFinancial/kard-go-sdk/v27/files"
 	internal "github.com/KardFinancial/kard-go-sdk/v27/internal"
-	client "github.com/KardFinancial/kard-go-sdk/v27/notifications/client"
+	issuersclient "github.com/KardFinancial/kard-go-sdk/v27/issuers/client"
+	notificationsclient "github.com/KardFinancial/kard-go-sdk/v27/notifications/client"
 	option "github.com/KardFinancial/kard-go-sdk/v27/option"
-	organizationsclient "github.com/KardFinancial/kard-go-sdk/v27/organizations/client"
+	client "github.com/KardFinancial/kard-go-sdk/v27/organizations/client"
 	ping "github.com/KardFinancial/kard-go-sdk/v27/ping"
 	transactions "github.com/KardFinancial/kard-go-sdk/v27/transactions"
 	usersclient "github.com/KardFinancial/kard-go-sdk/v27/users/client"
@@ -23,11 +24,12 @@ import (
 type Client struct {
 	Auth          *auth.Client
 	Files         *files.Client
-	Notifications *client.Client
-	Organizations *organizationsclient.Client
+	Organizations *client.Client
 	Ping          *ping.Client
 	Transactions  *transactions.Client
 	Users         *usersclient.Client
+	Notifications *notificationsclient.Client
+	Issuers       *issuersclient.Client
 
 	options *core.RequestOptions
 	baseURL string
@@ -73,11 +75,12 @@ func NewClient(opts ...option.RequestOption) *Client {
 	return &Client{
 		Auth:          auth.NewClient(options),
 		Files:         files.NewClient(options),
-		Notifications: client.NewClient(options),
-		Organizations: organizationsclient.NewClient(options),
+		Organizations: client.NewClient(options),
 		Ping:          ping.NewClient(options),
 		Transactions:  transactions.NewClient(options),
 		Users:         usersclient.NewClient(options),
+		Notifications: notificationsclient.NewClient(options),
+		Issuers:       issuersclient.NewClient(options),
 		options:       options,
 		baseURL:       options.BaseURL,
 		caller: internal.NewCaller(

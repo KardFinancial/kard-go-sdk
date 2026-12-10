@@ -10,12 +10,17 @@ import (
 
 var ErrorCodes internal.ErrorCodes = internal.ErrorCodes{
 	400: func(apiError *core.APIError) error {
-		return &kard.InvalidRequest{
+		return &kard.BadRequestError{
 			APIError: apiError,
 		}
 	},
 	401: func(apiError *core.APIError) error {
 		return &kard.UnauthorizedError{
+			APIError: apiError,
+		}
+	},
+	429: func(apiError *core.APIError) error {
+		return &kard.TooManyRequestsError{
 			APIError: apiError,
 		}
 	},
@@ -30,7 +35,7 @@ var ErrorCodes internal.ErrorCodes = internal.ErrorCodes{
 		}
 	},
 	404: func(apiError *core.APIError) error {
-		return &kard.DoesNotExistError{
+		return &kard.NotFoundError{
 			APIError: apiError,
 		}
 	},

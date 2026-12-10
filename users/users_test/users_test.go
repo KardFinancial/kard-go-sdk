@@ -93,9 +93,6 @@ func TestUsersCreateWithWireMock(
 				User: &kard.UserRequestData{
 					Id: "1234567890",
 					Attributes: &kard.UserRequestAttributes{
-						ZipCode: kard.String(
-							"11238",
-						),
 						EnrolledRewards: []kard.EnrolledRewardsType{
 							kard.EnrolledRewardsTypeCardlinked,
 						},
@@ -105,14 +102,34 @@ func TestUsersCreateWithWireMock(
 						HashedEmail: kard.String(
 							"a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
 						),
-						PhoneNumber: kard.String(
-							"+14155552671",
-						),
 						BirthYear: kard.String(
 							"1990",
 						),
 						HistoricalTransactionsSent: kard.Bool(
 							true,
+						),
+						PhoneNumbers: []*kard.PhoneNumber{
+							&kard.PhoneNumber{
+								Number: "+14155552671",
+								Type:   kard.PhoneNumberTypeMobile.Ptr(),
+							},
+							&kard.PhoneNumber{
+								Number: "+12125550188",
+								Type:   kard.PhoneNumberTypeHome.Ptr(),
+							},
+						},
+						PostalCodes: []*kard.PostalCode{
+							&kard.PostalCode{
+								Code: "11238",
+								Type: kard.PostalCodeTypePhysical.Ptr(),
+							},
+							&kard.PostalCode{
+								Code: "10028",
+								Type: kard.PostalCodeTypeBilling.Ptr(),
+							},
+						},
+						FederatedUserId: kard.String(
+							"9876543210",
 						),
 					},
 				},
@@ -132,6 +149,29 @@ func TestUsersCreateWithWireMock(
 	VerifyRequestCount(t, "TestUsersCreateWithWireMock", "POST", "/v2/issuers/organization-123/users", nil, 1)
 }
 
+func TestUsersGetWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewClient(
+		option.WithBaseURL(WireMockBaseURL),
+	)
+	_, invocationErr := client.Users.Get(
+		context.TODO(),
+		"organization-123",
+		"user-123",
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestUsersGetWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestUsersGetWithWireMock", "GET", "/v2/issuers/organization-123/users/user-123", nil, 1)
+}
+
 func TestUsersUpdateWithWireMock(
 	t *testing.T,
 ) {
@@ -147,9 +187,6 @@ func TestUsersUpdateWithWireMock(
 			User: &kard.UpdateUserRequestData{
 				Id: "1234567890",
 				Attributes: &kard.UpdateUserRequestAttributes{
-					ZipCode: kard.String(
-						"11238",
-					),
 					EnrolledRewards: []kard.EnrolledRewardsType{
 						kard.EnrolledRewardsTypeCardlinked,
 					},
@@ -159,11 +196,31 @@ func TestUsersUpdateWithWireMock(
 					HashedEmail: kard.String(
 						"a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
 					),
-					PhoneNumber: kard.String(
-						"+14155552671",
-					),
 					BirthYear: kard.String(
 						"1990",
+					),
+					PhoneNumbers: []*kard.PhoneNumber{
+						&kard.PhoneNumber{
+							Number: "+14155552671",
+							Type:   kard.PhoneNumberTypeMobile.Ptr(),
+						},
+						&kard.PhoneNumber{
+							Number: "+12125550188",
+							Type:   kard.PhoneNumberTypeHome.Ptr(),
+						},
+					},
+					PostalCodes: []*kard.PostalCode{
+						&kard.PostalCode{
+							Code: "11238",
+							Type: kard.PostalCodeTypePhysical.Ptr(),
+						},
+						&kard.PostalCode{
+							Code: "10028",
+							Type: kard.PostalCodeTypeBilling.Ptr(),
+						},
+					},
+					FederatedUserId: kard.String(
+						"9876543210",
 					),
 				},
 			},
@@ -204,27 +261,4 @@ func TestUsersDeleteWithWireMock(
 
 	require.NoError(t, invocationErr, "Client method call should succeed")
 	VerifyRequestCount(t, "TestUsersDeleteWithWireMock", "DELETE", "/v2/issuers/organization-123/users/user-123", nil, 1)
-}
-
-func TestUsersGetWithWireMock(
-	t *testing.T,
-) {
-	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
-	if WireMockBaseURL == "" {
-		WireMockBaseURL = "http://localhost:8080"
-	}
-	client := client.NewClient(
-		option.WithBaseURL(WireMockBaseURL),
-	)
-	_, invocationErr := client.Users.Get(
-		context.TODO(),
-		"organization-123",
-		"user-123",
-		option.WithHTTPHeader(
-			http.Header{"X-Test-Id": []string{"TestUsersGetWithWireMock"}},
-		),
-	)
-
-	require.NoError(t, invocationErr, "Client method call should succeed")
-	VerifyRequestCount(t, "TestUsersGetWithWireMock", "GET", "/v2/issuers/organization-123/users/user-123", nil, 1)
 }

@@ -285,7 +285,7 @@ var (
 type PhoneNumber struct {
 	// Phone number in E.164 format
 	Number string `json:"number" url:"number"`
-	// Kind of phone number. Inferred when omitted.
+	// Kind of phone number. Inferred when omitted, as described on `phoneNumbers`.
 	Type *PhoneNumberType `json:"type,omitempty" url:"type,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -379,6 +379,11 @@ func (p *PhoneNumber) String() string {
 	return fmt.Sprintf("%#v", p)
 }
 
+// Kind of phone number.
+// - MOBILE: the user's own mobile number. The most valuable type to send.
+// - HOME: a household-level number
+// - WORK: the user's work number
+// - OTHER: any other number belonging to the user
 type PhoneNumberType string
 
 const (
@@ -415,7 +420,7 @@ var (
 type PostalCode struct {
 	// 5-digit postal code
 	Code string `json:"code" url:"code"`
-	// Kind of postal code. Inferred when omitted.
+	// Kind of postal code. Inferred when omitted, as described on `postalCodes`.
 	Type *PostalCodeType `json:"type,omitempty" url:"type,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -509,6 +514,10 @@ func (p *PostalCode) String() string {
 	return fmt.Sprintf("%#v", p)
 }
 
+// Kind of postal code.
+// - PHYSICAL: the residential postal code where the user lives. The most valuable type to send.
+// - BILLING: the billing postal code on the user's account
+// - OTHER: any other postal code belonging to the user
 type PostalCodeType string
 
 const (
@@ -535,90 +544,6 @@ func (p PostalCodeType) Ptr() *PostalCodeType {
 }
 
 var (
-	updateUserObjectFieldData = big.NewInt(1 << 0)
-)
-
-type UpdateUserObject struct {
-	Data *UpdateUserRequestDataUnion `json:"data" url:"data"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (u *UpdateUserObject) GetData() *UpdateUserRequestDataUnion {
-	if u == nil {
-		return nil
-	}
-	return u.Data
-}
-
-func (u *UpdateUserObject) GetExtraProperties() map[string]interface{} {
-	if u == nil {
-		return nil
-	}
-	return u.extraProperties
-}
-
-func (u *UpdateUserObject) require(field *big.Int) {
-	if u.explicitFields == nil {
-		u.explicitFields = big.NewInt(0)
-	}
-	u.explicitFields.Or(u.explicitFields, field)
-}
-
-// SetData sets the Data field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UpdateUserObject) SetData(data *UpdateUserRequestDataUnion) {
-	u.Data = data
-	u.require(updateUserObjectFieldData)
-}
-
-func (u *UpdateUserObject) UnmarshalJSON(data []byte) error {
-	type unmarshaler UpdateUserObject
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*u = UpdateUserObject(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *u)
-	if err != nil {
-		return err
-	}
-	u.extraProperties = extraProperties
-	u.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (u *UpdateUserObject) MarshalJSON() ([]byte, error) {
-	type embed UpdateUserObject
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*u),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (u *UpdateUserObject) String() string {
-	if u == nil {
-		return "<nil>"
-	}
-	if len(u.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(u); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", u)
-}
-
-var (
 	updateUserRequestAttributesFieldEnrolledRewards            = big.NewInt(1 << 0)
 	updateUserRequestAttributesFieldZipCode                    = big.NewInt(1 << 1)
 	updateUserRequestAttributesFieldEmail                      = big.NewInt(1 << 2)
@@ -628,27 +553,38 @@ var (
 	updateUserRequestAttributesFieldHistoricalTransactionsSent = big.NewInt(1 << 6)
 	updateUserRequestAttributesFieldPhoneNumbers               = big.NewInt(1 << 7)
 	updateUserRequestAttributesFieldPostalCodes                = big.NewInt(1 << 8)
+	updateUserRequestAttributesFieldFederatedUserId            = big.NewInt(1 << 9)
 )
 
 type UpdateUserRequestAttributes struct {
 	// Rewards programs to enroll the user in. If an empty array is supplied, the user will not be enrolled in any programs.
 	EnrolledRewards []EnrolledRewardsType `json:"enrolledRewards" url:"enrolledRewards"`
-	// Zipcode of user
+	// Deprecated. Use `postalCodes` instead. Zipcode of user. Cannot be sent in the same request as `postalCodes`.
 	ZipCode *string `json:"zipCode,omitempty" url:"zipCode,omitempty"`
 	// Email address of user
 	Email *string `json:"email,omitempty" url:"email,omitempty"`
 	// Hashed email address of user (using SHA-256)
 	HashedEmail *string `json:"hashedEmail,omitempty" url:"hashedEmail,omitempty"`
-	// Phone number of user in E.164 format
+	// Deprecated. Use `phoneNumbers` instead. Phone number of user in E.164 format. Cannot be sent in the same request as `phoneNumbers`.
 	PhoneNumber *string `json:"phoneNumber,omitempty" url:"phoneNumber,omitempty"`
 	// Birth year of user
 	BirthYear *string `json:"birthYear,omitempty" url:"birthYear,omitempty"`
 	// Set to `true` to confirm that historical transactions have been sent for this user. This is a one-way flag: once `true` it cannot be set back to `false`, and a request attempting to do so is rejected.
 	HistoricalTransactionsSent *bool `json:"historicalTransactionsSent,omitempty" url:"historicalTransactionsSent,omitempty"`
-	// Phone numbers of user, up to 10. Sending the list replaces every number on file.
+	// Phone numbers of the user, up to 10, each in E.164 format. Replaces the deprecated `phoneNumber`, which cannot be sent in the same request.
+	//
+	// `type` is optional. When it is omitted, the first untyped number becomes `MOBILE` if the list has no `MOBILE` number, and every other untyped number becomes `OTHER`. The same number may appear under different types, but not twice under the same type.
+	//
+	// Sending the list replaces every phone number on file: omit it to leave them unchanged, or send `[]` to remove them all.
 	PhoneNumbers []*PhoneNumber `json:"phoneNumbers,omitempty" url:"phoneNumbers,omitempty"`
-	// Postal codes of user, up to 10. Sending the list replaces every postal code on file.
+	// Postal codes of the user, up to 10, each 5 digits. Replaces the deprecated `zipCode`, which cannot be sent in the same request. When a user has both, `postalCodes` takes precedence.
+	//
+	// `type` is optional. When it is omitted, the first untyped code becomes `PHYSICAL` if the list has no `PHYSICAL` code, and every other untyped code becomes `OTHER`. The same code may appear under different types, but not twice under the same type.
+	//
+	// Sending the list replaces every postal code on file: omit it to leave them unchanged, or send `[]` to remove them all.
 	PostalCodes []*PostalCode `json:"postalCodes,omitempty" url:"postalCodes,omitempty"`
+	// The id the parent organization uses for this user, when it differs from `id` (for example, a federated parent's customer ID on a child program's user). Not unique: several users can share one value. Omit on update to leave it unchanged.
+	FederatedUserId *string `json:"federatedUserId,omitempty" url:"federatedUserId,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -718,6 +654,13 @@ func (u *UpdateUserRequestAttributes) GetPostalCodes() []*PostalCode {
 		return nil
 	}
 	return u.PostalCodes
+}
+
+func (u *UpdateUserRequestAttributes) GetFederatedUserId() *string {
+	if u == nil {
+		return nil
+	}
+	return u.FederatedUserId
 }
 
 func (u *UpdateUserRequestAttributes) GetExtraProperties() map[string]interface{} {
@@ -795,6 +738,13 @@ func (u *UpdateUserRequestAttributes) SetPhoneNumbers(phoneNumbers []*PhoneNumbe
 func (u *UpdateUserRequestAttributes) SetPostalCodes(postalCodes []*PostalCode) {
 	u.PostalCodes = postalCodes
 	u.require(updateUserRequestAttributesFieldPostalCodes)
+}
+
+// SetFederatedUserId sets the FederatedUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateUserRequestAttributes) SetFederatedUserId(federatedUserId *string) {
+	u.FederatedUserId = federatedUserId
+	u.require(updateUserRequestAttributesFieldFederatedUserId)
 }
 
 func (u *UpdateUserRequestAttributes) UnmarshalJSON(data []byte) error {
@@ -1042,27 +992,34 @@ var (
 	userRequestAttributesFieldHistoricalTransactionsSent = big.NewInt(1 << 6)
 	userRequestAttributesFieldPhoneNumbers               = big.NewInt(1 << 7)
 	userRequestAttributesFieldPostalCodes                = big.NewInt(1 << 8)
+	userRequestAttributesFieldFederatedUserId            = big.NewInt(1 << 9)
 )
 
 type UserRequestAttributes struct {
 	// Rewards programs to enroll the user in. If an empty array is supplied, the user will not be enrolled in any programs.
 	EnrolledRewards []EnrolledRewardsType `json:"enrolledRewards" url:"enrolledRewards"`
-	// Zipcode of user
+	// Deprecated. Use `postalCodes` instead. Zipcode of user. Cannot be sent in the same request as `postalCodes`.
 	ZipCode *string `json:"zipCode,omitempty" url:"zipCode,omitempty"`
 	// Email address of user
 	Email *string `json:"email,omitempty" url:"email,omitempty"`
 	// Hashed email address of user (using SHA-256)
 	HashedEmail *string `json:"hashedEmail,omitempty" url:"hashedEmail,omitempty"`
-	// Phone number of user in E.164 format
+	// Deprecated. Use `phoneNumbers` instead. Phone number of user in E.164 format. Cannot be sent in the same request as `phoneNumbers`.
 	PhoneNumber *string `json:"phoneNumber,omitempty" url:"phoneNumber,omitempty"`
 	// Birth year of user
 	BirthYear *string `json:"birthYear,omitempty" url:"birthYear,omitempty"`
 	// Indicates whether historical transactions have been sent for this user
 	HistoricalTransactionsSent *bool `json:"historicalTransactionsSent,omitempty" url:"historicalTransactionsSent,omitempty"`
-	// Phone numbers of user, up to 10. Sending the list replaces every number on file.
+	// Phone numbers of the user, up to 10, each in E.164 format. Replaces the deprecated `phoneNumber`, which cannot be sent in the same request.
+	//
+	// `type` is optional. When it is omitted, the first untyped number becomes `MOBILE` if the list has no `MOBILE` number, and every other untyped number becomes `OTHER`. The same number may appear under different types, but not twice under the same type.
 	PhoneNumbers []*PhoneNumber `json:"phoneNumbers,omitempty" url:"phoneNumbers,omitempty"`
-	// Postal codes of user, up to 10. Sending the list replaces every postal code on file.
+	// Postal codes of the user, up to 10, each 5 digits. Replaces the deprecated `zipCode`, which cannot be sent in the same request. When a user has both, `postalCodes` takes precedence.
+	//
+	// `type` is optional. When it is omitted, the first untyped code becomes `PHYSICAL` if the list has no `PHYSICAL` code, and every other untyped code becomes `OTHER`. The same code may appear under different types, but not twice under the same type.
 	PostalCodes []*PostalCode `json:"postalCodes,omitempty" url:"postalCodes,omitempty"`
+	// The id the parent organization uses for this user, when it differs from `id` (for example, a federated parent's customer ID on a child program's user). Not unique: several users can share one value. Omit on update to leave it unchanged.
+	FederatedUserId *string `json:"federatedUserId,omitempty" url:"federatedUserId,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1132,6 +1089,13 @@ func (u *UserRequestAttributes) GetPostalCodes() []*PostalCode {
 		return nil
 	}
 	return u.PostalCodes
+}
+
+func (u *UserRequestAttributes) GetFederatedUserId() *string {
+	if u == nil {
+		return nil
+	}
+	return u.FederatedUserId
 }
 
 func (u *UserRequestAttributes) GetExtraProperties() map[string]interface{} {
@@ -1209,6 +1173,13 @@ func (u *UserRequestAttributes) SetPhoneNumbers(phoneNumbers []*PhoneNumber) {
 func (u *UserRequestAttributes) SetPostalCodes(postalCodes []*PostalCode) {
 	u.PostalCodes = postalCodes
 	u.require(userRequestAttributesFieldPostalCodes)
+}
+
+// SetFederatedUserId sets the FederatedUserId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UserRequestAttributes) SetFederatedUserId(federatedUserId *string) {
+	u.FederatedUserId = federatedUserId
+	u.require(userRequestAttributesFieldFederatedUserId)
 }
 
 func (u *UserRequestAttributes) UnmarshalJSON(data []byte) error {
@@ -1721,4 +1692,50 @@ func (u *UserResponseUnionNoData) validate() error {
 		}
 	}
 	return nil
+}
+
+var (
+	updateUserObjectFieldData = big.NewInt(1 << 0)
+)
+
+type UpdateUserObject struct {
+	Data *UpdateUserRequestDataUnion `json:"data" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (u *UpdateUserObject) require(field *big.Int) {
+	if u.explicitFields == nil {
+		u.explicitFields = big.NewInt(0)
+	}
+	u.explicitFields.Or(u.explicitFields, field)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateUserObject) SetData(data *UpdateUserRequestDataUnion) {
+	u.Data = data
+	u.require(updateUserObjectFieldData)
+}
+
+func (u *UpdateUserObject) UnmarshalJSON(data []byte) error {
+	type unmarshaler UpdateUserObject
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*u = UpdateUserObject(body)
+	return nil
+}
+
+func (u *UpdateUserObject) MarshalJSON() ([]byte, error) {
+	type embed UpdateUserObject
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
 }

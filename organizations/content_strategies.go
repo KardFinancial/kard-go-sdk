@@ -11,6 +11,53 @@ import (
 )
 
 var (
+	createContentStrategyRequestBodyFieldData = big.NewInt(1 << 0)
+)
+
+type CreateContentStrategyRequestBody struct {
+	// Content strategy data for creation
+	Data *CreateContentStrategyRequestData `json:"data" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CreateContentStrategyRequestBody) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateContentStrategyRequestBody) SetData(data *CreateContentStrategyRequestData) {
+	c.Data = data
+	c.require(createContentStrategyRequestBodyFieldData)
+}
+
+func (c *CreateContentStrategyRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreateContentStrategyRequestBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*c = CreateContentStrategyRequestBody(body)
+	return nil
+}
+
+func (c *CreateContentStrategyRequestBody) MarshalJSON() ([]byte, error) {
+	type embed CreateContentStrategyRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
 	listContentStrategiesRequestFieldFilterName = big.NewInt(1 << 0)
 	listContentStrategiesRequestFieldPageAfter  = big.NewInt(1 << 1)
 	listContentStrategiesRequestFieldPageSize   = big.NewInt(1 << 2)
@@ -248,8 +295,9 @@ func (c *ContentStrategyAttributes) String() string {
 var (
 	contentStrategyFiltersFieldCategories         = big.NewInt(1 << 0)
 	contentStrategyFiltersFieldCategoryExclusions = big.NewInt(1 << 1)
-	contentStrategyFiltersFieldMerchantExclusions = big.NewInt(1 << 2)
-	contentStrategyFiltersFieldOfferFeatures      = big.NewInt(1 << 3)
+	contentStrategyFiltersFieldMerchants          = big.NewInt(1 << 2)
+	contentStrategyFiltersFieldMerchantExclusions = big.NewInt(1 << 3)
+	contentStrategyFiltersFieldOfferFeatures      = big.NewInt(1 << 4)
 )
 
 type ContentStrategyFilters struct {
@@ -257,6 +305,8 @@ type ContentStrategyFilters struct {
 	Categories []string `json:"categories,omitempty" url:"categories,omitempty"`
 	// Merchant categories to exclude
 	CategoryExclusions []string `json:"categoryExclusions,omitempty" url:"categoryExclusions,omitempty"`
+	// Merchant IDs to include
+	Merchants []string `json:"merchants,omitempty" url:"merchants,omitempty"`
 	// Merchant IDs to exclude
 	MerchantExclusions []string `json:"merchantExclusions,omitempty" url:"merchantExclusions,omitempty"`
 	// Offer features to filter by
@@ -281,6 +331,13 @@ func (c *ContentStrategyFilters) GetCategoryExclusions() []string {
 		return nil
 	}
 	return c.CategoryExclusions
+}
+
+func (c *ContentStrategyFilters) GetMerchants() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Merchants
 }
 
 func (c *ContentStrategyFilters) GetMerchantExclusions() []string {
@@ -323,6 +380,13 @@ func (c *ContentStrategyFilters) SetCategories(categories []string) {
 func (c *ContentStrategyFilters) SetCategoryExclusions(categoryExclusions []string) {
 	c.CategoryExclusions = categoryExclusions
 	c.require(contentStrategyFiltersFieldCategoryExclusions)
+}
+
+// SetMerchants sets the Merchants field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ContentStrategyFilters) SetMerchants(merchants []string) {
+	c.Merchants = merchants
+	c.require(contentStrategyFiltersFieldMerchants)
 }
 
 // SetMerchantExclusions sets the MerchantExclusions field and marks it as non-optional;
@@ -821,92 +885,6 @@ func (c *CreateContentStrategyAttributes) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
-// Request body for creating a content strategy
-var (
-	createContentStrategyRequestBodyFieldData = big.NewInt(1 << 0)
-)
-
-type CreateContentStrategyRequestBody struct {
-	// Content strategy data for creation
-	Data *CreateContentStrategyRequestData `json:"data" url:"data"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (c *CreateContentStrategyRequestBody) GetData() *CreateContentStrategyRequestData {
-	if c == nil {
-		return nil
-	}
-	return c.Data
-}
-
-func (c *CreateContentStrategyRequestBody) GetExtraProperties() map[string]interface{} {
-	if c == nil {
-		return nil
-	}
-	return c.extraProperties
-}
-
-func (c *CreateContentStrategyRequestBody) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
-	}
-	c.explicitFields.Or(c.explicitFields, field)
-}
-
-// SetData sets the Data field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreateContentStrategyRequestBody) SetData(data *CreateContentStrategyRequestData) {
-	c.Data = data
-	c.require(createContentStrategyRequestBodyFieldData)
-}
-
-func (c *CreateContentStrategyRequestBody) UnmarshalJSON(data []byte) error {
-	type unmarshaler CreateContentStrategyRequestBody
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*c = CreateContentStrategyRequestBody(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *c)
-	if err != nil {
-		return err
-	}
-	c.extraProperties = extraProperties
-	c.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (c *CreateContentStrategyRequestBody) MarshalJSON() ([]byte, error) {
-	type embed CreateContentStrategyRequestBody
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*c),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (c *CreateContentStrategyRequestBody) String() string {
-	if c == nil {
-		return "<nil>"
-	}
-	if len(c.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(c); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", c)
-}
-
 // Content strategy data structure for creation
 var (
 	createContentStrategyRequestDataFieldAttributes = big.NewInt(1 << 0)
@@ -1200,92 +1178,6 @@ func (u *UpdateContentStrategyAttributes) String() string {
 	return fmt.Sprintf("%#v", u)
 }
 
-// Request body for updating a content strategy
-var (
-	updateContentStrategyRequestBodyFieldData = big.NewInt(1 << 0)
-)
-
-type UpdateContentStrategyRequestBody struct {
-	// Content strategy data for update
-	Data *UpdateContentStrategyRequestData `json:"data" url:"data"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (u *UpdateContentStrategyRequestBody) GetData() *UpdateContentStrategyRequestData {
-	if u == nil {
-		return nil
-	}
-	return u.Data
-}
-
-func (u *UpdateContentStrategyRequestBody) GetExtraProperties() map[string]interface{} {
-	if u == nil {
-		return nil
-	}
-	return u.extraProperties
-}
-
-func (u *UpdateContentStrategyRequestBody) require(field *big.Int) {
-	if u.explicitFields == nil {
-		u.explicitFields = big.NewInt(0)
-	}
-	u.explicitFields.Or(u.explicitFields, field)
-}
-
-// SetData sets the Data field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UpdateContentStrategyRequestBody) SetData(data *UpdateContentStrategyRequestData) {
-	u.Data = data
-	u.require(updateContentStrategyRequestBodyFieldData)
-}
-
-func (u *UpdateContentStrategyRequestBody) UnmarshalJSON(data []byte) error {
-	type unmarshaler UpdateContentStrategyRequestBody
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*u = UpdateContentStrategyRequestBody(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *u)
-	if err != nil {
-		return err
-	}
-	u.extraProperties = extraProperties
-	u.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (u *UpdateContentStrategyRequestBody) MarshalJSON() ([]byte, error) {
-	type embed UpdateContentStrategyRequestBody
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*u),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (u *UpdateContentStrategyRequestBody) String() string {
-	if u == nil {
-		return "<nil>"
-	}
-	if len(u.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(u); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", u)
-}
-
 // Content strategy data structure for update
 var (
 	updateContentStrategyRequestDataFieldAttributes = big.NewInt(1 << 0)
@@ -1386,4 +1278,51 @@ func (u *UpdateContentStrategyRequestData) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", u)
+}
+
+var (
+	updateContentStrategyRequestBodyFieldData = big.NewInt(1 << 0)
+)
+
+type UpdateContentStrategyRequestBody struct {
+	// Content strategy data for update
+	Data *UpdateContentStrategyRequestData `json:"data" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (u *UpdateContentStrategyRequestBody) require(field *big.Int) {
+	if u.explicitFields == nil {
+		u.explicitFields = big.NewInt(0)
+	}
+	u.explicitFields.Or(u.explicitFields, field)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateContentStrategyRequestBody) SetData(data *UpdateContentStrategyRequestData) {
+	u.Data = data
+	u.require(updateContentStrategyRequestBodyFieldData)
+}
+
+func (u *UpdateContentStrategyRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler UpdateContentStrategyRequestBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*u = UpdateContentStrategyRequestBody(body)
+	return nil
+}
+
+func (u *UpdateContentStrategyRequestBody) MarshalJSON() ([]byte, error) {
+	type embed UpdateContentStrategyRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
 }

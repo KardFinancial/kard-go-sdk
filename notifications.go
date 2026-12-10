@@ -11,6 +11,294 @@ import (
 )
 
 var (
+	attributionEventsFileAttributesFieldFileId               = big.NewInt(1 << 0)
+	attributionEventsFileAttributesFieldFileName             = big.NewInt(1 << 1)
+	attributionEventsFileAttributesFieldSizeBytes            = big.NewInt(1 << 2)
+	attributionEventsFileAttributesFieldLastModified         = big.NewInt(1 << 3)
+	attributionEventsFileAttributesFieldDownloadUrl          = big.NewInt(1 << 4)
+	attributionEventsFileAttributesFieldDownloadUrlExpiresAt = big.NewInt(1 << 5)
+)
+
+type AttributionEventsFileAttributes struct {
+	// The Files API record for this file. Dedupe on it, and use it to find the file in Get Files
+	// when you need a fresh download URL.
+	FileId string `json:"fileId" url:"fileId"`
+	// Name of the file, including its folder path.
+	FileName string `json:"fileName" url:"fileName"`
+	// Compressed size of the file in bytes.
+	SizeBytes int `json:"sizeBytes" url:"sizeBytes"`
+	// When the file was written.
+	LastModified time.Time `json:"lastModified" url:"lastModified"`
+	// Presigned GET URL for the gzipped JSON Lines file, valid for one hour. Use it exactly as returned;
+	// do not modify the URL, its query parameters or the method.
+	DownloadUrl string `json:"downloadUrl" url:"downloadUrl"`
+	// When `downloadUrl` expires. After that, get a fresh URL through Get Files.
+	DownloadUrlExpiresAt time.Time `json:"downloadUrlExpiresAt" url:"downloadUrlExpiresAt"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AttributionEventsFileAttributes) GetFileId() string {
+	if a == nil {
+		return ""
+	}
+	return a.FileId
+}
+
+func (a *AttributionEventsFileAttributes) GetFileName() string {
+	if a == nil {
+		return ""
+	}
+	return a.FileName
+}
+
+func (a *AttributionEventsFileAttributes) GetSizeBytes() int {
+	if a == nil {
+		return 0
+	}
+	return a.SizeBytes
+}
+
+func (a *AttributionEventsFileAttributes) GetLastModified() time.Time {
+	if a == nil {
+		return time.Time{}
+	}
+	return a.LastModified
+}
+
+func (a *AttributionEventsFileAttributes) GetDownloadUrl() string {
+	if a == nil {
+		return ""
+	}
+	return a.DownloadUrl
+}
+
+func (a *AttributionEventsFileAttributes) GetDownloadUrlExpiresAt() time.Time {
+	if a == nil {
+		return time.Time{}
+	}
+	return a.DownloadUrlExpiresAt
+}
+
+func (a *AttributionEventsFileAttributes) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AttributionEventsFileAttributes) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetFileId sets the FileId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AttributionEventsFileAttributes) SetFileId(fileId string) {
+	a.FileId = fileId
+	a.require(attributionEventsFileAttributesFieldFileId)
+}
+
+// SetFileName sets the FileName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AttributionEventsFileAttributes) SetFileName(fileName string) {
+	a.FileName = fileName
+	a.require(attributionEventsFileAttributesFieldFileName)
+}
+
+// SetSizeBytes sets the SizeBytes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AttributionEventsFileAttributes) SetSizeBytes(sizeBytes int) {
+	a.SizeBytes = sizeBytes
+	a.require(attributionEventsFileAttributesFieldSizeBytes)
+}
+
+// SetLastModified sets the LastModified field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AttributionEventsFileAttributes) SetLastModified(lastModified time.Time) {
+	a.LastModified = lastModified
+	a.require(attributionEventsFileAttributesFieldLastModified)
+}
+
+// SetDownloadUrl sets the DownloadUrl field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AttributionEventsFileAttributes) SetDownloadUrl(downloadUrl string) {
+	a.DownloadUrl = downloadUrl
+	a.require(attributionEventsFileAttributesFieldDownloadUrl)
+}
+
+// SetDownloadUrlExpiresAt sets the DownloadUrlExpiresAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AttributionEventsFileAttributes) SetDownloadUrlExpiresAt(downloadUrlExpiresAt time.Time) {
+	a.DownloadUrlExpiresAt = downloadUrlExpiresAt
+	a.require(attributionEventsFileAttributesFieldDownloadUrlExpiresAt)
+}
+
+func (a *AttributionEventsFileAttributes) UnmarshalJSON(data []byte) error {
+	type embed AttributionEventsFileAttributes
+	var unmarshaler = struct {
+		embed
+		LastModified         *internal.DateTime `json:"lastModified"`
+		DownloadUrlExpiresAt *internal.DateTime `json:"downloadUrlExpiresAt"`
+	}{
+		embed: embed(*a),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*a = AttributionEventsFileAttributes(unmarshaler.embed)
+	a.LastModified = unmarshaler.LastModified.Time()
+	a.DownloadUrlExpiresAt = unmarshaler.DownloadUrlExpiresAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AttributionEventsFileAttributes) MarshalJSON() ([]byte, error) {
+	type embed AttributionEventsFileAttributes
+	var marshaler = struct {
+		embed
+		LastModified         *internal.DateTime `json:"lastModified"`
+		DownloadUrlExpiresAt *internal.DateTime `json:"downloadUrlExpiresAt"`
+	}{
+		embed:                embed(*a),
+		LastModified:         internal.NewDateTime(a.LastModified),
+		DownloadUrlExpiresAt: internal.NewDateTime(a.DownloadUrlExpiresAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AttributionEventsFileAttributes) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+// Sent once for each attribution events file written for your organization, every 15 minutes while
+// events are flowing. The file holds the full event stream, not only the events the
+// List Attribution Events endpoint returns.
+var (
+	attributionEventsFileDataFieldId         = big.NewInt(1 << 0)
+	attributionEventsFileDataFieldAttributes = big.NewInt(1 << 1)
+)
+
+type AttributionEventsFileData struct {
+	// Unique identifier for this event. Stable across redeliveries of the same file.
+	Id         string                           `json:"id" url:"id"`
+	Attributes *AttributionEventsFileAttributes `json:"attributes" url:"attributes"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AttributionEventsFileData) GetId() string {
+	if a == nil {
+		return ""
+	}
+	return a.Id
+}
+
+func (a *AttributionEventsFileData) GetAttributes() *AttributionEventsFileAttributes {
+	if a == nil {
+		return nil
+	}
+	return a.Attributes
+}
+
+func (a *AttributionEventsFileData) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AttributionEventsFileData) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetId sets the Id field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AttributionEventsFileData) SetId(id string) {
+	a.Id = id
+	a.require(attributionEventsFileDataFieldId)
+}
+
+// SetAttributes sets the Attributes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AttributionEventsFileData) SetAttributes(attributes *AttributionEventsFileAttributes) {
+	a.Attributes = attributes
+	a.require(attributionEventsFileDataFieldAttributes)
+}
+
+func (a *AttributionEventsFileData) UnmarshalJSON(data []byte) error {
+	type unmarshaler AttributionEventsFileData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = AttributionEventsFileData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AttributionEventsFileData) MarshalJSON() ([]byte, error) {
+	type embed AttributionEventsFileData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AttributionEventsFileData) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
 	auditUpdateAttributesFieldStatus                = big.NewInt(1 << 0)
 	auditUpdateAttributesFieldAuditCode             = big.NewInt(1 << 1)
 	auditUpdateAttributesFieldMerchantName          = big.NewInt(1 << 2)
@@ -2152,6 +2440,8 @@ type NotificationDataUnion struct {
 	PushNotificationPlacementFile  *PushNotificationPlacementFileData
 	EmailNotificationPlacementFile *EmailNotificationPlacementFileData
 	PayoutReconciliationFile       *PayoutReconciliationFileData
+	AttributionEventsFile          *AttributionEventsFileData
+	UserTransferUpdate             *UserTransferUpdateData
 }
 
 func (n *NotificationDataUnion) GetType() string {
@@ -2217,6 +2507,20 @@ func (n *NotificationDataUnion) GetPayoutReconciliationFile() *PayoutReconciliat
 	return n.PayoutReconciliationFile
 }
 
+func (n *NotificationDataUnion) GetAttributionEventsFile() *AttributionEventsFileData {
+	if n == nil {
+		return nil
+	}
+	return n.AttributionEventsFile
+}
+
+func (n *NotificationDataUnion) GetUserTransferUpdate() *UserTransferUpdateData {
+	if n == nil {
+		return nil
+	}
+	return n.UserTransferUpdate
+}
+
 func (n *NotificationDataUnion) UnmarshalJSON(data []byte) error {
 	var unmarshaler struct {
 		Type string `json:"type"`
@@ -2277,6 +2581,18 @@ func (n *NotificationDataUnion) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		n.PayoutReconciliationFile = value
+	case "attributionEventsFile":
+		value := new(AttributionEventsFileData)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		n.AttributionEventsFile = value
+	case "userTransferUpdate":
+		value := new(UserTransferUpdateData)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		n.UserTransferUpdate = value
 	}
 	return nil
 }
@@ -2309,6 +2625,12 @@ func (n NotificationDataUnion) MarshalJSON() ([]byte, error) {
 	if n.PayoutReconciliationFile != nil {
 		return internal.MarshalJSONWithExtraProperty(n.PayoutReconciliationFile, "type", "payoutReconciliationFile")
 	}
+	if n.AttributionEventsFile != nil {
+		return internal.MarshalJSONWithExtraProperty(n.AttributionEventsFile, "type", "attributionEventsFile")
+	}
+	if n.UserTransferUpdate != nil {
+		return internal.MarshalJSONWithExtraProperty(n.UserTransferUpdate, "type", "userTransferUpdate")
+	}
 	return nil, fmt.Errorf("type %T does not define a non-empty union type", n)
 }
 
@@ -2321,6 +2643,8 @@ type NotificationDataUnionVisitor interface {
 	VisitPushNotificationPlacementFile(*PushNotificationPlacementFileData) error
 	VisitEmailNotificationPlacementFile(*EmailNotificationPlacementFileData) error
 	VisitPayoutReconciliationFile(*PayoutReconciliationFileData) error
+	VisitAttributionEventsFile(*AttributionEventsFileData) error
+	VisitUserTransferUpdate(*UserTransferUpdateData) error
 }
 
 func (n *NotificationDataUnion) Accept(visitor NotificationDataUnionVisitor) error {
@@ -2347,6 +2671,12 @@ func (n *NotificationDataUnion) Accept(visitor NotificationDataUnionVisitor) err
 	}
 	if n.PayoutReconciliationFile != nil {
 		return visitor.VisitPayoutReconciliationFile(n.PayoutReconciliationFile)
+	}
+	if n.AttributionEventsFile != nil {
+		return visitor.VisitAttributionEventsFile(n.AttributionEventsFile)
+	}
+	if n.UserTransferUpdate != nil {
+		return visitor.VisitUserTransferUpdate(n.UserTransferUpdate)
 	}
 	return fmt.Errorf("type %T does not define a non-empty union type", n)
 }
@@ -2380,6 +2710,12 @@ func (n *NotificationDataUnion) validate() error {
 	if n.PayoutReconciliationFile != nil {
 		fields = append(fields, "payoutReconciliationFile")
 	}
+	if n.AttributionEventsFile != nil {
+		fields = append(fields, "attributionEventsFile")
+	}
+	if n.UserTransferUpdate != nil {
+		fields = append(fields, "userTransferUpdate")
+	}
 	if len(fields) == 0 {
 		if n.Type != "" {
 			return fmt.Errorf("type %T defines a discriminant set to %q but the field is not set", n, n.Type)
@@ -2409,8 +2745,9 @@ var (
 )
 
 type NotificationMetadata struct {
-	IssuerId   string `json:"issuerId" url:"issuerId"`
-	IssuerName string `json:"issuerName" url:"issuerName"`
+	IssuerId string `json:"issuerId" url:"issuerId"`
+	// Issuer name, used as a fallback to pick the signing secret. Optional, the secret is looked up by `issuerId` first.
+	IssuerName *string `json:"issuerName,omitempty" url:"issuerName,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -2426,9 +2763,9 @@ func (n *NotificationMetadata) GetIssuerId() string {
 	return n.IssuerId
 }
 
-func (n *NotificationMetadata) GetIssuerName() string {
+func (n *NotificationMetadata) GetIssuerName() *string {
 	if n == nil {
-		return ""
+		return nil
 	}
 	return n.IssuerName
 }
@@ -2456,7 +2793,7 @@ func (n *NotificationMetadata) SetIssuerId(issuerId string) {
 
 // SetIssuerName sets the IssuerName field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (n *NotificationMetadata) SetIssuerName(issuerName string) {
+func (n *NotificationMetadata) SetIssuerName(issuerName *string) {
 	n.IssuerName = issuerName
 	n.require(notificationMetadataFieldIssuerName)
 }
@@ -2505,13 +2842,11 @@ func (n *NotificationMetadata) String() string {
 
 var (
 	notificationPayloadFieldData   = big.NewInt(1 << 0)
-	notificationPayloadFieldMeta   = big.NewInt(1 << 1)
-	notificationPayloadFieldErrors = big.NewInt(1 << 2)
+	notificationPayloadFieldErrors = big.NewInt(1 << 1)
 )
 
 type NotificationPayload struct {
 	Data   *NotificationDataUnion `json:"data" url:"data"`
-	Meta   *NotificationMetadata  `json:"meta,omitempty" url:"meta,omitempty"`
 	Errors []*ErrorObject         `json:"errors,omitempty" url:"errors,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -2526,13 +2861,6 @@ func (n *NotificationPayload) GetData() *NotificationDataUnion {
 		return nil
 	}
 	return n.Data
-}
-
-func (n *NotificationPayload) GetMeta() *NotificationMetadata {
-	if n == nil {
-		return nil
-	}
-	return n.Meta
 }
 
 func (n *NotificationPayload) GetErrors() []*ErrorObject {
@@ -2561,13 +2889,6 @@ func (n *NotificationPayload) require(field *big.Int) {
 func (n *NotificationPayload) SetData(data *NotificationDataUnion) {
 	n.Data = data
 	n.require(notificationPayloadFieldData)
-}
-
-// SetMeta sets the Meta field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (n *NotificationPayload) SetMeta(meta *NotificationMetadata) {
-	n.Meta = meta
-	n.require(notificationPayloadFieldMeta)
 }
 
 // SetErrors sets the Errors field and marks it as non-optional;
@@ -2628,11 +2949,19 @@ var (
 )
 
 type PayoutReconciliationFileAttributes struct {
-	FileName    string `json:"fileName" url:"fileName"`
+	// Name of the reconciliation file, with extension and no path.
+	FileName string `json:"fileName" url:"fileName"`
+	// RFC 3339 start of the reconciliation period the file covers, inclusive, in UTC.
+	// The period is the range informed when the file was uploaded, not a fixed cadence.
 	PeriodStart string `json:"periodStart" url:"periodStart"`
-	PeriodEnd   string `json:"periodEnd" url:"periodEnd"`
+	// RFC 3339 end of the reconciliation period the file covers, inclusive, in UTC:
+	// the last instant covered, with millisecond precision.
+	PeriodEnd string `json:"periodEnd" url:"periodEnd"`
+	// Presigned GET URL for the file. Use it exactly as returned; do not modify the URL, its query parameters or the method.
 	DownloadUrl string `json:"downloadUrl" url:"downloadUrl"`
-	ExpiresIn   int    `json:"expiresIn" url:"expiresIn"`
+	// Seconds until `downloadUrl` expires (1800, 30 minutes), counted from when the notification was generated.
+	// A retried or replayed delivery may carry a value that has already run down; recover a fresh URL through Get Files.
+	ExpiresIn int `json:"expiresIn" url:"expiresIn"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -2767,6 +3096,7 @@ func (p *PayoutReconciliationFileAttributes) String() string {
 	return fmt.Sprintf("%#v", p)
 }
 
+// Sent once per payout reconciliation file uploaded with a period, after the file is stored and its metadata saved. Files uploaded without a period are listed by Get Files but produce no notification.
 var (
 	payoutReconciliationFileDataFieldId            = big.NewInt(1 << 0)
 	payoutReconciliationFileDataFieldAttributes    = big.NewInt(1 << 1)
@@ -2774,6 +3104,8 @@ var (
 )
 
 type PayoutReconciliationFileData struct {
+	// Unique identifier for this event. Stable across retries of the same event, including a redelivered
+	// storage event. A file regenerated under the same name is a new event with a new id.
 	Id            string                                 `json:"id" url:"id"`
 	Attributes    *PayoutReconciliationFileAttributes    `json:"attributes" url:"attributes"`
 	Relationships *PayoutReconciliationFileRelationships `json:"relationships" url:"relationships"`
@@ -2888,6 +3220,8 @@ var (
 )
 
 type PayoutReconciliationFileRelationships struct {
+	// The Files API record for this file. Its `id` is the `id` Get Files returns, so the notification
+	// can be matched to the record and the download URL re-presigned after it expires.
 	File *RelationshipSingle `json:"file" url:"file"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -3520,4 +3854,390 @@ func (u *UserReward) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", u)
+}
+
+var (
+	userTransferUpdateAttributesFieldStatus             = big.NewInt(1 << 0)
+	userTransferUpdateAttributesFieldFromOrganizationId = big.NewInt(1 << 1)
+	userTransferUpdateAttributesFieldToOrganizationId   = big.NewInt(1 << 2)
+	userTransferUpdateAttributesFieldCompletedAt        = big.NewInt(1 << 3)
+	userTransferUpdateAttributesFieldFailureReason      = big.NewInt(1 << 4)
+)
+
+type UserTransferUpdateAttributes struct {
+	// The final status of the transfer
+	Status UserTransferUpdateStatus `json:"status" url:"status"`
+	// Child organization the user moved from
+	FromOrganizationId string `json:"fromOrganizationId" url:"fromOrganizationId"`
+	// Child organization the user moved to
+	ToOrganizationId string `json:"toOrganizationId" url:"toOrganizationId"`
+	// When the transfer reached `COMPLETED` or `FAILED`
+	CompletedAt time.Time `json:"completedAt" url:"completedAt"`
+	// Why the transfer failed. Only set when `status` is `FAILED`.
+	FailureReason *string `json:"failureReason,omitempty" url:"failureReason,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (u *UserTransferUpdateAttributes) GetStatus() UserTransferUpdateStatus {
+	if u == nil {
+		return ""
+	}
+	return u.Status
+}
+
+func (u *UserTransferUpdateAttributes) GetFromOrganizationId() string {
+	if u == nil {
+		return ""
+	}
+	return u.FromOrganizationId
+}
+
+func (u *UserTransferUpdateAttributes) GetToOrganizationId() string {
+	if u == nil {
+		return ""
+	}
+	return u.ToOrganizationId
+}
+
+func (u *UserTransferUpdateAttributes) GetCompletedAt() time.Time {
+	if u == nil {
+		return time.Time{}
+	}
+	return u.CompletedAt
+}
+
+func (u *UserTransferUpdateAttributes) GetFailureReason() *string {
+	if u == nil {
+		return nil
+	}
+	return u.FailureReason
+}
+
+func (u *UserTransferUpdateAttributes) GetExtraProperties() map[string]interface{} {
+	if u == nil {
+		return nil
+	}
+	return u.extraProperties
+}
+
+func (u *UserTransferUpdateAttributes) require(field *big.Int) {
+	if u.explicitFields == nil {
+		u.explicitFields = big.NewInt(0)
+	}
+	u.explicitFields.Or(u.explicitFields, field)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UserTransferUpdateAttributes) SetStatus(status UserTransferUpdateStatus) {
+	u.Status = status
+	u.require(userTransferUpdateAttributesFieldStatus)
+}
+
+// SetFromOrganizationId sets the FromOrganizationId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UserTransferUpdateAttributes) SetFromOrganizationId(fromOrganizationId string) {
+	u.FromOrganizationId = fromOrganizationId
+	u.require(userTransferUpdateAttributesFieldFromOrganizationId)
+}
+
+// SetToOrganizationId sets the ToOrganizationId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UserTransferUpdateAttributes) SetToOrganizationId(toOrganizationId string) {
+	u.ToOrganizationId = toOrganizationId
+	u.require(userTransferUpdateAttributesFieldToOrganizationId)
+}
+
+// SetCompletedAt sets the CompletedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UserTransferUpdateAttributes) SetCompletedAt(completedAt time.Time) {
+	u.CompletedAt = completedAt
+	u.require(userTransferUpdateAttributesFieldCompletedAt)
+}
+
+// SetFailureReason sets the FailureReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UserTransferUpdateAttributes) SetFailureReason(failureReason *string) {
+	u.FailureReason = failureReason
+	u.require(userTransferUpdateAttributesFieldFailureReason)
+}
+
+func (u *UserTransferUpdateAttributes) UnmarshalJSON(data []byte) error {
+	type embed UserTransferUpdateAttributes
+	var unmarshaler = struct {
+		embed
+		CompletedAt *internal.DateTime `json:"completedAt"`
+	}{
+		embed: embed(*u),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*u = UserTransferUpdateAttributes(unmarshaler.embed)
+	u.CompletedAt = unmarshaler.CompletedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *u)
+	if err != nil {
+		return err
+	}
+	u.extraProperties = extraProperties
+	u.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (u *UserTransferUpdateAttributes) MarshalJSON() ([]byte, error) {
+	type embed UserTransferUpdateAttributes
+	var marshaler = struct {
+		embed
+		CompletedAt *internal.DateTime `json:"completedAt"`
+	}{
+		embed:       embed(*u),
+		CompletedAt: internal.NewDateTime(u.CompletedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (u *UserTransferUpdateAttributes) String() string {
+	if u == nil {
+		return "<nil>"
+	}
+	if len(u.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(u); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", u)
+}
+
+// Sent to the parent organization once, when a user transfer reaches `COMPLETED` or `FAILED`.
+// Child organizations don't receive it.
+var (
+	userTransferUpdateDataFieldId            = big.NewInt(1 << 0)
+	userTransferUpdateDataFieldAttributes    = big.NewInt(1 << 1)
+	userTransferUpdateDataFieldRelationships = big.NewInt(1 << 2)
+)
+
+type UserTransferUpdateData struct {
+	// The transfer ID. Dedupe on it together with `status`.
+	Id            string                           `json:"id" url:"id"`
+	Attributes    *UserTransferUpdateAttributes    `json:"attributes" url:"attributes"`
+	Relationships *UserTransferUpdateRelationships `json:"relationships" url:"relationships"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (u *UserTransferUpdateData) GetId() string {
+	if u == nil {
+		return ""
+	}
+	return u.Id
+}
+
+func (u *UserTransferUpdateData) GetAttributes() *UserTransferUpdateAttributes {
+	if u == nil {
+		return nil
+	}
+	return u.Attributes
+}
+
+func (u *UserTransferUpdateData) GetRelationships() *UserTransferUpdateRelationships {
+	if u == nil {
+		return nil
+	}
+	return u.Relationships
+}
+
+func (u *UserTransferUpdateData) GetExtraProperties() map[string]interface{} {
+	if u == nil {
+		return nil
+	}
+	return u.extraProperties
+}
+
+func (u *UserTransferUpdateData) require(field *big.Int) {
+	if u.explicitFields == nil {
+		u.explicitFields = big.NewInt(0)
+	}
+	u.explicitFields.Or(u.explicitFields, field)
+}
+
+// SetId sets the Id field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UserTransferUpdateData) SetId(id string) {
+	u.Id = id
+	u.require(userTransferUpdateDataFieldId)
+}
+
+// SetAttributes sets the Attributes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UserTransferUpdateData) SetAttributes(attributes *UserTransferUpdateAttributes) {
+	u.Attributes = attributes
+	u.require(userTransferUpdateDataFieldAttributes)
+}
+
+// SetRelationships sets the Relationships field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UserTransferUpdateData) SetRelationships(relationships *UserTransferUpdateRelationships) {
+	u.Relationships = relationships
+	u.require(userTransferUpdateDataFieldRelationships)
+}
+
+func (u *UserTransferUpdateData) UnmarshalJSON(data []byte) error {
+	type unmarshaler UserTransferUpdateData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*u = UserTransferUpdateData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *u)
+	if err != nil {
+		return err
+	}
+	u.extraProperties = extraProperties
+	u.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (u *UserTransferUpdateData) MarshalJSON() ([]byte, error) {
+	type embed UserTransferUpdateData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (u *UserTransferUpdateData) String() string {
+	if u == nil {
+		return "<nil>"
+	}
+	if len(u.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(u); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", u)
+}
+
+var (
+	userTransferUpdateRelationshipsFieldUser = big.NewInt(1 << 0)
+)
+
+type UserTransferUpdateRelationships struct {
+	User *RelationshipSingle `json:"user" url:"user"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (u *UserTransferUpdateRelationships) GetUser() *RelationshipSingle {
+	if u == nil {
+		return nil
+	}
+	return u.User
+}
+
+func (u *UserTransferUpdateRelationships) GetExtraProperties() map[string]interface{} {
+	if u == nil {
+		return nil
+	}
+	return u.extraProperties
+}
+
+func (u *UserTransferUpdateRelationships) require(field *big.Int) {
+	if u.explicitFields == nil {
+		u.explicitFields = big.NewInt(0)
+	}
+	u.explicitFields.Or(u.explicitFields, field)
+}
+
+// SetUser sets the User field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UserTransferUpdateRelationships) SetUser(user *RelationshipSingle) {
+	u.User = user
+	u.require(userTransferUpdateRelationshipsFieldUser)
+}
+
+func (u *UserTransferUpdateRelationships) UnmarshalJSON(data []byte) error {
+	type unmarshaler UserTransferUpdateRelationships
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*u = UserTransferUpdateRelationships(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *u)
+	if err != nil {
+		return err
+	}
+	u.extraProperties = extraProperties
+	u.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (u *UserTransferUpdateRelationships) MarshalJSON() ([]byte, error) {
+	type embed UserTransferUpdateRelationships
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (u *UserTransferUpdateRelationships) String() string {
+	if u == nil {
+		return "<nil>"
+	}
+	if len(u.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(u); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", u)
+}
+
+type UserTransferUpdateStatus string
+
+const (
+	UserTransferUpdateStatusCompleted UserTransferUpdateStatus = "COMPLETED"
+	UserTransferUpdateStatusFailed    UserTransferUpdateStatus = "FAILED"
+)
+
+func NewUserTransferUpdateStatusFromString(s string) (UserTransferUpdateStatus, error) {
+	switch s {
+	case "COMPLETED":
+		return UserTransferUpdateStatusCompleted, nil
+	case "FAILED":
+		return UserTransferUpdateStatusFailed, nil
+	}
+	var t UserTransferUpdateStatus
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (u UserTransferUpdateStatus) Ptr() *UserTransferUpdateStatus {
+	return &u
 }

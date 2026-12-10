@@ -20,11 +20,11 @@ var (
 )
 
 type GetFilesMetadataRequest struct {
-	// Start date for filtering files (format ISO8601). If not provided, defaults to current date minus 1 month.
+	// Start of the range, applied to the file's original send date (`sentAt`), which a regenerated file keeps (format ISO8601). If not provided, defaults to current date minus 1 month.
 	FilterDateFrom *string `json:"-" url:"filter[dateFrom],omitempty"`
-	// End date for filtering files (format ISO8601). If not provided, defaults to current date.
+	// End of the range, applied to the file's original send date (`sentAt`), which a regenerated file keeps (format ISO8601). If not provided, defaults to current date.
 	FilterDateTo *string `json:"-" url:"filter[dateTo],omitempty"`
-	// The document file type.
+	// File type to return. `payoutReconciliationFile` and its deprecated alias `monthlyReconciliationFile` return the same files; `type` on each record echoes the name used in the filter.
 	FilterFileType *FileType `json:"-" url:"filter[fileType],omitempty"`
 	// Number of items per page. Defaults to 10 if not specified and maximum value allowed 100 items per page.
 	PageSize *int `json:"-" url:"page[size],omitempty"`
@@ -105,7 +105,7 @@ var (
 )
 
 type FileMetadataAttribute struct {
-	// The name of the file.
+	// The name of the file. Under `filter[fileType]=payoutReconciliationFile` it is the file name with extension and no path. Under `monthlyReconciliationFile`, the daily file types or no filter it is the full storage key, kept until the deprecated name is removed.
 	FileName string `json:"fileName" url:"fileName"`
 	// ISO 8601 timestamp (ISO8601) when the file was originally sent/created.
 	SentAt string `json:"sentAt" url:"sentAt"`
@@ -113,9 +113,9 @@ type FileMetadataAttribute struct {
 	LastModified string `json:"lastModified" url:"lastModified"`
 	// Temporary URL that provides direct access to download the file for 30 minutes.
 	DownloadUrl string `json:"downloadUrl" url:"downloadUrl"`
-	// Start of the reporting period, inclusive (RFC 3339, UTC). Present only when a period was informed at upload.
+	// Start of the reporting period the file covers, inclusive (RFC 3339, UTC), as informed when the file was uploaded. Absent on historical records, on uploads made without a period, and on file types other than the payout reconciliation file.
 	PeriodStart *string `json:"periodStart,omitempty" url:"periodStart,omitempty"`
-	// End of the reporting period, inclusive (RFC 3339, UTC). Present only when a period was informed at upload.
+	// End of the reporting period the file covers, inclusive (RFC 3339, UTC), the last instant covered, with millisecond precision. Absent in the same cases as `periodStart`.
 	PeriodEnd *string `json:"periodEnd,omitempty" url:"periodEnd,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -384,12 +384,16 @@ func (f *FileMetadataWithUrl) String() string {
 	return fmt.Sprintf("%#v", f)
 }
 
+// Type of an issuer file. `payoutReconciliationFile` is the payout (monthly) reconciliation file; `monthlyReconciliationFile` is its deprecated alias, accepted in `filter[fileType]` and echoed back in `type` when used, to be removed in a later version. `cardlinkedReconciliationFile` is the daily card-linked reconciliation file (`cardlinked-reconciliation-YYMMDD.json`). `attributionEventsFile` is a gzipped JSON Lines file of your organization's attribution events, written every 15 minutes and announced by the `attributionEventsFile` notification.
 type FileType string
 
 const (
 	FileTypeEarnedRewardApprovedDailyReconciliationFile FileType = "earnedRewardApprovedDailyReconciliationFile"
 	FileTypeEarnedRewardSettledDailyReconciliationFile  FileType = "earnedRewardSettledDailyReconciliationFile"
+	FileTypePayoutReconciliationFile                    FileType = "payoutReconciliationFile"
 	FileTypeMonthlyReconciliationFile                   FileType = "monthlyReconciliationFile"
+	FileTypeCardlinkedReconciliationFile                FileType = "cardlinkedReconciliationFile"
+	FileTypeAttributionEventsFile                       FileType = "attributionEventsFile"
 )
 
 func NewFileTypeFromString(s string) (FileType, error) {
@@ -398,8 +402,14 @@ func NewFileTypeFromString(s string) (FileType, error) {
 		return FileTypeEarnedRewardApprovedDailyReconciliationFile, nil
 	case "earnedRewardSettledDailyReconciliationFile":
 		return FileTypeEarnedRewardSettledDailyReconciliationFile, nil
+	case "payoutReconciliationFile":
+		return FileTypePayoutReconciliationFile, nil
 	case "monthlyReconciliationFile":
 		return FileTypeMonthlyReconciliationFile, nil
+	case "cardlinkedReconciliationFile":
+		return FileTypeCardlinkedReconciliationFile, nil
+	case "attributionEventsFile":
+		return FileTypeAttributionEventsFile, nil
 	}
 	var t FileType
 	return "", fmt.Errorf("%s is not a valid %T", s, t)

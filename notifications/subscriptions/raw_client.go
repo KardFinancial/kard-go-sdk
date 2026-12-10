@@ -104,6 +104,7 @@ func (r *RawClient) Create(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
+	headers.Add("Content-Type", "application/json")
 	var response *notifications.CreateSubscriptionsResponseObject
 	raw, err := r.caller.Call(
 		ctx,
@@ -152,6 +153,7 @@ func (r *RawClient) Update(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
+	headers.Add("Content-Type", "application/json")
 	var response *notifications.UpdateSubscriptionsResponseObject
 	raw, err := r.caller.Call(
 		ctx,

@@ -41,15 +41,15 @@ func NewClient(options *core.RequestOptions) *Client {
 	}
 }
 
-// Create a placement for the organization. Use type "placement" for standard placements (requires name and availableSlots), "placementPushNotification" for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), "placementEmail" for email placements (requires name, cadence, and availableSlots), "placementBatchActivation" for batch-activation placements (requires name, refreshInterval, and slots), or "placementGroup" for group placements (requires name and slots).
-func (c *Client) Create(
+// List placements belonging to the authenticated organization
+func (c *Client) List(
 	ctx context.Context,
 	// Unique identifier of the organization
 	organizationId string,
-	request *organizations.CreatePlacementRequestBody,
+	request *organizations.ListPlacementsRequest,
 	opts ...option.RequestOption,
-) (*organizations.PlacementFormatUnion, error) {
-	response, err := c.WithRawResponse.Create(
+) (*organizations.PlacementListResponse, error) {
+	response, err := c.WithRawResponse.List(
 		ctx,
 		organizationId,
 		request,
@@ -61,15 +61,15 @@ func (c *Client) Create(
 	return response.Body, nil
 }
 
-// List placements belonging to the authenticated organization
-func (c *Client) List(
+// Create a placement for the organization. Use type "placement" for standard placements (requires name and availableSlots), "placementPushNotification" for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), "placementEmail" for email placements (requires name, cadence, and availableSlots), "placementBatchActivation" for batch-activation placements (requires name, refreshInterval, and slots), or "placementGroup" for group placements (requires name and slots).
+func (c *Client) Create(
 	ctx context.Context,
 	// Unique identifier of the organization
 	organizationId string,
-	request *organizations.ListPlacementsRequest,
+	request *organizations.CreatePlacementRequestBody,
 	opts ...option.RequestOption,
-) (*organizations.PlacementListResponse, error) {
-	response, err := c.WithRawResponse.List(
+) (*organizations.PlacementFormatUnion, error) {
+	response, err := c.WithRawResponse.Create(
 		ctx,
 		organizationId,
 		request,
@@ -140,6 +140,26 @@ func (c *Client) Delete(
 		ctx,
 		organizationId,
 		placementId,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Fire a one-off ad-hoc push or email notification batch for the organization without a persistent placement. Pin the audience with exactly one of `placementId` or `offerIds` (supplying both or neither is rejected). Rate limited to once per 24 hours per issuer: a request inside the window returns 429 with a `Retry-After` header indicating how many seconds to wait. On success the workflow is triggered and a 202 is returned with the recorded request id.
+func (c *Client) CreateOnDemand(
+	ctx context.Context,
+	// Unique identifier of the organization
+	organizationId string,
+	request *organizations.CreateOnDemandPlacementRequestBody,
+	opts ...option.RequestOption,
+) (*organizations.OnDemandPlacementResponse, error) {
+	response, err := c.WithRawResponse.CreateOnDemand(
+		ctx,
+		organizationId,
+		request,
 		opts...,
 	)
 	if err != nil {

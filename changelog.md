@@ -1,3 +1,7 @@
+## v27.1.2 - 2026-12-10
+* SDK regeneration
+* Unable to analyze changes with AI, incrementing PATCH version.
+
 ## v27.1.1 - 2026-10-16
 * chore: clarify DayOfMonth behavior for months with fewer days
 * Update the godoc comment on the `Cadence.DayOfMonth` field to document

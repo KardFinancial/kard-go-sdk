@@ -78,6 +78,30 @@ func VerifyRequestCount(
 	require.Equal(t, expected, len(result.Requests))
 }
 
+func TestOrganizationsContentStrategiesListWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewClient(
+		option.WithBaseURL(WireMockBaseURL),
+	)
+	request := &organizations.ListContentStrategiesRequest{}
+	_, invocationErr := client.Organizations.ContentStrategies.List(
+		context.TODO(),
+		"organizationId",
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestOrganizationsContentStrategiesListWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestOrganizationsContentStrategiesListWithWireMock", "GET", "/v2/issuers/organizationId/contentStrategies", nil, 1)
+}
+
 func TestOrganizationsContentStrategiesCreateWithWireMock(
 	t *testing.T,
 ) {
@@ -94,6 +118,9 @@ func TestOrganizationsContentStrategiesCreateWithWireMock(
 				Name: "Featured Travel",
 				Sort: organizations.ContentStrategySortHighestCashback.Ptr(),
 				Filters: &organizations.ContentStrategyFilters{
+					Merchants: []string{
+						"merchant-123",
+					},
 					OfferFeatures: []organizations.OfferFeatures{
 						organizations.OfferFeaturesInteractive,
 					},
@@ -121,30 +148,6 @@ func TestOrganizationsContentStrategiesCreateWithWireMock(
 
 	require.NoError(t, invocationErr, "Client method call should succeed")
 	VerifyRequestCount(t, "TestOrganizationsContentStrategiesCreateWithWireMock", "POST", "/v2/issuers/org-123/contentStrategies", nil, 1)
-}
-
-func TestOrganizationsContentStrategiesListWithWireMock(
-	t *testing.T,
-) {
-	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
-	if WireMockBaseURL == "" {
-		WireMockBaseURL = "http://localhost:8080"
-	}
-	client := client.NewClient(
-		option.WithBaseURL(WireMockBaseURL),
-	)
-	request := &organizations.ListContentStrategiesRequest{}
-	_, invocationErr := client.Organizations.ContentStrategies.List(
-		context.TODO(),
-		"organizationId",
-		request,
-		option.WithHTTPHeader(
-			http.Header{"X-Test-Id": []string{"TestOrganizationsContentStrategiesListWithWireMock"}},
-		),
-	)
-
-	require.NoError(t, invocationErr, "Client method call should succeed")
-	VerifyRequestCount(t, "TestOrganizationsContentStrategiesListWithWireMock", "GET", "/v2/issuers/organizationId/contentStrategies", nil, 1)
 }
 
 func TestOrganizationsContentStrategiesGetWithWireMock(
@@ -187,14 +190,11 @@ func TestOrganizationsContentStrategiesUpdateWithWireMock(
 				Filters: &organizations.ContentStrategyFilters{},
 				Categories: []kard.CategoryOption{
 					kard.CategoryOptionArtsEntertainment,
-					kard.CategoryOptionArtsEntertainment,
 				},
 				CategoryExclusions: []kard.CategoryOption{
 					kard.CategoryOptionArtsEntertainment,
-					kard.CategoryOptionArtsEntertainment,
 				},
 				MerchantExclusions: []string{
-					"merchantExclusions",
 					"merchantExclusions",
 				},
 			},

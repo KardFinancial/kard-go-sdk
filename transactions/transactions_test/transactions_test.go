@@ -99,10 +99,11 @@ func TestTransactionsCreateWithWireMock(
 						Subtotal: kard.Int(
 							800,
 						),
-						Currency:    "USD",
-						Direction:   kard.DirectionTypeDebit,
-						PaymentType: kard.TransactionPaymentTypeCard,
-						Description: "ADVANCEAUTO",
+						Currency:       "USD",
+						Direction:      kard.DirectionTypeDebit,
+						Classification: kard.TransactionClassificationPurchase.Ptr(),
+						PaymentType:    kard.TransactionPaymentTypeCard,
+						Description:    "ADVANCEAUTO",
 						Description2: kard.String(
 							"ADVANCEAUTO",
 						),

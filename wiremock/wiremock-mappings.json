@@ -42,13 +42,13 @@
             "equalTo": "5"
           },
           "filter[dateFrom]": {
-            "equalTo": "2025-02-20T21:56:23Z"
+            "equalTo": "2026-08-01T00:00:00Z"
           },
           "filter[dateTo]": {
-            "equalTo": "2025-03-20T21:56:23Z"
+            "equalTo": "2026-08-31T23:59:59Z"
           },
           "filter[fileType]": {
-            "equalTo": "earnedRewardApprovedDailyReconciliationFile"
+            "equalTo": "payoutReconciliationFile"
           },
           "sort": {
             "equalTo": "-sentDate"
@@ -57,108 +57,12 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"data\": [\n    {\n      \"type\": \"earnedRewardApprovedDailyReconciliationFile\",\n      \"attributes\": {\n        \"fileName\": \"test-file-10.jsonl\",\n        \"sentAt\": \"2025-03-09T21:56:23Z\",\n        \"lastModified\": \"2025-03-19T21:56:23Z\",\n        \"downloadUrl\": \"https://default-bucket.s3.us-east-1.amazonaws.com/test-file-10.jsonl?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=test%2F20250320%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20250320T172109Z&X-Amz-Expires=1800&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=c2a7dc6d14d0465b9ba9c24d47574a6bbcfa57856529319f25424c6bb1cf5204\"\n      },\n      \"id\": \"67db3d87cb70469be876c852049\"\n    }\n  ],\n  \"links\": {\n    \"self\": \"/v2/files/issuers/0004321/metadata?page%5Bafter%5D=MjAyNS0wMy0xMFQyMTo1NjoyMy40OTY4ODda&page%5Bsize%5D=5&sort%5Bsent_at%5D=DESC\",\n    \"prev\": \"/v2/files/issuers/0004321/metadata?page%5Bbefore%5D=MjAyNS0wMy0wOVQyMTo1NjoyMy40OTY4ODda&page%5Bsize%5D=5&sort%5Bsent_at%5D=DESC\",\n    \"next\": \"/v2/files/issuers/0004321/metadata?page%5Bafter%5D=MjAyNS0wMy0wNVQyMTo1NjoyMy40OTY4ODda&page%5Bsize%5D=5&sort%5Bsent_at%5D=DESC\"\n  },\n  \"meta\": {\n    \"pageSize\": 5,\n    \"hasNextPage\": true\n  }\n}",
+        "body": "{\n  \"data\": [\n    {\n      \"type\": \"payoutReconciliationFile\",\n      \"attributes\": {\n        \"fileName\": \"cardlinked-reconciliation-2607.csv\",\n        \"sentAt\": \"2026-08-15T12:00:00Z\",\n        \"lastModified\": \"2026-08-15T12:00:00Z\",\n        \"downloadUrl\": \"https://default-bucket.s3.us-east-1.amazonaws.com/cardlinked-reconciliation-2607.csv?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Checksum-Mode=ENABLED&X-Amz-Credential=test%2F20260815%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260815T120000Z&X-Amz-Expires=1800&X-Amz-SignedHeaders=host&x-id=GetObject&X-Amz-Signature=c2a7dc6d14d0465b9ba9c24d47574a6bbcfa57856529319f25424c6bb1cf5204\",\n        \"periodStart\": \"2026-07-01T00:00:00.000Z\",\n        \"periodEnd\": \"2026-07-31T23:59:59.999Z\"\n      },\n      \"id\": \"3L2fQxH7mNpR9sT1uVwX4yZaBcD\"\n    }\n  ],\n  \"links\": {\n    \"self\": \"/v2/files/issuers/0004321/metadata?page%5Bafter%5D=MjAyNS0wMy0xMFQyMTo1NjoyMy40OTY4ODda&page%5Bsize%5D=5&sort%5Bsent_at%5D=DESC\",\n    \"prev\": \"/v2/files/issuers/0004321/metadata?page%5Bbefore%5D=MjAyNS0wMy0wOVQyMTo1NjoyMy40OTY4ODda&page%5Bsize%5D=5&sort%5Bsent_at%5D=DESC\",\n    \"next\": \"/v2/files/issuers/0004321/metadata?page%5Bafter%5D=MjAyNS0wMy0wNVQyMTo1NjoyMy40OTY4ODda&page%5Bsize%5D=5&sort%5Bsent_at%5D=DESC\"\n  },\n  \"meta\": {\n    \"pageSize\": 5,\n    \"hasNextPage\": true\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
       },
       "uuid": "cf68cfa6-c8d2-481d-b557-885466bfbe23",
-      "persistent": true,
-      "priority": 3,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
-    },
-    {
-      "id": "d21819ce-23ac-4736-85aa-d095a06fe10a",
-      "name": "Get Subscriptions - default",
-      "request": {
-        "urlPathTemplate": "/v2/issuers/{organizationId}/subscriptions",
-        "method": "GET",
-        "pathParameters": {
-          "organizationId": {
-            "equalTo": "organization-123"
-          }
-        }
-      },
-      "response": {
-        "status": 200,
-        "body": "{\n  \"data\": [\n    {\n      \"type\": \"subscription\",\n      \"id\": \"0193i257-014e-7dd2-9455-fb964d9c85cr\",\n      \"attributes\": {\n        \"eventName\": \"earnedRewardApproved\",\n        \"webhookUrl\": \"https://webhookUrl.com/post\",\n        \"enabled\": true\n      }\n    }\n  ]\n}",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "d21819ce-23ac-4736-85aa-d095a06fe10a",
-      "persistent": true,
-      "priority": 3,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
-    },
-    {
-      "id": "b8369d6c-13c2-43fd-ae0e-a7b329fb3ec8",
-      "name": "Create Subscription - default",
-      "request": {
-        "urlPathTemplate": "/v2/issuers/{organizationId}/subscriptions",
-        "method": "POST",
-        "pathParameters": {
-          "organizationId": {
-            "equalTo": "organization-123"
-          }
-        }
-      },
-      "response": {
-        "status": 201,
-        "body": "{\n  \"data\": [\n    {\n      \"type\": \"subscription\",\n      \"id\": \"0193i257-014e-7dd2-9455-fb964d9c85cr\",\n      \"attributes\": {\n        \"eventName\": \"earnedRewardApproved\",\n        \"webhookUrl\": \"https://webhookUrl.com/post\",\n        \"enabled\": true\n      }\n    }\n  ]\n}",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "b8369d6c-13c2-43fd-ae0e-a7b329fb3ec8",
-      "persistent": true,
-      "priority": 3,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
-    },
-    {
-      "id": "fdf342eb-71c3-459d-89be-0e35f0c5271b",
-      "name": "Update Subscription - default",
-      "request": {
-        "urlPathTemplate": "/v2/issuers/{organizationId}/subscriptions/{subscriptionId}",
-        "method": "PATCH",
-        "pathParameters": {
-          "organizationId": {
-            "equalTo": "organization-123"
-          },
-          "subscriptionId": {
-            "equalTo": "subscription-123"
-          }
-        }
-      },
-      "response": {
-        "status": 200,
-        "body": "{\n  \"data\": {\n    \"type\": \"subscription\",\n    \"id\": \"0193i257-014e-7dd2-9455-fb964d9c85cr\",\n    \"attributes\": {\n      \"eventName\": \"earnedRewardApproved\",\n      \"webhookUrl\": \"https://webhookUrl.com/post\",\n      \"enabled\": true\n    }\n  }\n}",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "fdf342eb-71c3-459d-89be-0e35f0c5271b",
       "persistent": true,
       "priority": 3,
       "metadata": {
@@ -179,7 +83,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"type\": \"organization\",\n  \"id\": \"id\",\n  \"attributes\": {\n    \"name\": \"name\",\n    \"enrolledRewards\": [\n      \"CARDLINKED\",\n      \"CARDLINKED\"\n    ],\n    \"cardNetworks\": [\n      \"VISA\",\n      \"VISA\"\n    ],\n    \"bins\": [\n      \"bins\",\n      \"bins\"\n    ],\n    \"affiliateCommissionSplit\": 1.1,\n    \"cardlinkedCommissionSplit\": 1.1,\n    \"cardlinkedUserCommissionSplit\": 1.1\n  }\n}",
+        "body": "{\n  \"type\": \"organization\",\n  \"id\": \"id\",\n  \"attributes\": {\n    \"name\": \"name\",\n    \"enrolledRewards\": [\n      \"CARDLINKED\"\n    ],\n    \"cardNetworks\": [\n      \"VISA\"\n    ],\n    \"bins\": [\n      \"bins\"\n    ],\n    \"affiliateCommissionSplit\": 1.1,\n    \"cardlinkedCommissionSplit\": 1.1,\n    \"cardlinkedUserCommissionSplit\": 1.1\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -196,498 +100,6 @@
         }
       },
       "postServeActions": []
-    },
-    {
-      "id": "39150de8-38f5-4361-b961-c6eb4cc24379",
-      "name": "list - default",
-      "request": {
-        "urlPathTemplate": "/v2/issuers/{organizationId}/children",
-        "method": "GET",
-        "pathParameters": {
-          "organizationId": {
-            "equalTo": "organizationId"
-          }
-        }
-      },
-      "response": {
-        "status": 200,
-        "body": "{\n  \"data\": [\n    {\n      \"type\": \"organization\",\n      \"id\": \"id\",\n      \"attributes\": {\n        \"name\": \"name\",\n        \"externalId\": \"externalId\",\n        \"bins\": [\n          \"bins\",\n          \"bins\"\n        ]\n      }\n    },\n    {\n      \"type\": \"organization\",\n      \"id\": \"id\",\n      \"attributes\": {\n        \"name\": \"name\",\n        \"externalId\": \"externalId\",\n        \"bins\": [\n          \"bins\",\n          \"bins\"\n        ]\n      }\n    }\n  ],\n  \"links\": {\n    \"self\": \"self\",\n    \"prev\": \"prev\",\n    \"next\": \"next\"\n  },\n  \"meta\": {\n    \"pageSize\": 1,\n    \"hasNextPage\": true\n  }\n}",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "39150de8-38f5-4361-b961-c6eb4cc24379",
-      "persistent": true,
-      "priority": 3,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
-    },
-    {
-      "id": "465d40d6-7663-4667-bc60-e5fd13eb4f53",
-      "name": "create - default",
-      "request": {
-        "urlPathTemplate": "/v2/issuers/{organizationId}/children",
-        "method": "POST",
-        "pathParameters": {
-          "organizationId": {
-            "equalTo": "organizationId"
-          }
-        }
-      },
-      "response": {
-        "status": 201,
-        "body": "{\n  \"type\": \"organization\",\n  \"id\": \"id\",\n  \"attributes\": {\n    \"name\": \"name\",\n    \"externalId\": \"externalId\",\n    \"bins\": [\n      \"bins\",\n      \"bins\"\n    ]\n  }\n}",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "465d40d6-7663-4667-bc60-e5fd13eb4f53",
-      "persistent": true,
-      "priority": 3,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
-    },
-    {
-      "id": "21e8ab05-4240-456c-b1ad-da3a463fe22b",
-      "name": "get - default",
-      "request": {
-        "urlPathTemplate": "/v2/issuers/{organizationId}/children/{childId}",
-        "method": "GET",
-        "pathParameters": {
-          "organizationId": {
-            "equalTo": "organizationId"
-          },
-          "childId": {
-            "equalTo": "childId"
-          }
-        }
-      },
-      "response": {
-        "status": 200,
-        "body": "{\n  \"type\": \"organization\",\n  \"id\": \"id\",\n  \"attributes\": {\n    \"name\": \"name\",\n    \"externalId\": \"externalId\",\n    \"bins\": [\n      \"bins\",\n      \"bins\"\n    ]\n  }\n}",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "21e8ab05-4240-456c-b1ad-da3a463fe22b",
-      "persistent": true,
-      "priority": 3,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
-    },
-    {
-      "id": "90a82cc2-d1e2-4a81-a494-ed8ed7b763ae",
-      "name": "update - default",
-      "request": {
-        "urlPathTemplate": "/v2/issuers/{organizationId}/children/{childId}",
-        "method": "PATCH",
-        "pathParameters": {
-          "organizationId": {
-            "equalTo": "organizationId"
-          },
-          "childId": {
-            "equalTo": "childId"
-          }
-        }
-      },
-      "response": {
-        "status": 200,
-        "body": "{\n  \"type\": \"organization\",\n  \"id\": \"id\",\n  \"attributes\": {\n    \"name\": \"name\",\n    \"externalId\": \"externalId\",\n    \"bins\": [\n      \"bins\",\n      \"bins\"\n    ]\n  }\n}",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "90a82cc2-d1e2-4a81-a494-ed8ed7b763ae",
-      "persistent": true,
-      "priority": 3,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
-    },
-    {
-      "id": "d77a7687-bf8c-48a2-b065-f12fe99504f9",
-      "name": "delete - default",
-      "request": {
-        "urlPathTemplate": "/v2/issuers/{organizationId}/children/{childId}",
-        "method": "DELETE",
-        "pathParameters": {
-          "organizationId": {
-            "equalTo": "organizationId"
-          },
-          "childId": {
-            "equalTo": "childId"
-          }
-        }
-      },
-      "response": {
-        "status": 200,
-        "body": "{\n  \"data\": {\n    \"type\": \"type\",\n    \"id\": \"id\",\n    \"attributes\": {}\n  }\n}",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "d77a7687-bf8c-48a2-b065-f12fe99504f9",
-      "persistent": true,
-      "priority": 3,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
-    },
-    {
-      "id": "2290b8e9-557a-4601-9d2c-3333a8d867b9",
-      "name": "create - Create Content Strategy",
-      "request": {
-        "urlPathTemplate": "/v2/issuers/{organizationId}/contentStrategies",
-        "method": "POST",
-        "pathParameters": {
-          "organizationId": {
-            "equalTo": "org-123"
-          }
-        }
-      },
-      "response": {
-        "status": 201,
-        "body": "{\n  \"type\": \"contentStrategy\",\n  \"id\": \"01961e5a-b74c-7d42-8456-d3a1f2c90e71\",\n  \"attributes\": {\n    \"name\": \"Featured Travel\",\n    \"organizationId\": \"org-123\",\n    \"sort\": \"HIGHEST_CASHBACK\",\n    \"filters\": {\n      \"offerFeatures\": [\n        \"INTERACTIVE\"\n      ]\n    },\n    \"categories\": [\n      \"Travel\"\n    ],\n    \"categoryExclusions\": [\n      \"Gas\"\n    ],\n    \"merchantExclusions\": [\n      \"merchant-abc\"\n    ]\n  }\n}",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "2290b8e9-557a-4601-9d2c-3333a8d867b9",
-      "persistent": true,
-      "priority": 3,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
-    },
-    {
-      "id": "58b83d09-c7fa-43e3-93df-33376e4263b9",
-      "name": "list - default",
-      "request": {
-        "urlPathTemplate": "/v2/issuers/{organizationId}/contentStrategies",
-        "method": "GET",
-        "pathParameters": {
-          "organizationId": {
-            "equalTo": "organizationId"
-          }
-        }
-      },
-      "response": {
-        "status": 200,
-        "body": "{\n  \"data\": [\n    {\n      \"type\": \"contentStrategy\",\n      \"id\": \"id\",\n      \"attributes\": {\n        \"name\": \"name\",\n        \"organizationId\": \"organizationId\",\n        \"sort\": \"NEWLY_LIVE\",\n        \"filters\": {\n          \"categories\": [\n            \"categories\",\n            \"categories\"\n          ],\n          \"categoryExclusions\": [\n            \"categoryExclusions\",\n            \"categoryExclusions\"\n          ],\n          \"merchantExclusions\": [\n            \"merchantExclusions\",\n            \"merchantExclusions\"\n          ],\n          \"offerFeatures\": [\n            \"INTERACTIVE\",\n            \"INTERACTIVE\"\n          ]\n        },\n        \"categories\": [\n          \"Arts & Entertainment\",\n          \"Arts & Entertainment\"\n        ],\n        \"categoryExclusions\": [\n          \"Arts & Entertainment\",\n          \"Arts & Entertainment\"\n        ],\n        \"merchantExclusions\": [\n          \"merchantExclusions\",\n          \"merchantExclusions\"\n        ]\n      }\n    },\n    {\n      \"type\": \"contentStrategy\",\n      \"id\": \"id\",\n      \"attributes\": {\n        \"name\": \"name\",\n        \"organizationId\": \"organizationId\",\n        \"sort\": \"NEWLY_LIVE\",\n        \"filters\": {\n          \"categories\": [\n            \"categories\",\n            \"categories\"\n          ],\n          \"categoryExclusions\": [\n            \"categoryExclusions\",\n            \"categoryExclusions\"\n          ],\n          \"merchantExclusions\": [\n            \"merchantExclusions\",\n            \"merchantExclusions\"\n          ],\n          \"offerFeatures\": [\n            \"INTERACTIVE\",\n            \"INTERACTIVE\"\n          ]\n        },\n        \"categories\": [\n          \"Arts & Entertainment\",\n          \"Arts & Entertainment\"\n        ],\n        \"categoryExclusions\": [\n          \"Arts & Entertainment\",\n          \"Arts & Entertainment\"\n        ],\n        \"merchantExclusions\": [\n          \"merchantExclusions\",\n          \"merchantExclusions\"\n        ]\n      }\n    }\n  ],\n  \"links\": {\n    \"self\": \"self\",\n    \"prev\": \"prev\",\n    \"next\": \"next\"\n  },\n  \"meta\": {\n    \"pageSize\": 1,\n    \"hasNextPage\": true\n  }\n}",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "58b83d09-c7fa-43e3-93df-33376e4263b9",
-      "persistent": true,
-      "priority": 3,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
-    },
-    {
-      "id": "b49c0a89-7e6b-4432-af96-9110bc69a7f8",
-      "name": "get - default",
-      "request": {
-        "urlPathTemplate": "/v2/issuers/{organizationId}/contentStrategies/{contentStrategyId}",
-        "method": "GET",
-        "pathParameters": {
-          "organizationId": {
-            "equalTo": "organizationId"
-          },
-          "contentStrategyId": {
-            "equalTo": "contentStrategyId"
-          }
-        }
-      },
-      "response": {
-        "status": 200,
-        "body": "{\n  \"type\": \"contentStrategy\",\n  \"id\": \"id\",\n  \"attributes\": {\n    \"name\": \"name\",\n    \"organizationId\": \"organizationId\",\n    \"sort\": \"NEWLY_LIVE\",\n    \"filters\": {\n      \"categories\": [\n        \"categories\",\n        \"categories\"\n      ],\n      \"categoryExclusions\": [\n        \"categoryExclusions\",\n        \"categoryExclusions\"\n      ],\n      \"merchantExclusions\": [\n        \"merchantExclusions\",\n        \"merchantExclusions\"\n      ],\n      \"offerFeatures\": [\n        \"INTERACTIVE\",\n        \"INTERACTIVE\"\n      ]\n    },\n    \"categories\": [\n      \"Arts & Entertainment\",\n      \"Arts & Entertainment\"\n    ],\n    \"categoryExclusions\": [\n      \"Arts & Entertainment\",\n      \"Arts & Entertainment\"\n    ],\n    \"merchantExclusions\": [\n      \"merchantExclusions\",\n      \"merchantExclusions\"\n    ]\n  }\n}",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "b49c0a89-7e6b-4432-af96-9110bc69a7f8",
-      "persistent": true,
-      "priority": 3,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
-    },
-    {
-      "id": "45eb5204-8224-43ec-b1b4-46d27fb08658",
-      "name": "update - default",
-      "request": {
-        "urlPathTemplate": "/v2/issuers/{organizationId}/contentStrategies/{contentStrategyId}",
-        "method": "PUT",
-        "pathParameters": {
-          "organizationId": {
-            "equalTo": "organizationId"
-          },
-          "contentStrategyId": {
-            "equalTo": "contentStrategyId"
-          }
-        }
-      },
-      "response": {
-        "status": 200,
-        "body": "{\n  \"type\": \"contentStrategy\",\n  \"id\": \"id\",\n  \"attributes\": {\n    \"name\": \"name\",\n    \"organizationId\": \"organizationId\",\n    \"sort\": \"NEWLY_LIVE\",\n    \"filters\": {\n      \"categories\": [\n        \"categories\",\n        \"categories\"\n      ],\n      \"categoryExclusions\": [\n        \"categoryExclusions\",\n        \"categoryExclusions\"\n      ],\n      \"merchantExclusions\": [\n        \"merchantExclusions\",\n        \"merchantExclusions\"\n      ],\n      \"offerFeatures\": [\n        \"INTERACTIVE\",\n        \"INTERACTIVE\"\n      ]\n    },\n    \"categories\": [\n      \"Arts & Entertainment\",\n      \"Arts & Entertainment\"\n    ],\n    \"categoryExclusions\": [\n      \"Arts & Entertainment\",\n      \"Arts & Entertainment\"\n    ],\n    \"merchantExclusions\": [\n      \"merchantExclusions\",\n      \"merchantExclusions\"\n    ]\n  }\n}",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "45eb5204-8224-43ec-b1b4-46d27fb08658",
-      "persistent": true,
-      "priority": 3,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
-    },
-    {
-      "id": "5d049a53-bd31-40d2-923a-080858c5f857",
-      "name": "delete - default",
-      "request": {
-        "urlPathTemplate": "/v2/issuers/{organizationId}/contentStrategies/{contentStrategyId}",
-        "method": "DELETE",
-        "pathParameters": {
-          "organizationId": {
-            "equalTo": "organizationId"
-          },
-          "contentStrategyId": {
-            "equalTo": "contentStrategyId"
-          }
-        }
-      },
-      "response": {
-        "status": 200,
-        "body": "{\n  \"data\": {\n    \"type\": \"type\",\n    \"id\": \"id\",\n    \"attributes\": {}\n  }\n}",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "5d049a53-bd31-40d2-923a-080858c5f857",
-      "persistent": true,
-      "priority": 3,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
-    },
-    {
-      "id": "37d53bb5-827d-4e72-9f36-26ee05ed62a3",
-      "name": "create - Create Placement",
-      "request": {
-        "urlPathTemplate": "/v2/issuers/{organizationId}/placements",
-        "method": "POST",
-        "pathParameters": {
-          "organizationId": {
-            "equalTo": "org-123"
-          }
-        }
-      },
-      "response": {
-        "status": 201,
-        "body": "{\n  \"type\": \"placement\",\n  \"id\": \"01961e5a-b74c-7d42-8456-d3a1f2c90e71\",\n  \"attributes\": {\n    \"name\": \"Homepage Banner\",\n    \"organizationId\": \"org-123\",\n    \"availableSlots\": 5\n  }\n}",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "37d53bb5-827d-4e72-9f36-26ee05ed62a3",
-      "persistent": true,
-      "priority": 3,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
-    },
-    {
-      "id": "f04656ac-1342-4812-8836-334458e4264c",
-      "name": "list - default",
-      "request": {
-        "urlPathTemplate": "/v2/issuers/{organizationId}/placements",
-        "method": "GET",
-        "pathParameters": {
-          "organizationId": {
-            "equalTo": "organizationId"
-          }
-        }
-      },
-      "response": {
-        "status": 200,
-        "body": "{\n  \"data\": [\n    {\n      \"type\": \"placement\",\n      \"id\": \"id\",\n      \"attributes\": {\n        \"name\": \"name\",\n        \"displayName\": \"displayName\",\n        \"organizationId\": \"organizationId\",\n        \"availableSlots\": 1,\n        \"contentStrategyId\": \"contentStrategyId\"\n      },\n      \"relationships\": {\n        \"contentStrategy\": {\n          \"data\": {\n            \"type\": \"type\",\n            \"id\": \"id\"\n          }\n        }\n      }\n    },\n    {\n      \"type\": \"placement\",\n      \"id\": \"id\",\n      \"attributes\": {\n        \"name\": \"name\",\n        \"displayName\": \"displayName\",\n        \"organizationId\": \"organizationId\",\n        \"availableSlots\": 1,\n        \"contentStrategyId\": \"contentStrategyId\"\n      },\n      \"relationships\": {\n        \"contentStrategy\": {\n          \"data\": {\n            \"type\": \"type\",\n            \"id\": \"id\"\n          }\n        }\n      }\n    }\n  ],\n  \"included\": [\n    {\n      \"type\": \"contentStrategy\",\n      \"id\": \"id\",\n      \"attributes\": {\n        \"name\": \"name\",\n        \"organizationId\": \"organizationId\",\n        \"sort\": \"NEWLY_LIVE\",\n        \"filters\": {\n          \"categories\": [\n            \"categories\",\n            \"categories\"\n          ],\n          \"categoryExclusions\": [\n            \"categoryExclusions\",\n            \"categoryExclusions\"\n          ],\n          \"merchantExclusions\": [\n            \"merchantExclusions\",\n            \"merchantExclusions\"\n          ],\n          \"offerFeatures\": [\n            \"INTERACTIVE\",\n            \"INTERACTIVE\"\n          ]\n        },\n        \"categories\": [\n          \"Arts & Entertainment\",\n          \"Arts & Entertainment\"\n        ],\n        \"categoryExclusions\": [\n          \"Arts & Entertainment\",\n          \"Arts & Entertainment\"\n        ],\n        \"merchantExclusions\": [\n          \"merchantExclusions\",\n          \"merchantExclusions\"\n        ]\n      }\n    },\n    {\n      \"type\": \"contentStrategy\",\n      \"id\": \"id\",\n      \"attributes\": {\n        \"name\": \"name\",\n        \"organizationId\": \"organizationId\",\n        \"sort\": \"NEWLY_LIVE\",\n        \"filters\": {\n          \"categories\": [\n            \"categories\",\n            \"categories\"\n          ],\n          \"categoryExclusions\": [\n            \"categoryExclusions\",\n            \"categoryExclusions\"\n          ],\n          \"merchantExclusions\": [\n            \"merchantExclusions\",\n            \"merchantExclusions\"\n          ],\n          \"offerFeatures\": [\n            \"INTERACTIVE\",\n            \"INTERACTIVE\"\n          ]\n        },\n        \"categories\": [\n          \"Arts & Entertainment\",\n          \"Arts & Entertainment\"\n        ],\n        \"categoryExclusions\": [\n          \"Arts & Entertainment\",\n          \"Arts & Entertainment\"\n        ],\n        \"merchantExclusions\": [\n          \"merchantExclusions\",\n          \"merchantExclusions\"\n        ]\n      }\n    }\n  ],\n  \"links\": {\n    \"self\": \"self\",\n    \"prev\": \"prev\",\n    \"next\": \"next\"\n  },\n  \"meta\": {\n    \"pageSize\": 1,\n    \"hasNextPage\": true\n  }\n}",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "f04656ac-1342-4812-8836-334458e4264c",
-      "persistent": true,
-      "priority": 3,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
-    },
-    {
-      "id": "7fb8055c-ca12-4942-91e8-3efc2bf543f5",
-      "name": "get - default",
-      "request": {
-        "urlPathTemplate": "/v2/issuers/{organizationId}/placements/{placementId}",
-        "method": "GET",
-        "pathParameters": {
-          "organizationId": {
-            "equalTo": "organizationId"
-          },
-          "placementId": {
-            "equalTo": "placementId"
-          }
-        }
-      },
-      "response": {
-        "status": 200,
-        "body": "{\n  \"data\": {\n    \"type\": \"placement\",\n    \"id\": \"id\",\n    \"attributes\": {\n      \"name\": \"name\",\n      \"displayName\": \"displayName\",\n      \"organizationId\": \"organizationId\",\n      \"availableSlots\": 1,\n      \"contentStrategyId\": \"contentStrategyId\"\n    },\n    \"relationships\": {\n      \"contentStrategy\": {\n        \"data\": {\n          \"type\": \"type\",\n          \"id\": \"id\"\n        }\n      }\n    }\n  },\n  \"included\": [\n    {\n      \"type\": \"contentStrategy\",\n      \"id\": \"id\",\n      \"attributes\": {\n        \"name\": \"name\",\n        \"organizationId\": \"organizationId\",\n        \"sort\": \"NEWLY_LIVE\",\n        \"filters\": {\n          \"categories\": [\n            \"categories\",\n            \"categories\"\n          ],\n          \"categoryExclusions\": [\n            \"categoryExclusions\",\n            \"categoryExclusions\"\n          ],\n          \"merchantExclusions\": [\n            \"merchantExclusions\",\n            \"merchantExclusions\"\n          ],\n          \"offerFeatures\": [\n            \"INTERACTIVE\",\n            \"INTERACTIVE\"\n          ]\n        },\n        \"categories\": [\n          \"Arts & Entertainment\",\n          \"Arts & Entertainment\"\n        ],\n        \"categoryExclusions\": [\n          \"Arts & Entertainment\",\n          \"Arts & Entertainment\"\n        ],\n        \"merchantExclusions\": [\n          \"merchantExclusions\",\n          \"merchantExclusions\"\n        ]\n      }\n    },\n    {\n      \"type\": \"contentStrategy\",\n      \"id\": \"id\",\n      \"attributes\": {\n        \"name\": \"name\",\n        \"organizationId\": \"organizationId\",\n        \"sort\": \"NEWLY_LIVE\",\n        \"filters\": {\n          \"categories\": [\n            \"categories\",\n            \"categories\"\n          ],\n          \"categoryExclusions\": [\n            \"categoryExclusions\",\n            \"categoryExclusions\"\n          ],\n          \"merchantExclusions\": [\n            \"merchantExclusions\",\n            \"merchantExclusions\"\n          ],\n          \"offerFeatures\": [\n            \"INTERACTIVE\",\n            \"INTERACTIVE\"\n          ]\n        },\n        \"categories\": [\n          \"Arts & Entertainment\",\n          \"Arts & Entertainment\"\n        ],\n        \"categoryExclusions\": [\n          \"Arts & Entertainment\",\n          \"Arts & Entertainment\"\n        ],\n        \"merchantExclusions\": [\n          \"merchantExclusions\",\n          \"merchantExclusions\"\n        ]\n      }\n    }\n  ]\n}",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "7fb8055c-ca12-4942-91e8-3efc2bf543f5",
-      "persistent": true,
-      "priority": 3,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
-    },
-    {
-      "id": "96b22b4e-fe18-45c5-89ea-395bb85ea3f2",
-      "name": "update - default",
-      "request": {
-        "urlPathTemplate": "/v2/issuers/{organizationId}/placements/{placementId}",
-        "method": "PUT",
-        "pathParameters": {
-          "organizationId": {
-            "equalTo": "organizationId"
-          },
-          "placementId": {
-            "equalTo": "placementId"
-          }
-        }
-      },
-      "response": {
-        "status": 200,
-        "body": "{\n  \"type\": \"placement\",\n  \"id\": \"id\",\n  \"attributes\": {\n    \"name\": \"name\",\n    \"displayName\": \"displayName\",\n    \"organizationId\": \"organizationId\",\n    \"availableSlots\": 1,\n    \"contentStrategyId\": \"contentStrategyId\"\n  },\n  \"relationships\": {\n    \"contentStrategy\": {\n      \"data\": {\n        \"type\": \"type\",\n        \"id\": \"id\"\n      }\n    }\n  }\n}",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "96b22b4e-fe18-45c5-89ea-395bb85ea3f2",
-      "persistent": true,
-      "priority": 3,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
-    },
-    {
-      "id": "61d3ca10-aefe-4a3d-bfc3-4309670fb884",
-      "name": "delete - default",
-      "request": {
-        "urlPathTemplate": "/v2/issuers/{organizationId}/placements/{placementId}",
-        "method": "DELETE",
-        "pathParameters": {
-          "organizationId": {
-            "equalTo": "organizationId"
-          },
-          "placementId": {
-            "equalTo": "placementId"
-          }
-        }
-      },
-      "response": {
-        "status": 200,
-        "body": "{\n  \"data\": {\n    \"type\": \"type\",\n    \"id\": \"id\",\n    \"attributes\": {}\n  }\n}",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "61d3ca10-aefe-4a3d-bfc3-4309670fb884",
-      "persistent": true,
-      "priority": 3,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
     },
     {
       "id": "cf4da570-fea5-45e5-bc78-6fbc2dfb061c",
@@ -902,12 +314,46 @@
       },
       "response": {
         "status": 201,
-        "body": "{\n  \"data\": [\n    {\n      \"type\": \"user\",\n      \"id\": \"1234567890\",\n      \"attributes\": {\n        \"zipCode\": \"11238\",\n        \"enrolledRewards\": [\n          \"CARDLINKED\"\n        ],\n        \"email\": \"user@example.com\",\n        \"hashedEmail\": \"a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1\",\n        \"phoneNumber\": \"+14155552671\",\n        \"birthYear\": \"1990\",\n        \"historicalTransactionsSent\": true\n      }\n    }\n  ]\n}",
+        "body": "{\n  \"data\": [\n    {\n      \"type\": \"user\",\n      \"id\": \"1234567890\",\n      \"attributes\": {\n        \"enrolledRewards\": [\n          \"CARDLINKED\"\n        ],\n        \"email\": \"user@example.com\",\n        \"hashedEmail\": \"a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1\",\n        \"birthYear\": \"1990\",\n        \"historicalTransactionsSent\": true,\n        \"phoneNumbers\": [\n          {\n            \"number\": \"+14155552671\",\n            \"type\": \"MOBILE\"\n          },\n          {\n            \"number\": \"+12125550188\",\n            \"type\": \"HOME\"\n          }\n        ],\n        \"postalCodes\": [\n          {\n            \"code\": \"11238\",\n            \"type\": \"PHYSICAL\"\n          },\n          {\n            \"code\": \"10028\",\n            \"type\": \"BILLING\"\n          }\n        ],\n        \"federatedUserId\": \"9876543210\"\n      }\n    }\n  ]\n}",
         "headers": {
           "Content-Type": "application/json"
         }
       },
       "uuid": "edfe614f-c8ab-4225-845c-9d21e105a3bd",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "3f958b84-fce2-44a0-a1ea-43d0101a1816",
+      "name": "Get User By ID - default",
+      "request": {
+        "urlPathTemplate": "/v2/issuers/{organizationId}/users/{userId}",
+        "method": "GET",
+        "pathParameters": {
+          "organizationId": {
+            "equalTo": "organization-123"
+          },
+          "userId": {
+            "equalTo": "user-123"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"data\": {\n    \"type\": \"user\",\n    \"id\": \"1234567890\",\n    \"attributes\": {\n      \"enrolledRewards\": [\n        \"CARDLINKED\"\n      ],\n      \"email\": \"user@example.com\",\n      \"hashedEmail\": \"a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1\",\n      \"birthYear\": \"1990\",\n      \"historicalTransactionsSent\": true,\n      \"phoneNumbers\": [\n        {\n          \"number\": \"+14155552671\",\n          \"type\": \"MOBILE\"\n        },\n        {\n          \"number\": \"+12125550188\",\n          \"type\": \"HOME\"\n        }\n      ],\n      \"postalCodes\": [\n        {\n          \"code\": \"11238\",\n          \"type\": \"PHYSICAL\"\n        },\n        {\n          \"code\": \"10028\",\n          \"type\": \"BILLING\"\n        }\n      ],\n      \"federatedUserId\": \"9876543210\"\n    }\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "3f958b84-fce2-44a0-a1ea-43d0101a1816",
       "persistent": true,
       "priority": 3,
       "metadata": {
@@ -936,7 +382,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"data\": {\n    \"type\": \"user\",\n    \"id\": \"1234567890\",\n    \"attributes\": {\n      \"zipCode\": \"11238\",\n      \"enrolledRewards\": [\n        \"CARDLINKED\"\n      ],\n      \"email\": \"user@example.com\",\n      \"hashedEmail\": \"a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1\",\n      \"phoneNumber\": \"+14155552671\",\n      \"birthYear\": \"1990\",\n      \"historicalTransactionsSent\": true,\n      \"phoneNumbers\": [\n        {\n          \"number\": \"+14155552671\",\n          \"type\": \"MOBILE\"\n        },\n        {\n          \"number\": \"+12125550188\",\n          \"type\": \"HOME\"\n        }\n      ],\n      \"postalCodes\": [\n        {\n          \"code\": \"11238\",\n          \"type\": \"PHYSICAL\"\n        },\n        {\n          \"code\": \"10028\",\n          \"type\": \"BILLING\"\n        }\n      ]\n    }\n  }\n}",
+        "body": "{\n  \"data\": {\n    \"type\": \"user\",\n    \"id\": \"1234567890\",\n    \"attributes\": {\n      \"enrolledRewards\": [\n        \"CARDLINKED\"\n      ],\n      \"email\": \"user@example.com\",\n      \"hashedEmail\": \"a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1\",\n      \"birthYear\": \"1990\",\n      \"historicalTransactionsSent\": true,\n      \"phoneNumbers\": [\n        {\n          \"number\": \"+14155552671\",\n          \"type\": \"MOBILE\"\n        },\n        {\n          \"number\": \"+12125550188\",\n          \"type\": \"HOME\"\n        }\n      ],\n      \"postalCodes\": [\n        {\n          \"code\": \"11238\",\n          \"type\": \"PHYSICAL\"\n        },\n        {\n          \"code\": \"10028\",\n          \"type\": \"BILLING\"\n        }\n      ],\n      \"federatedUserId\": \"9876543210\"\n    }\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -988,28 +434,658 @@
       }
     },
     {
-      "id": "3f958b84-fce2-44a0-a1ea-43d0101a1816",
-      "name": "Get User By ID - default",
+      "id": "3730291a-e8a3-48e5-a443-77523cfb1f02",
+      "name": "List Attribution Events - default",
       "request": {
-        "urlPathTemplate": "/v2/issuers/{organizationId}/users/{userId}",
+        "urlPathTemplate": "/v2/issuers/{organizationId}/attributions",
         "method": "GET",
         "pathParameters": {
           "organizationId": {
             "equalTo": "organization-123"
-          },
-          "userId": {
+          }
+        },
+        "queryParameters": {
+          "filter[userId]": {
             "equalTo": "user-123"
+          },
+          "filter[type]": {
+            "equalTo": "offerAttribution"
+          },
+          "filter[entityId]": {
+            "equalTo": "offer-456"
+          },
+          "filter[eventCode]": {
+            "equalTo": "ACTIVATE"
           }
         }
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"data\": {\n    \"type\": \"user\",\n    \"id\": \"1234567890\",\n    \"attributes\": {\n      \"zipCode\": \"11238\",\n      \"enrolledRewards\": [\n        \"CARDLINKED\"\n      ],\n      \"email\": \"user@example.com\",\n      \"hashedEmail\": \"a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1\",\n      \"phoneNumber\": \"+14155552671\",\n      \"birthYear\": \"1990\",\n      \"historicalTransactionsSent\": true,\n      \"phoneNumbers\": [\n        {\n          \"number\": \"+14155552671\",\n          \"type\": \"MOBILE\"\n        },\n        {\n          \"number\": \"+12125550188\",\n          \"type\": \"HOME\"\n        }\n      ],\n      \"postalCodes\": [\n        {\n          \"code\": \"11238\",\n          \"type\": \"PHYSICAL\"\n        },\n        {\n          \"code\": \"10028\",\n          \"type\": \"BILLING\"\n        }\n      ]\n    }\n  }\n}",
+        "body": "{\n  \"data\": [\n    {\n      \"type\": \"offerAttribution\",\n      \"id\": \"0b9a7e1c-6f1e-4c43-9a1e-3c0f2b7d9a11\",\n      \"attributes\": {\n        \"userId\": \"user-123\",\n        \"entityId\": \"offer-456\",\n        \"eventCode\": \"ACTIVATE\",\n        \"medium\": \"CTA\",\n        \"eventDate\": \"2026-09-30T14:02:11Z\",\n        \"state\": {\n          \"rank\": 3,\n          \"filters\": [\n            {\n              \"name\": \"category\",\n              \"value\": \"DINING\"\n            }\n          ],\n          \"placementId\": \"placement-789\",\n          \"slotId\": \"slot-1\"\n        },\n        \"createdAt\": \"2026-09-30T14:02:13Z\"\n      },\n      \"relationships\": {\n        \"user\": {\n          \"data\": {\n            \"type\": \"user\",\n            \"id\": \"user-123\"\n          }\n        },\n        \"offer\": {\n          \"data\": {\n            \"type\": \"offer\",\n            \"id\": \"offer-456\"\n          }\n        }\n      }\n    }\n  ],\n  \"links\": {\n    \"self\": \"/v2/issuers/organization-123/attributions?filter[userId]=user-123&page[size]=10\",\n    \"next\": \"/v2/issuers/organization-123/attributions?filter[userId]=user-123&page[size]=10&page[after]=eyJ...\"\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
       },
-      "uuid": "3f958b84-fce2-44a0-a1ea-43d0101a1816",
+      "uuid": "3730291a-e8a3-48e5-a443-77523cfb1f02",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "d21819ce-23ac-4736-85aa-d095a06fe10a",
+      "name": "Get Subscriptions - default",
+      "request": {
+        "urlPathTemplate": "/v2/issuers/{organizationId}/subscriptions",
+        "method": "GET",
+        "pathParameters": {
+          "organizationId": {
+            "equalTo": "organization-123"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"data\": [\n    {\n      \"type\": \"subscription\",\n      \"id\": \"0193i257-014e-7dd2-9455-fb964d9c85cr\",\n      \"attributes\": {\n        \"eventName\": \"earnedRewardApproved\",\n        \"webhookUrl\": \"https://webhookUrl.com/post\",\n        \"enabled\": true\n      }\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "d21819ce-23ac-4736-85aa-d095a06fe10a",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "b8369d6c-13c2-43fd-ae0e-a7b329fb3ec8",
+      "name": "Create Subscription - default",
+      "request": {
+        "urlPathTemplate": "/v2/issuers/{organizationId}/subscriptions",
+        "method": "POST",
+        "pathParameters": {
+          "organizationId": {
+            "equalTo": "organization-123"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": "{\n  \"data\": [\n    {\n      \"type\": \"subscription\",\n      \"id\": \"0193i257-014e-7dd2-9455-fb964d9c85cr\",\n      \"attributes\": {\n        \"eventName\": \"earnedRewardApproved\",\n        \"webhookUrl\": \"https://webhookUrl.com/post\",\n        \"enabled\": true\n      }\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "b8369d6c-13c2-43fd-ae0e-a7b329fb3ec8",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "fdf342eb-71c3-459d-89be-0e35f0c5271b",
+      "name": "Update Subscription - default",
+      "request": {
+        "urlPathTemplate": "/v2/issuers/{organizationId}/subscriptions/{subscriptionId}",
+        "method": "PATCH",
+        "pathParameters": {
+          "organizationId": {
+            "equalTo": "organization-123"
+          },
+          "subscriptionId": {
+            "equalTo": "subscription-123"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"data\": {\n    \"type\": \"subscription\",\n    \"id\": \"0193i257-014e-7dd2-9455-fb964d9c85cr\",\n    \"attributes\": {\n      \"eventName\": \"earnedRewardApproved\",\n      \"webhookUrl\": \"https://webhookUrl.com/post\",\n      \"enabled\": true\n    }\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "fdf342eb-71c3-459d-89be-0e35f0c5271b",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "39150de8-38f5-4361-b961-c6eb4cc24379",
+      "name": "list - default",
+      "request": {
+        "urlPathTemplate": "/v2/issuers/{organizationId}/children",
+        "method": "GET",
+        "pathParameters": {
+          "organizationId": {
+            "equalTo": "organizationId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"data\": [\n    {\n      \"type\": \"organization\",\n      \"id\": \"id\",\n      \"attributes\": {\n        \"name\": \"name\",\n        \"bins\": [\n          \"bins\"\n        ]\n      }\n    }\n  ],\n  \"links\": {\n    \"self\": \"self\",\n    \"prev\": \"prev\",\n    \"next\": \"next\"\n  },\n  \"meta\": {\n    \"pageSize\": 1,\n    \"hasNextPage\": true\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "39150de8-38f5-4361-b961-c6eb4cc24379",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "465d40d6-7663-4667-bc60-e5fd13eb4f53",
+      "name": "create - default",
+      "request": {
+        "urlPathTemplate": "/v2/issuers/{organizationId}/children",
+        "method": "POST",
+        "pathParameters": {
+          "organizationId": {
+            "equalTo": "organizationId"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": "{\n  \"type\": \"organization\",\n  \"id\": \"id\",\n  \"attributes\": {\n    \"name\": \"name\",\n    \"externalId\": \"externalId\",\n    \"bins\": [\n      \"bins\"\n    ]\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "465d40d6-7663-4667-bc60-e5fd13eb4f53",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "21e8ab05-4240-456c-b1ad-da3a463fe22b",
+      "name": "get - default",
+      "request": {
+        "urlPathTemplate": "/v2/issuers/{organizationId}/children/{childId}",
+        "method": "GET",
+        "pathParameters": {
+          "organizationId": {
+            "equalTo": "organizationId"
+          },
+          "childId": {
+            "equalTo": "childId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"type\": \"organization\",\n  \"id\": \"id\",\n  \"attributes\": {\n    \"name\": \"name\",\n    \"externalId\": \"externalId\",\n    \"bins\": [\n      \"bins\"\n    ]\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "21e8ab05-4240-456c-b1ad-da3a463fe22b",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "d77a7687-bf8c-48a2-b065-f12fe99504f9",
+      "name": "delete - default",
+      "request": {
+        "urlPathTemplate": "/v2/issuers/{organizationId}/children/{childId}",
+        "method": "DELETE",
+        "pathParameters": {
+          "organizationId": {
+            "equalTo": "organizationId"
+          },
+          "childId": {
+            "equalTo": "childId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"data\": {\n    \"type\": \"type\",\n    \"id\": \"id\",\n    \"attributes\": {}\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "d77a7687-bf8c-48a2-b065-f12fe99504f9",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "90a82cc2-d1e2-4a81-a494-ed8ed7b763ae",
+      "name": "update - default",
+      "request": {
+        "urlPathTemplate": "/v2/issuers/{organizationId}/children/{childId}",
+        "method": "PATCH",
+        "pathParameters": {
+          "organizationId": {
+            "equalTo": "organizationId"
+          },
+          "childId": {
+            "equalTo": "childId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"type\": \"organization\",\n  \"id\": \"id\",\n  \"attributes\": {\n    \"name\": \"name\",\n    \"externalId\": \"externalId\",\n    \"bins\": [\n      \"bins\"\n    ]\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "90a82cc2-d1e2-4a81-a494-ed8ed7b763ae",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "58b83d09-c7fa-43e3-93df-33376e4263b9",
+      "name": "list - default",
+      "request": {
+        "urlPathTemplate": "/v2/issuers/{organizationId}/contentStrategies",
+        "method": "GET",
+        "pathParameters": {
+          "organizationId": {
+            "equalTo": "organizationId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"data\": [\n    {\n      \"type\": \"contentStrategy\",\n      \"id\": \"id\",\n      \"attributes\": {\n        \"name\": \"name\",\n        \"organizationId\": \"organizationId\",\n        \"filters\": {},\n        \"categories\": [\n          \"Arts & Entertainment\"\n        ],\n        \"categoryExclusions\": [\n          \"Arts & Entertainment\"\n        ],\n        \"merchantExclusions\": [\n          \"merchantExclusions\"\n        ]\n      }\n    }\n  ],\n  \"links\": {\n    \"self\": \"self\",\n    \"prev\": \"prev\",\n    \"next\": \"next\"\n  },\n  \"meta\": {\n    \"pageSize\": 1,\n    \"hasNextPage\": true\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "58b83d09-c7fa-43e3-93df-33376e4263b9",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "2290b8e9-557a-4601-9d2c-3333a8d867b9",
+      "name": "create - Create Content Strategy",
+      "request": {
+        "urlPathTemplate": "/v2/issuers/{organizationId}/contentStrategies",
+        "method": "POST",
+        "pathParameters": {
+          "organizationId": {
+            "equalTo": "org-123"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": "{\n  \"type\": \"contentStrategy\",\n  \"id\": \"01961e5a-b74c-7d42-8456-d3a1f2c90e71\",\n  \"attributes\": {\n    \"name\": \"Featured Travel\",\n    \"organizationId\": \"org-123\",\n    \"sort\": \"HIGHEST_CASHBACK\",\n    \"filters\": {\n      \"merchants\": [\n        \"merchant-123\"\n      ],\n      \"offerFeatures\": [\n        \"INTERACTIVE\"\n      ]\n    },\n    \"categories\": [\n      \"Travel\"\n    ],\n    \"categoryExclusions\": [\n      \"Gas\"\n    ],\n    \"merchantExclusions\": [\n      \"merchant-abc\"\n    ]\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "2290b8e9-557a-4601-9d2c-3333a8d867b9",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "b49c0a89-7e6b-4432-af96-9110bc69a7f8",
+      "name": "get - default",
+      "request": {
+        "urlPathTemplate": "/v2/issuers/{organizationId}/contentStrategies/{contentStrategyId}",
+        "method": "GET",
+        "pathParameters": {
+          "organizationId": {
+            "equalTo": "organizationId"
+          },
+          "contentStrategyId": {
+            "equalTo": "contentStrategyId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"type\": \"contentStrategy\",\n  \"id\": \"id\",\n  \"attributes\": {\n    \"name\": \"name\",\n    \"organizationId\": \"organizationId\",\n    \"sort\": \"NEWLY_LIVE\",\n    \"filters\": {\n      \"categories\": [\n        \"categories\"\n      ],\n      \"categoryExclusions\": [\n        \"categoryExclusions\"\n      ],\n      \"merchants\": [\n        \"merchants\"\n      ],\n      \"merchantExclusions\": [\n        \"merchantExclusions\"\n      ],\n      \"offerFeatures\": [\n        \"INTERACTIVE\"\n      ]\n    },\n    \"categories\": [\n      \"Arts & Entertainment\"\n    ],\n    \"categoryExclusions\": [\n      \"Arts & Entertainment\"\n    ],\n    \"merchantExclusions\": [\n      \"merchantExclusions\"\n    ]\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "b49c0a89-7e6b-4432-af96-9110bc69a7f8",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "45eb5204-8224-43ec-b1b4-46d27fb08658",
+      "name": "update - default",
+      "request": {
+        "urlPathTemplate": "/v2/issuers/{organizationId}/contentStrategies/{contentStrategyId}",
+        "method": "PUT",
+        "pathParameters": {
+          "organizationId": {
+            "equalTo": "organizationId"
+          },
+          "contentStrategyId": {
+            "equalTo": "contentStrategyId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"type\": \"contentStrategy\",\n  \"id\": \"id\",\n  \"attributes\": {\n    \"name\": \"name\",\n    \"organizationId\": \"organizationId\",\n    \"sort\": \"NEWLY_LIVE\",\n    \"filters\": {\n      \"categories\": [\n        \"categories\"\n      ],\n      \"categoryExclusions\": [\n        \"categoryExclusions\"\n      ],\n      \"merchants\": [\n        \"merchants\"\n      ],\n      \"merchantExclusions\": [\n        \"merchantExclusions\"\n      ],\n      \"offerFeatures\": [\n        \"INTERACTIVE\"\n      ]\n    },\n    \"categories\": [\n      \"Arts & Entertainment\"\n    ],\n    \"categoryExclusions\": [\n      \"Arts & Entertainment\"\n    ],\n    \"merchantExclusions\": [\n      \"merchantExclusions\"\n    ]\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "45eb5204-8224-43ec-b1b4-46d27fb08658",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "5d049a53-bd31-40d2-923a-080858c5f857",
+      "name": "delete - default",
+      "request": {
+        "urlPathTemplate": "/v2/issuers/{organizationId}/contentStrategies/{contentStrategyId}",
+        "method": "DELETE",
+        "pathParameters": {
+          "organizationId": {
+            "equalTo": "organizationId"
+          },
+          "contentStrategyId": {
+            "equalTo": "contentStrategyId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"data\": {\n    \"type\": \"type\",\n    \"id\": \"id\",\n    \"attributes\": {}\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "5d049a53-bd31-40d2-923a-080858c5f857",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "f04656ac-1342-4812-8836-334458e4264c",
+      "name": "list - default",
+      "request": {
+        "urlPathTemplate": "/v2/issuers/{organizationId}/placements",
+        "method": "GET",
+        "pathParameters": {
+          "organizationId": {
+            "equalTo": "organizationId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"data\": [\n    {\n      \"id\": \"id\",\n      \"attributes\": {\n        \"name\": \"name\",\n        \"organizationId\": \"organizationId\",\n        \"availableSlots\": 1\n      },\n      \"type\": \"placement\"\n    }\n  ],\n  \"included\": [\n    {\n      \"id\": \"id\",\n      \"attributes\": {\n        \"name\": \"name\",\n        \"organizationId\": \"organizationId\",\n        \"filters\": {},\n        \"categories\": [\n          \"Arts & Entertainment\"\n        ],\n        \"categoryExclusions\": [\n          \"Arts & Entertainment\"\n        ],\n        \"merchantExclusions\": [\n          \"merchantExclusions\"\n        ]\n      },\n      \"type\": \"contentStrategy\"\n    }\n  ],\n  \"links\": {\n    \"self\": \"self\",\n    \"prev\": \"prev\",\n    \"next\": \"next\"\n  },\n  \"meta\": {\n    \"pageSize\": 1,\n    \"hasNextPage\": true\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "f04656ac-1342-4812-8836-334458e4264c",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "37d53bb5-827d-4e72-9f36-26ee05ed62a3",
+      "name": "create - Create Placement",
+      "request": {
+        "urlPathTemplate": "/v2/issuers/{organizationId}/placements",
+        "method": "POST",
+        "pathParameters": {
+          "organizationId": {
+            "equalTo": "org-123"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": "{\n  \"type\": \"placement\",\n  \"id\": \"01961e5a-b74c-7d42-8456-d3a1f2c90e71\",\n  \"attributes\": {\n    \"name\": \"Homepage Banner\",\n    \"organizationId\": \"org-123\",\n    \"availableSlots\": 5\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "37d53bb5-827d-4e72-9f36-26ee05ed62a3",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "7fb8055c-ca12-4942-91e8-3efc2bf543f5",
+      "name": "get - default",
+      "request": {
+        "urlPathTemplate": "/v2/issuers/{organizationId}/placements/{placementId}",
+        "method": "GET",
+        "pathParameters": {
+          "organizationId": {
+            "equalTo": "organizationId"
+          },
+          "placementId": {
+            "equalTo": "placementId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"data\": {\n    \"id\": \"id\",\n    \"attributes\": {\n      \"name\": \"name\",\n      \"displayName\": \"displayName\",\n      \"organizationId\": \"organizationId\",\n      \"availableSlots\": 1,\n      \"contentStrategyId\": \"contentStrategyId\"\n    },\n    \"type\": \"placement\"\n  },\n  \"included\": [\n    {\n      \"id\": \"id\",\n      \"attributes\": {\n        \"name\": \"name\",\n        \"organizationId\": \"organizationId\",\n        \"filters\": {},\n        \"categories\": [\n          \"Arts & Entertainment\"\n        ],\n        \"categoryExclusions\": [\n          \"Arts & Entertainment\"\n        ],\n        \"merchantExclusions\": [\n          \"merchantExclusions\"\n        ]\n      },\n      \"type\": \"contentStrategy\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "7fb8055c-ca12-4942-91e8-3efc2bf543f5",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "96b22b4e-fe18-45c5-89ea-395bb85ea3f2",
+      "name": "update - default",
+      "request": {
+        "urlPathTemplate": "/v2/issuers/{organizationId}/placements/{placementId}",
+        "method": "PUT",
+        "pathParameters": {
+          "organizationId": {
+            "equalTo": "organizationId"
+          },
+          "placementId": {
+            "equalTo": "placementId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"id\": \"id\",\n  \"attributes\": {\n    \"name\": \"name\",\n    \"displayName\": \"displayName\",\n    \"organizationId\": \"organizationId\",\n    \"availableSlots\": 1,\n    \"contentStrategyId\": \"contentStrategyId\"\n  },\n  \"relationships\": {\n    \"contentStrategy\": {\n      \"data\": {\n        \"type\": \"type\",\n        \"id\": \"id\"\n      }\n    }\n  },\n  \"type\": \"placement\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "96b22b4e-fe18-45c5-89ea-395bb85ea3f2",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "61d3ca10-aefe-4a3d-bfc3-4309670fb884",
+      "name": "delete - default",
+      "request": {
+        "urlPathTemplate": "/v2/issuers/{organizationId}/placements/{placementId}",
+        "method": "DELETE",
+        "pathParameters": {
+          "organizationId": {
+            "equalTo": "organizationId"
+          },
+          "placementId": {
+            "equalTo": "placementId"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"data\": {\n    \"type\": \"type\",\n    \"id\": \"id\",\n    \"attributes\": {}\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "61d3ca10-aefe-4a3d-bfc3-4309670fb884",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "424aeabc-3cbc-4c8e-bcf3-a1456499eb47",
+      "name": "createOnDemand - Fire by placement",
+      "request": {
+        "urlPathTemplate": "/v2/issuers/{organizationId}/placements/onDemand",
+        "method": "POST",
+        "pathParameters": {
+          "organizationId": {
+            "equalTo": "org-123"
+          }
+        }
+      },
+      "response": {
+        "status": 202,
+        "body": "{\n  \"data\": {\n    \"type\": \"placementOnDemand\",\n    \"id\": \"01961e5a-c83d-7a11-9b2e-e7f4a6d81b34\",\n    \"attributes\": {\n      \"status\": \"queued\"\n    }\n  }\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "424aeabc-3cbc-4c8e-bcf3-a1456499eb47",
       "persistent": true,
       "priority": 3,
       "metadata": {
@@ -1324,7 +1400,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"data\": [\n    {\n      \"type\": \"location\",\n      \"id\": \"5e27318c9b346f00087fba8l\",\n      \"attributes\": {\n        \"name\": \"Worlds Greatest Chicken\",\n        \"address\": {\n          \"street\": \"120 Main St\",\n          \"city\": \"Philadelphia\",\n          \"state\": \"PA\",\n          \"zipCode\": \"19147\"\n        },\n        \"coordinates\": {\n          \"longitude\": -75.1446869,\n          \"latitude\": 39.9419429\n        },\n        \"phone\": \"+1 (123) 555-8880\",\n        \"operationHours\": {\n          \"periods\": [\n            {\n              \"close\": {\n                \"day\": 1,\n                \"time\": \"1700\"\n              },\n              \"open\": {\n                \"day\": 1,\n                \"time\": \"0900\"\n              }\n            },\n            {\n              \"close\": {\n                \"day\": 2,\n                \"time\": \"1700\"\n              },\n              \"open\": {\n                \"day\": 2,\n                \"time\": \"0900\"\n              }\n            },\n            {\n              \"close\": {\n                \"day\": 3,\n                \"time\": \"1700\"\n              },\n              \"open\": {\n                \"day\": 3,\n                \"time\": \"0900\"\n              }\n            },\n            {\n              \"close\": {\n                \"day\": 4,\n                \"time\": \"1700\"\n              },\n              \"open\": {\n                \"day\": 4,\n                \"time\": \"0900\"\n              }\n            },\n            {\n              \"close\": {\n                \"day\": 5,\n                \"time\": \"1700\"\n              },\n              \"open\": {\n                \"day\": 5,\n                \"time\": \"0900\"\n              }\n            }\n          ],\n          \"weekdayText\": [\n            \"Monday: 9:00 AM – 5:00 PM\",\n            \"Tuesday: 9:00 AM – 5:00 PM\",\n            \"Wednesday: 9:00 AM – 5:00 PM\",\n            \"Thursday: 9:00 AM – 5:00 PM\",\n            \"Friday: 9:00 AM – 5:00 PM\",\n            \"Saturday: Closed\",\n            \"Sunday: Closed\"\n          ]\n        },\n        \"partnerIds\": [\n          {\n            \"type\": \"google\",\n            \"id\": \"3pafnweri4\"\n          }\n        ],\n        \"cuisine\": \"Pizza Restaurant\",\n        \"rating\": {\n          \"value\": 4.6,\n          \"count\": 812\n        },\n        \"priceLevel\": \"$$\"\n      },\n      \"relationships\": {\n        \"offers\": {\n          \"data\": [\n            {\n              \"type\": \"standardOffer\",\n              \"id\": \"5e27318c9b346f00087fbb5b\"\n            }\n          ]\n        },\n        \"category\": {\n          \"data\": [\n            {\n              \"type\": \"category\",\n              \"id\": \"65920081b524d126068de24a\"\n            }\n          ]\n        }\n      }\n    }\n  ],\n  \"included\": [\n    {\n      \"type\": \"category\",\n      \"id\": \"65920081b524d126068de24a\",\n      \"attributes\": {\n        \"name\": \"Food & Beverage\"\n      }\n    },\n    {\n      \"type\": \"standardOffer\",\n      \"id\": \"5e27318c9b346f00087fbb5c\",\n      \"attributes\": {\n        \"name\": \"Worlds Greatest Chicken\",\n        \"terms\": \"Worlds Greatest Chicken offers are only available within US Locations.\",\n        \"purchaseChannel\": [\n          \"INSTORE\"\n        ],\n        \"userReward\": {\n          \"type\": \"PERCENT\",\n          \"value\": 5.7\n        },\n        \"startDate\": \"2022-01-01T05:00:00Z\",\n        \"expirationDate\": \"2022-01-01T05:00:00Z\",\n        \"minRewardAmount\": {\n          \"type\": \"CENTS\",\n          \"value\": 500\n        },\n        \"maxRewardAmount\": {\n          \"type\": \"CENTS\",\n          \"value\": 2000\n        },\n        \"minTransactionAmount\": {\n          \"type\": \"CENTS\",\n          \"value\": 500\n        },\n        \"maxTransactionAmount\": {\n          \"type\": \"CENTS\",\n          \"value\": 2000\n        },\n        \"maxRedemptions\": 1,\n        \"isTargeted\": true,\n        \"assets\": [\n          {\n            \"url\": \"http://attribution.getkard.com/logos/breakfastbunny_logo.png?eventCode=IMPRESSION&type=offerAttribution&medium=BROWSE&offerId=629fc220b7a4290009a188ec&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyZWZlcnJpbmdQYXJ0bmVyVXNlcklkIjoiNDM4MTAzIiwiaXNzdWVySWQiOiIwMDAwNDMyMSIsInR5cGUiOiJPRkZFUiIsInBheWxvYWQiOnsiand0VGltZXN0YW1wIjoiMjAyNi0wNC0yMyJ9fQ.4f9QmoGpgXVIXu9Tq8XFVcx7Rz0jptsYNYpmaIBszyc&state=eyJyYW5rIjoxLCJmaWx0ZXJzIjpbXX0%3D\",\n            \"alt\": \"\",\n            \"type\": \"IMG_VIEW\"\n          },\n          {\n            \"url\": \"https://attribution.getkard.com/public/banners/breakfast-bunny-banner.jpg?eventCode=VIEW&type=offerAttribution&medium=BROWSE&offerId=629fc220b7a4290009a188ec&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyZWZlcnJpbmdQYXJ0bmVyVXNlcklkIjoiNDM4MTAzIiwiaXNzdWVySWQiOiIwMDAwNDMyMSIsInR5cGUiOiJPRkZFUiIsInBheWxvYWQiOnsiand0VGltZXN0YW1wIjoiMjAyNi0wNC0yMyJ9fQ.4f9QmoGpgXVIXu9Tq8XFVcx7Rz0jptsYNYpmaIBszyc&state=eyJyYW5rIjoxLCJmaWx0ZXJzIjpbXX0%3D\",\n            \"alt\": \"\",\n            \"type\": \"BANNER_VIEW\"\n          },\n          {\n            \"url\": \"https://attribution.getkard.com/public/franki/venue/a3f2c81d0b7e4a55-storefront.jpg?eventCode=IMPRESSION&type=offerAttribution&medium=BROWSE&offerId=629fc220b7a4290009a188ec&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyZWZlcnJpbmdQYXJ0bmVyVXNlcklkIjoiNDM4MTAzIiwiaXNzdWVySWQiOiIwMDAwNDMyMSIsInR5cGUiOiJPRkZFUiIsInBheWxvYWQiOnsiand0VGltZXN0YW1wIjoiMjAyNi0wNC0yMyJ9fQ.4f9QmoGpgXVIXu9Tq8XFVcx7Rz0jptsYNYpmaIBszyc&state=eyJyYW5rIjoxLCJmaWx0ZXJzIjpbXX0%3D\",\n            \"alt\": \"\",\n            \"type\": \"LOCATION_IMG_VIEW\"\n          }\n        ],\n        \"websiteUrl\": \"http://worldsgreatestchickent.test.com\",\n        \"description\": \"Worlds Greatest Chicken brings you the tastiest crispy, double fried spicy chicken in the world.\"\n      }\n    }\n  ],\n  \"links\": {\n    \"self\": \"/v2/issuers/{organizationId}/users/{userId}/locations?page[size]=1&filter[latitude]=39.9419429&filter[longitude]=-75.1446869&filter[radius]=10&include=offers,categories\",\n    \"prev\": null,\n    \"next\": \"/v2/issuers/{organizationId}/users/{userId}/locations?page[after]=NDMyNzQyODI3OTQw&page[size]=1&filter[latitude]=39.9419429&filter[longitude]=-75.1446869&filter[radius]=10&include=offers,categories\"\n  }\n}",
+        "body": "{\n  \"data\": [\n    {\n      \"type\": \"location\",\n      \"id\": \"5e27318c9b346f00087fba8l\",\n      \"attributes\": {\n        \"name\": \"Worlds Greatest Chicken\",\n        \"address\": {\n          \"street\": \"120 Main St\",\n          \"city\": \"Philadelphia\",\n          \"state\": \"PA\",\n          \"zipCode\": \"19147\"\n        },\n        \"coordinates\": {\n          \"longitude\": -75.1446869,\n          \"latitude\": 39.9419429\n        },\n        \"phone\": \"+1 (123) 555-8880\",\n        \"operationHours\": {\n          \"periods\": [\n            {\n              \"close\": {\n                \"day\": 1,\n                \"time\": \"1700\"\n              },\n              \"open\": {\n                \"day\": 1,\n                \"time\": \"0900\"\n              }\n            },\n            {\n              \"close\": {\n                \"day\": 2,\n                \"time\": \"1700\"\n              },\n              \"open\": {\n                \"day\": 2,\n                \"time\": \"0900\"\n              }\n            },\n            {\n              \"close\": {\n                \"day\": 3,\n                \"time\": \"1700\"\n              },\n              \"open\": {\n                \"day\": 3,\n                \"time\": \"0900\"\n              }\n            },\n            {\n              \"close\": {\n                \"day\": 4,\n                \"time\": \"1700\"\n              },\n              \"open\": {\n                \"day\": 4,\n                \"time\": \"0900\"\n              }\n            },\n            {\n              \"close\": {\n                \"day\": 5,\n                \"time\": \"1700\"\n              },\n              \"open\": {\n                \"day\": 5,\n                \"time\": \"0900\"\n              }\n            }\n          ],\n          \"weekdayText\": [\n            \"Monday: 9:00 AM – 5:00 PM\",\n            \"Tuesday: 9:00 AM – 5:00 PM\",\n            \"Wednesday: 9:00 AM – 5:00 PM\",\n            \"Thursday: 9:00 AM – 5:00 PM\",\n            \"Friday: 9:00 AM – 5:00 PM\",\n            \"Saturday: Closed\",\n            \"Sunday: Closed\"\n          ]\n        },\n        \"partnerIds\": [\n          {\n            \"type\": \"google\",\n            \"id\": \"3pafnweri4\"\n          }\n        ],\n        \"cuisine\": \"Pizza Restaurant\",\n        \"rating\": {\n          \"value\": 4.6,\n          \"count\": 812\n        },\n        \"priceLevel\": \"$$\"\n      },\n      \"relationships\": {\n        \"offers\": {\n          \"data\": [\n            {\n              \"type\": \"standardOffer\",\n              \"id\": \"5e27318c9b346f00087fbb5b\"\n            }\n          ]\n        },\n        \"category\": {\n          \"data\": [\n            {\n              \"type\": \"category\",\n              \"id\": \"65920081b524d126068de24a\"\n            }\n          ]\n        }\n      }\n    }\n  ],\n  \"included\": [\n    {\n      \"type\": \"category\",\n      \"id\": \"65920081b524d126068de24a\",\n      \"attributes\": {\n        \"name\": \"Food & Beverage\"\n      }\n    },\n    {\n      \"type\": \"standardOffer\",\n      \"id\": \"5e27318c9b346f00087fbb5c\",\n      \"attributes\": {\n        \"name\": \"Worlds Greatest Chicken\",\n        \"terms\": \"Worlds Greatest Chicken offers are only available within US Locations.\",\n        \"purchaseChannel\": [\n          \"INSTORE\"\n        ],\n        \"userReward\": {\n          \"type\": \"PERCENT\",\n          \"value\": 5.7\n        },\n        \"startDate\": \"2022-01-01T05:00:00Z\",\n        \"expirationDate\": \"2022-01-01T05:00:00Z\",\n        \"minRewardAmount\": {\n          \"type\": \"CENTS\",\n          \"value\": 500\n        },\n        \"maxRewardAmount\": {\n          \"type\": \"CENTS\",\n          \"value\": 2000\n        },\n        \"minTransactionAmount\": {\n          \"type\": \"CENTS\",\n          \"value\": 500\n        },\n        \"maxTransactionAmount\": {\n          \"type\": \"CENTS\",\n          \"value\": 2000\n        },\n        \"maxRedemptions\": 1,\n        \"isTargeted\": true,\n        \"assets\": [\n          {\n            \"url\": \"http://attribution.getkard.com/logos/breakfastbunny_logo.png?eventCode=IMPRESSION&type=offerAttribution&medium=MAP&offerId=629fc220b7a4290009a188ec&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyZWZlcnJpbmdQYXJ0bmVyVXNlcklkIjoiNDM4MTAzIiwiaXNzdWVySWQiOiIwMDAwNDMyMSIsInR5cGUiOiJPRkZFUiIsInBheWxvYWQiOnsiand0VGltZXN0YW1wIjoiMjAyNi0wNC0yMyJ9fQ.4f9QmoGpgXVIXu9Tq8XFVcx7Rz0jptsYNYpmaIBszyc&state=eyJyYW5rIjoxLCJmaWx0ZXJzIjpbXX0%3D\",\n            \"alt\": \"\",\n            \"type\": \"IMG_VIEW\"\n          },\n          {\n            \"url\": \"https://attribution.getkard.com/public/banners/breakfast-bunny-banner.jpg?eventCode=VIEW&type=offerAttribution&medium=MAP&offerId=629fc220b7a4290009a188ec&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyZWZlcnJpbmdQYXJ0bmVyVXNlcklkIjoiNDM4MTAzIiwiaXNzdWVySWQiOiIwMDAwNDMyMSIsInR5cGUiOiJPRkZFUiIsInBheWxvYWQiOnsiand0VGltZXN0YW1wIjoiMjAyNi0wNC0yMyJ9fQ.4f9QmoGpgXVIXu9Tq8XFVcx7Rz0jptsYNYpmaIBszyc&state=eyJyYW5rIjoxLCJmaWx0ZXJzIjpbXX0%3D\",\n            \"alt\": \"\",\n            \"type\": \"BANNER_VIEW\"\n          },\n          {\n            \"url\": \"https://attribution.getkard.com/public/franki/venue/a3f2c81d0b7e4a55-storefront.jpg?eventCode=IMPRESSION&type=offerAttribution&medium=MAP&offerId=629fc220b7a4290009a188ec&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyZWZlcnJpbmdQYXJ0bmVyVXNlcklkIjoiNDM4MTAzIiwiaXNzdWVySWQiOiIwMDAwNDMyMSIsInR5cGUiOiJPRkZFUiIsInBheWxvYWQiOnsiand0VGltZXN0YW1wIjoiMjAyNi0wNC0yMyJ9fQ.4f9QmoGpgXVIXu9Tq8XFVcx7Rz0jptsYNYpmaIBszyc&state=eyJyYW5rIjoxLCJmaWx0ZXJzIjpbXX0%3D\",\n            \"alt\": \"\",\n            \"type\": \"LOCATION_IMG_VIEW\"\n          }\n        ],\n        \"websiteUrl\": \"http://worldsgreatestchickent.test.com\",\n        \"description\": \"Worlds Greatest Chicken brings you the tastiest crispy, double fried spicy chicken in the world.\"\n      }\n    }\n  ],\n  \"links\": {\n    \"self\": \"/v2/issuers/{organizationId}/users/{userId}/locations?page[size]=1&filter[latitude]=39.9419429&filter[longitude]=-75.1446869&filter[radius]=10&include=offers,categories\",\n    \"prev\": null,\n    \"next\": \"/v2/issuers/{organizationId}/users/{userId}/locations?page[after]=NDMyNzQyODI3OTQw&page[size]=1&filter[latitude]=39.9419429&filter[longitude]=-75.1446869&filter[radius]=10&include=offers,categories\"\n  }\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -1343,6 +1419,6 @@
     }
   ],
   "meta": {
-    "total": 39
+    "total": 41
   }
 }

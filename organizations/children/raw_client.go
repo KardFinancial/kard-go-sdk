@@ -106,6 +106,7 @@ func (r *RawClient) Create(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
+	headers.Add("Content-Type", "application/json")
 	var response *organizations.ChildOrganizationResponse
 	raw, err := r.caller.Call(
 		ctx,
@@ -180,56 +181,6 @@ func (r *RawClient) Get(
 	}, nil
 }
 
-func (r *RawClient) Update(
-	ctx context.Context,
-	// Unique identifier of the parent organization
-	organizationId string,
-	// Unique identifier of the child organization
-	childId string,
-	request *organizations.UpdateChildRequestBody,
-	opts ...option.RequestOption,
-) (*core.Response[*organizations.ChildOrganizationResponse], error) {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		r.baseURL,
-		"https://rewards-api.getkard.com",
-	)
-	endpointURL := internal.EncodeURL(
-		baseURL+"/v2/issuers/%v/children/%v",
-		organizationId,
-		childId,
-	)
-	headers := internal.MergeHeaders(
-		r.options.ToHeader(),
-		options.ToHeader(),
-	)
-	var response *organizations.ChildOrganizationResponse
-	raw, err := r.caller.Call(
-		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodPatch,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			Request:         request,
-			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(organizations.ErrorCodes),
-		},
-	)
-	if err != nil {
-		return nil, err
-	}
-	return &core.Response[*organizations.ChildOrganizationResponse]{
-		StatusCode: raw.StatusCode,
-		Header:     raw.Header,
-		Body:       response,
-	}, nil
-}
-
 func (r *RawClient) Delete(
 	ctx context.Context,
 	// Unique identifier of the parent organization
@@ -272,6 +223,57 @@ func (r *RawClient) Delete(
 		return nil, err
 	}
 	return &core.Response[*kard.DeleteResourceResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) Update(
+	ctx context.Context,
+	// Unique identifier of the parent organization
+	organizationId string,
+	// Unique identifier of the child organization
+	childId string,
+	request *organizations.UpdateChildRequestBody,
+	opts ...option.RequestOption,
+) (*core.Response[*organizations.ChildOrganizationResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://rewards-api.getkard.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v2/issuers/%v/children/%v",
+		organizationId,
+		childId,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	headers.Add("Content-Type", "application/json")
+	var response *organizations.ChildOrganizationResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPatch,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Request:         request,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(organizations.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*organizations.ChildOrganizationResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,

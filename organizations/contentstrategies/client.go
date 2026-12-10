@@ -41,15 +41,15 @@ func NewClient(options *core.RequestOptions) *Client {
 	}
 }
 
-// Create a content strategy for the organization. The strategy name must be unique within the organization.
-func (c *Client) Create(
+// List content strategies belonging to the authenticated organization
+func (c *Client) List(
 	ctx context.Context,
 	// Unique identifier of the organization
 	organizationId string,
-	request *organizations.CreateContentStrategyRequestBody,
+	request *organizations.ListContentStrategiesRequest,
 	opts ...option.RequestOption,
-) (*organizations.ContentStrategyResponse, error) {
-	response, err := c.WithRawResponse.Create(
+) (*organizations.ContentStrategyListResponse, error) {
+	response, err := c.WithRawResponse.List(
 		ctx,
 		organizationId,
 		request,
@@ -61,15 +61,15 @@ func (c *Client) Create(
 	return response.Body, nil
 }
 
-// List content strategies belonging to the authenticated organization
-func (c *Client) List(
+// Create a content strategy for the organization. The strategy name must be unique within the organization.
+func (c *Client) Create(
 	ctx context.Context,
 	// Unique identifier of the organization
 	organizationId string,
-	request *organizations.ListContentStrategiesRequest,
+	request *organizations.CreateContentStrategyRequestBody,
 	opts ...option.RequestOption,
-) (*organizations.ContentStrategyListResponse, error) {
-	response, err := c.WithRawResponse.List(
+) (*organizations.ContentStrategyResponse, error) {
+	response, err := c.WithRawResponse.Create(
 		ctx,
 		organizationId,
 		request,

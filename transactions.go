@@ -97,6 +97,196 @@ func (g *GetEarnedRewardsRequest) SetInclude(include *string) {
 }
 
 var (
+	transactionsRequestBodyFieldData = big.NewInt(1 << 0)
+)
+
+type TransactionsRequestBody struct {
+	// Discriminated union representing the request body for submitting a transaction.
+	// Use `type` to distinguish between the two:
+	// - `transaction`: For transactions requiring processing and matching by the Kard system.
+	// - `coreTransaction`: For transactions from core banking systems with limited card-level data.
+	Data []*Transactions `json:"data" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (t *TransactionsRequestBody) require(field *big.Int) {
+	if t.explicitFields == nil {
+		t.explicitFields = big.NewInt(0)
+	}
+	t.explicitFields.Or(t.explicitFields, field)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TransactionsRequestBody) SetData(data []*Transactions) {
+	t.Data = data
+	t.require(transactionsRequestBodyFieldData)
+}
+
+func (t *TransactionsRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler TransactionsRequestBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*t = TransactionsRequestBody(body)
+	return nil
+}
+
+func (t *TransactionsRequestBody) MarshalJSON() ([]byte, error) {
+	type embed TransactionsRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*t),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	createAuditRequestBodyFieldData = big.NewInt(1 << 0)
+)
+
+type CreateAuditRequestBody struct {
+	Data []*CreateAuditRequestDataUnion `json:"data" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CreateAuditRequestBody) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateAuditRequestBody) SetData(data []*CreateAuditRequestDataUnion) {
+	c.Data = data
+	c.require(createAuditRequestBodyFieldData)
+}
+
+func (c *CreateAuditRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreateAuditRequestBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*c = CreateAuditRequestBody(body)
+	return nil
+}
+
+func (c *CreateAuditRequestBody) MarshalJSON() ([]byte, error) {
+	type embed CreateAuditRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	createFileUploadRequestBodyFieldData = big.NewInt(1 << 0)
+)
+
+type CreateFileUploadRequestBody struct {
+	// List of file upload requests (1–10 items per request).
+	Data []*CreateFileUploadData `json:"data" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CreateFileUploadRequestBody) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateFileUploadRequestBody) SetData(data []*CreateFileUploadData) {
+	c.Data = data
+	c.require(createFileUploadRequestBodyFieldData)
+}
+
+func (c *CreateFileUploadRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreateFileUploadRequestBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*c = CreateFileUploadRequestBody(body)
+	return nil
+}
+
+func (c *CreateFileUploadRequestBody) MarshalJSON() ([]byte, error) {
+	type embed CreateFileUploadRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	fraudulentTransactionRequestBodyFieldData = big.NewInt(1 << 0)
+)
+
+type FraudulentTransactionRequestBody struct {
+	// List of fraudulent transactions to report
+	Data []*FraudulentTransactionData `json:"data" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (f *FraudulentTransactionRequestBody) require(field *big.Int) {
+	if f.explicitFields == nil {
+		f.explicitFields = big.NewInt(0)
+	}
+	f.explicitFields.Or(f.explicitFields, field)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FraudulentTransactionRequestBody) SetData(data []*FraudulentTransactionData) {
+	f.Data = data
+	f.require(fraudulentTransactionRequestBodyFieldData)
+}
+
+func (f *FraudulentTransactionRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler FraudulentTransactionRequestBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*f = FraudulentTransactionRequestBody(body)
+	return nil
+}
+
+func (f *FraudulentTransactionRequestBody) MarshalJSON() ([]byte, error) {
+	type embed FraudulentTransactionRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*f),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, f.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
 	approvedTransactionFieldId            = big.NewInt(1 << 0)
 	approvedTransactionFieldAttributes    = big.NewInt(1 << 1)
 	approvedTransactionFieldRelationships = big.NewInt(1 << 2)
@@ -217,6 +407,7 @@ var (
 	approvedTransactionAttributesFieldTransactionId            = big.NewInt(1 << 0)
 	approvedTransactionAttributesFieldTransactionAmountInCents = big.NewInt(1 << 1)
 	approvedTransactionAttributesFieldTransactionTimestamp     = big.NewInt(1 << 2)
+	approvedTransactionAttributesFieldSurveyUrl                = big.NewInt(1 << 3)
 )
 
 type ApprovedTransactionAttributes struct {
@@ -226,6 +417,8 @@ type ApprovedTransactionAttributes struct {
 	TransactionAmountInCents int `json:"transactionAmountInCents" url:"transactionAmountInCents"`
 	// Timestamp of the transaction in ISO 8601 format
 	TransactionTimestamp time.Time `json:"transactionTimestamp" url:"transactionTimestamp"`
+	// Post experience survey URL, if available. This will be present for rewards associated with local offers.
+	SurveyUrl *string `json:"surveyUrl,omitempty" url:"surveyUrl,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -254,6 +447,13 @@ func (a *ApprovedTransactionAttributes) GetTransactionTimestamp() time.Time {
 		return time.Time{}
 	}
 	return a.TransactionTimestamp
+}
+
+func (a *ApprovedTransactionAttributes) GetSurveyUrl() *string {
+	if a == nil {
+		return nil
+	}
+	return a.SurveyUrl
 }
 
 func (a *ApprovedTransactionAttributes) Status() string {
@@ -293,6 +493,13 @@ func (a *ApprovedTransactionAttributes) SetTransactionAmountInCents(transactionA
 func (a *ApprovedTransactionAttributes) SetTransactionTimestamp(transactionTimestamp time.Time) {
 	a.TransactionTimestamp = transactionTimestamp
 	a.require(approvedTransactionAttributesFieldTransactionTimestamp)
+}
+
+// SetSurveyUrl sets the SurveyUrl field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *ApprovedTransactionAttributes) SetSurveyUrl(surveyUrl *string) {
+	a.SurveyUrl = surveyUrl
+	a.require(approvedTransactionAttributesFieldSurveyUrl)
 }
 
 func (a *ApprovedTransactionAttributes) UnmarshalJSON(data []byte) error {
@@ -1353,90 +1560,6 @@ func (c *CreateAuditMultiStatusResponse) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
-var (
-	createAuditRequestBodyFieldData = big.NewInt(1 << 0)
-)
-
-type CreateAuditRequestBody struct {
-	Data []*CreateAuditRequestDataUnion `json:"data" url:"data"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (c *CreateAuditRequestBody) GetData() []*CreateAuditRequestDataUnion {
-	if c == nil {
-		return nil
-	}
-	return c.Data
-}
-
-func (c *CreateAuditRequestBody) GetExtraProperties() map[string]interface{} {
-	if c == nil {
-		return nil
-	}
-	return c.extraProperties
-}
-
-func (c *CreateAuditRequestBody) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
-	}
-	c.explicitFields.Or(c.explicitFields, field)
-}
-
-// SetData sets the Data field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreateAuditRequestBody) SetData(data []*CreateAuditRequestDataUnion) {
-	c.Data = data
-	c.require(createAuditRequestBodyFieldData)
-}
-
-func (c *CreateAuditRequestBody) UnmarshalJSON(data []byte) error {
-	type unmarshaler CreateAuditRequestBody
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*c = CreateAuditRequestBody(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *c)
-	if err != nil {
-		return err
-	}
-	c.extraProperties = extraProperties
-	c.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (c *CreateAuditRequestBody) MarshalJSON() ([]byte, error) {
-	type embed CreateAuditRequestBody
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*c),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (c *CreateAuditRequestBody) String() string {
-	if c == nil {
-		return "<nil>"
-	}
-	if len(c.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(c); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", c)
-}
-
 type CreateAuditRequestDataUnion struct {
 	Type  string
 	Audit *AuditRequestData
@@ -1878,91 +2001,6 @@ func (c *CreateFileUploadData) MarshalJSON() ([]byte, error) {
 }
 
 func (c *CreateFileUploadData) String() string {
-	if c == nil {
-		return "<nil>"
-	}
-	if len(c.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(c); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", c)
-}
-
-var (
-	createFileUploadRequestBodyFieldData = big.NewInt(1 << 0)
-)
-
-type CreateFileUploadRequestBody struct {
-	// List of file upload requests (1–10 items per request).
-	Data []*CreateFileUploadData `json:"data" url:"data"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (c *CreateFileUploadRequestBody) GetData() []*CreateFileUploadData {
-	if c == nil {
-		return nil
-	}
-	return c.Data
-}
-
-func (c *CreateFileUploadRequestBody) GetExtraProperties() map[string]interface{} {
-	if c == nil {
-		return nil
-	}
-	return c.extraProperties
-}
-
-func (c *CreateFileUploadRequestBody) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
-	}
-	c.explicitFields.Or(c.explicitFields, field)
-}
-
-// SetData sets the Data field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreateFileUploadRequestBody) SetData(data []*CreateFileUploadData) {
-	c.Data = data
-	c.require(createFileUploadRequestBodyFieldData)
-}
-
-func (c *CreateFileUploadRequestBody) UnmarshalJSON(data []byte) error {
-	type unmarshaler CreateFileUploadRequestBody
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*c = CreateFileUploadRequestBody(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *c)
-	if err != nil {
-		return err
-	}
-	c.extraProperties = extraProperties
-	c.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (c *CreateFileUploadRequestBody) MarshalJSON() ([]byte, error) {
-	type embed CreateFileUploadRequestBody
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*c),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (c *CreateFileUploadRequestBody) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -2644,91 +2682,6 @@ func (f *FraudulentTransactionObject) String() string {
 }
 
 var (
-	fraudulentTransactionRequestBodyFieldData = big.NewInt(1 << 0)
-)
-
-type FraudulentTransactionRequestBody struct {
-	// List of fraudulent transactions to report
-	Data []*FraudulentTransactionData `json:"data" url:"data"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (f *FraudulentTransactionRequestBody) GetData() []*FraudulentTransactionData {
-	if f == nil {
-		return nil
-	}
-	return f.Data
-}
-
-func (f *FraudulentTransactionRequestBody) GetExtraProperties() map[string]interface{} {
-	if f == nil {
-		return nil
-	}
-	return f.extraProperties
-}
-
-func (f *FraudulentTransactionRequestBody) require(field *big.Int) {
-	if f.explicitFields == nil {
-		f.explicitFields = big.NewInt(0)
-	}
-	f.explicitFields.Or(f.explicitFields, field)
-}
-
-// SetData sets the Data field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (f *FraudulentTransactionRequestBody) SetData(data []*FraudulentTransactionData) {
-	f.Data = data
-	f.require(fraudulentTransactionRequestBodyFieldData)
-}
-
-func (f *FraudulentTransactionRequestBody) UnmarshalJSON(data []byte) error {
-	type unmarshaler FraudulentTransactionRequestBody
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*f = FraudulentTransactionRequestBody(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *f)
-	if err != nil {
-		return err
-	}
-	f.extraProperties = extraProperties
-	f.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (f *FraudulentTransactionRequestBody) MarshalJSON() ([]byte, error) {
-	type embed FraudulentTransactionRequestBody
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*f),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, f.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (f *FraudulentTransactionRequestBody) String() string {
-	if f == nil {
-		return "<nil>"
-	}
-	if len(f.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(f.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(f); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", f)
-}
-
-var (
 	fraudulentTransactionResponseFieldErrors = big.NewInt(1 << 0)
 	fraudulentTransactionResponseFieldData   = big.NewInt(1 << 1)
 )
@@ -3045,6 +2998,193 @@ func (g *GetEarnedRewardsResponse) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", g)
+}
+
+var (
+	mastercardMidFieldMids = big.NewInt(1 << 0)
+)
+
+type MastercardMid struct {
+	// Merchant ID (MID) associated with the processor
+	Mids *MastercardMidDetails `json:"mids" url:"mids"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (m *MastercardMid) GetMids() *MastercardMidDetails {
+	if m == nil {
+		return nil
+	}
+	return m.Mids
+}
+
+func (m *MastercardMid) GetExtraProperties() map[string]interface{} {
+	if m == nil {
+		return nil
+	}
+	return m.extraProperties
+}
+
+func (m *MastercardMid) require(field *big.Int) {
+	if m.explicitFields == nil {
+		m.explicitFields = big.NewInt(0)
+	}
+	m.explicitFields.Or(m.explicitFields, field)
+}
+
+// SetMids sets the Mids field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MastercardMid) SetMids(mids *MastercardMidDetails) {
+	m.Mids = mids
+	m.require(mastercardMidFieldMids)
+}
+
+func (m *MastercardMid) UnmarshalJSON(data []byte) error {
+	type unmarshaler MastercardMid
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*m = MastercardMid(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *m)
+	if err != nil {
+		return err
+	}
+	m.extraProperties = extraProperties
+	m.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (m *MastercardMid) MarshalJSON() ([]byte, error) {
+	type embed MastercardMid
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*m),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, m.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (m *MastercardMid) String() string {
+	if m == nil {
+		return "<nil>"
+	}
+	if len(m.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(m.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(m); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", m)
+}
+
+var (
+	mastercardMidDetailsFieldAcquiringId = big.NewInt(1 << 0)
+	mastercardMidDetailsFieldLocationId  = big.NewInt(1 << 1)
+)
+
+type MastercardMidDetails struct {
+	// Acquirer-assigned Merchant ID associated with the transaction
+	AcquiringId string `json:"acquiringId" url:"acquiringId"`
+	// Mastercard Location ID associated with the transaction
+	LocationId string `json:"locationId" url:"locationId"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (m *MastercardMidDetails) GetAcquiringId() string {
+	if m == nil {
+		return ""
+	}
+	return m.AcquiringId
+}
+
+func (m *MastercardMidDetails) GetLocationId() string {
+	if m == nil {
+		return ""
+	}
+	return m.LocationId
+}
+
+func (m *MastercardMidDetails) GetExtraProperties() map[string]interface{} {
+	if m == nil {
+		return nil
+	}
+	return m.extraProperties
+}
+
+func (m *MastercardMidDetails) require(field *big.Int) {
+	if m.explicitFields == nil {
+		m.explicitFields = big.NewInt(0)
+	}
+	m.explicitFields.Or(m.explicitFields, field)
+}
+
+// SetAcquiringId sets the AcquiringId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MastercardMidDetails) SetAcquiringId(acquiringId string) {
+	m.AcquiringId = acquiringId
+	m.require(mastercardMidDetailsFieldAcquiringId)
+}
+
+// SetLocationId sets the LocationId field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *MastercardMidDetails) SetLocationId(locationId string) {
+	m.LocationId = locationId
+	m.require(mastercardMidDetailsFieldLocationId)
+}
+
+func (m *MastercardMidDetails) UnmarshalJSON(data []byte) error {
+	type unmarshaler MastercardMidDetails
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*m = MastercardMidDetails(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *m)
+	if err != nil {
+		return err
+	}
+	m.extraProperties = extraProperties
+	m.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (m *MastercardMidDetails) MarshalJSON() ([]byte, error) {
+	type embed MastercardMidDetails
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*m),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, m.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (m *MastercardMidDetails) String() string {
+	if m == nil {
+		return "<nil>"
+	}
+	if len(m.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(m.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(m); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", m)
 }
 
 var (
@@ -3449,8 +3589,9 @@ func (p PaymentStatus) Ptr() *PaymentStatus {
 }
 
 type ProcessorMid struct {
-	Processor string
-	Visa      *VisaMid
+	Processor  string
+	Visa       *VisaMid
+	Mastercard *MastercardMid
 }
 
 func (p *ProcessorMid) GetProcessor() string {
@@ -3465,6 +3606,13 @@ func (p *ProcessorMid) GetVisa() *VisaMid {
 		return nil
 	}
 	return p.Visa
+}
+
+func (p *ProcessorMid) GetMastercard() *MastercardMid {
+	if p == nil {
+		return nil
+	}
+	return p.Mastercard
 }
 
 func (p *ProcessorMid) UnmarshalJSON(data []byte) error {
@@ -3485,6 +3633,12 @@ func (p *ProcessorMid) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		p.Visa = value
+	case "MASTERCARD":
+		value := new(MastercardMid)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		p.Mastercard = value
 	}
 	return nil
 }
@@ -3496,16 +3650,23 @@ func (p ProcessorMid) MarshalJSON() ([]byte, error) {
 	if p.Visa != nil {
 		return internal.MarshalJSONWithExtraProperty(p.Visa, "processor", "VISA")
 	}
+	if p.Mastercard != nil {
+		return internal.MarshalJSONWithExtraProperty(p.Mastercard, "processor", "MASTERCARD")
+	}
 	return nil, fmt.Errorf("type %T does not define a non-empty union type", p)
 }
 
 type ProcessorMidVisitor interface {
 	VisitVisa(*VisaMid) error
+	VisitMastercard(*MastercardMid) error
 }
 
 func (p *ProcessorMid) Accept(visitor ProcessorMidVisitor) error {
 	if p.Visa != nil {
 		return visitor.VisitVisa(p.Visa)
+	}
+	if p.Mastercard != nil {
+		return visitor.VisitMastercard(p.Mastercard)
 	}
 	return fmt.Errorf("type %T does not define a non-empty union type", p)
 }
@@ -3517,6 +3678,9 @@ func (p *ProcessorMid) validate() error {
 	var fields []string
 	if p.Visa != nil {
 		fields = append(fields, "VISA")
+	}
+	if p.Mastercard != nil {
+		fields = append(fields, "MASTERCARD")
 	}
 	if len(fields) == 0 {
 		if p.Processor != "" {
@@ -3666,6 +3830,7 @@ var (
 	rewardedTransactionAttributesFieldCommissionEarned         = big.NewInt(1 << 4)
 	rewardedTransactionAttributesFieldPayoutTimestamp          = big.NewInt(1 << 5)
 	rewardedTransactionAttributesFieldComponents               = big.NewInt(1 << 6)
+	rewardedTransactionAttributesFieldSurveyUrl                = big.NewInt(1 << 7)
 )
 
 type RewardedTransactionAttributes struct {
@@ -3682,6 +3847,8 @@ type RewardedTransactionAttributes struct {
 	PayoutTimestamp *time.Time `json:"payoutTimestamp,omitempty" url:"payoutTimestamp,omitempty"`
 	// UI component data for the reward, built from the offer state persisted on the matched transaction (e.g. a progress bar for progressive and punch-card offers). Omitted when the reward carries no persisted state.
 	Components *OfferComponents `json:"components,omitempty" url:"components,omitempty"`
+	// Post experience survey URL, if available. This will be present for rewards associated with local offers.
+	SurveyUrl *string `json:"surveyUrl,omitempty" url:"surveyUrl,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -3738,6 +3905,13 @@ func (r *RewardedTransactionAttributes) GetComponents() *OfferComponents {
 		return nil
 	}
 	return r.Components
+}
+
+func (r *RewardedTransactionAttributes) GetSurveyUrl() *string {
+	if r == nil {
+		return nil
+	}
+	return r.SurveyUrl
 }
 
 func (r *RewardedTransactionAttributes) Status() string {
@@ -3805,6 +3979,13 @@ func (r *RewardedTransactionAttributes) SetPayoutTimestamp(payoutTimestamp *time
 func (r *RewardedTransactionAttributes) SetComponents(components *OfferComponents) {
 	r.Components = components
 	r.require(rewardedTransactionAttributesFieldComponents)
+}
+
+// SetSurveyUrl sets the SurveyUrl field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RewardedTransactionAttributes) SetSurveyUrl(surveyUrl *string) {
+	r.SurveyUrl = surveyUrl
+	r.require(rewardedTransactionAttributesFieldSurveyUrl)
 }
 
 func (r *RewardedTransactionAttributes) UnmarshalJSON(data []byte) error {
@@ -4314,6 +4495,67 @@ func NewStatesFromString(s string) (States, error) {
 
 func (s States) Ptr() *States {
 	return &s
+}
+
+type TransactionClassification string
+
+const (
+	TransactionClassificationPurchase            TransactionClassification = "PURCHASE"
+	TransactionClassificationCashAdvance         TransactionClassification = "CASH_ADVANCE"
+	TransactionClassificationBalanceTransfer     TransactionClassification = "BALANCE_TRANSFER"
+	TransactionClassificationInstallmentLoan     TransactionClassification = "INSTALLMENT_LOAN"
+	TransactionClassificationPayment             TransactionClassification = "PAYMENT"
+	TransactionClassificationReturnedPayment     TransactionClassification = "RETURNED_PAYMENT"
+	TransactionClassificationCreditBalanceRefund TransactionClassification = "CREDIT_BALANCE_REFUND"
+	TransactionClassificationProgramFee          TransactionClassification = "PROGRAM_FEE"
+	TransactionClassificationLateFee             TransactionClassification = "LATE_FEE"
+	TransactionClassificationOverLimitFee        TransactionClassification = "OVER_LIMIT_FEE"
+	TransactionClassificationReturnedPaymentFee  TransactionClassification = "RETURNED_PAYMENT_FEE"
+	TransactionClassificationInterest            TransactionClassification = "INTEREST"
+	TransactionClassificationDispute             TransactionClassification = "DISPUTE"
+	TransactionClassificationPromotion           TransactionClassification = "PROMOTION"
+	TransactionClassificationAdjustment          TransactionClassification = "ADJUSTMENT"
+)
+
+func NewTransactionClassificationFromString(s string) (TransactionClassification, error) {
+	switch s {
+	case "PURCHASE":
+		return TransactionClassificationPurchase, nil
+	case "CASH_ADVANCE":
+		return TransactionClassificationCashAdvance, nil
+	case "BALANCE_TRANSFER":
+		return TransactionClassificationBalanceTransfer, nil
+	case "INSTALLMENT_LOAN":
+		return TransactionClassificationInstallmentLoan, nil
+	case "PAYMENT":
+		return TransactionClassificationPayment, nil
+	case "RETURNED_PAYMENT":
+		return TransactionClassificationReturnedPayment, nil
+	case "CREDIT_BALANCE_REFUND":
+		return TransactionClassificationCreditBalanceRefund, nil
+	case "PROGRAM_FEE":
+		return TransactionClassificationProgramFee, nil
+	case "LATE_FEE":
+		return TransactionClassificationLateFee, nil
+	case "OVER_LIMIT_FEE":
+		return TransactionClassificationOverLimitFee, nil
+	case "RETURNED_PAYMENT_FEE":
+		return TransactionClassificationReturnedPaymentFee, nil
+	case "INTEREST":
+		return TransactionClassificationInterest, nil
+	case "DISPUTE":
+		return TransactionClassificationDispute, nil
+	case "PROMOTION":
+		return TransactionClassificationPromotion, nil
+	case "ADJUSTMENT":
+		return TransactionClassificationAdjustment, nil
+	}
+	var t TransactionClassification
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (t TransactionClassification) Ptr() *TransactionClassification {
+	return &t
 }
 
 type TransactionIncludedResource struct {
@@ -5016,13 +5258,14 @@ var (
 	transactionsAttributesFieldSystemTraceAuditNumber   = big.NewInt(1 << 19)
 	transactionsAttributesFieldAcquirerReferenceNumber  = big.NewInt(1 << 20)
 	transactionsAttributesFieldDirection                = big.NewInt(1 << 21)
-	transactionsAttributesFieldPaymentType              = big.NewInt(1 << 22)
-	transactionsAttributesFieldCardNetwork              = big.NewInt(1 << 23)
-	transactionsAttributesFieldTransactionId            = big.NewInt(1 << 24)
-	transactionsAttributesFieldCardProductId            = big.NewInt(1 << 25)
-	transactionsAttributesFieldUserZipCode              = big.NewInt(1 << 26)
-	transactionsAttributesFieldProcessorMids            = big.NewInt(1 << 27)
-	transactionsAttributesFieldAccountId                = big.NewInt(1 << 28)
+	transactionsAttributesFieldClassification           = big.NewInt(1 << 22)
+	transactionsAttributesFieldPaymentType              = big.NewInt(1 << 23)
+	transactionsAttributesFieldCardNetwork              = big.NewInt(1 << 24)
+	transactionsAttributesFieldTransactionId            = big.NewInt(1 << 25)
+	transactionsAttributesFieldCardProductId            = big.NewInt(1 << 26)
+	transactionsAttributesFieldUserZipCode              = big.NewInt(1 << 27)
+	transactionsAttributesFieldProcessorMids            = big.NewInt(1 << 28)
+	transactionsAttributesFieldAccountId                = big.NewInt(1 << 29)
 )
 
 type TransactionsAttributes struct {
@@ -5070,6 +5313,8 @@ type TransactionsAttributes struct {
 	AcquirerReferenceNumber *string `json:"acquirerReferenceNumber,omitempty" url:"acquirerReferenceNumber,omitempty"`
 	// The direction in which the funds flow - DEBIT or CREDIT
 	Direction DirectionType `json:"direction" url:"direction"`
+	// The classification of the card transaction. If omitted, the transaction is treated as `PURCHASE`. Transactions with any other classification are not matched to offers and do not earn rewards.
+	Classification *TransactionClassification `json:"classification,omitempty" url:"classification,omitempty"`
 	// The type of payment involved in the transaction.
 	PaymentType TransactionPaymentType `json:"paymentType" url:"paymentType"`
 	// The card network associated with the transaction
@@ -5244,6 +5489,13 @@ func (t *TransactionsAttributes) GetDirection() DirectionType {
 		return ""
 	}
 	return t.Direction
+}
+
+func (t *TransactionsAttributes) GetClassification() *TransactionClassification {
+	if t == nil {
+		return nil
+	}
+	return t.Classification
 }
 
 func (t *TransactionsAttributes) GetPaymentType() TransactionPaymentType {
@@ -5461,6 +5713,13 @@ func (t *TransactionsAttributes) SetAcquirerReferenceNumber(acquirerReferenceNum
 func (t *TransactionsAttributes) SetDirection(direction DirectionType) {
 	t.Direction = direction
 	t.require(transactionsAttributesFieldDirection)
+}
+
+// SetClassification sets the Classification field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TransactionsAttributes) SetClassification(classification *TransactionClassification) {
+	t.Classification = classification
+	t.require(transactionsAttributesFieldClassification)
 }
 
 // SetPaymentType sets the PaymentType field and marks it as non-optional;
@@ -5757,94 +6016,6 @@ func (t *TransactionsRequest) MarshalJSON() ([]byte, error) {
 }
 
 func (t *TransactionsRequest) String() string {
-	if t == nil {
-		return "<nil>"
-	}
-	if len(t.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(t); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", t)
-}
-
-var (
-	transactionsRequestBodyFieldData = big.NewInt(1 << 0)
-)
-
-type TransactionsRequestBody struct {
-	// Discriminated union representing the request body for submitting a transaction.
-	// Use `type` to distinguish between the two:
-	// - `transaction`: For transactions requiring processing and matching by the Kard system.
-	// - `coreTransaction`: For transactions from core banking systems with limited card-level data.
-	Data []*Transactions `json:"data" url:"data"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (t *TransactionsRequestBody) GetData() []*Transactions {
-	if t == nil {
-		return nil
-	}
-	return t.Data
-}
-
-func (t *TransactionsRequestBody) GetExtraProperties() map[string]interface{} {
-	if t == nil {
-		return nil
-	}
-	return t.extraProperties
-}
-
-func (t *TransactionsRequestBody) require(field *big.Int) {
-	if t.explicitFields == nil {
-		t.explicitFields = big.NewInt(0)
-	}
-	t.explicitFields.Or(t.explicitFields, field)
-}
-
-// SetData sets the Data field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransactionsRequestBody) SetData(data []*Transactions) {
-	t.Data = data
-	t.require(transactionsRequestBodyFieldData)
-}
-
-func (t *TransactionsRequestBody) UnmarshalJSON(data []byte) error {
-	type unmarshaler TransactionsRequestBody
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*t = TransactionsRequestBody(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *t)
-	if err != nil {
-		return err
-	}
-	t.extraProperties = extraProperties
-	t.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (t *TransactionsRequestBody) MarshalJSON() ([]byte, error) {
-	type embed TransactionsRequestBody
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*t),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (t *TransactionsRequestBody) String() string {
 	if t == nil {
 		return "<nil>"
 	}

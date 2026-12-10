@@ -102,6 +102,27 @@ func (c *Client) Get(
 	return response.Body, nil
 }
 
+// Delete a child organization
+func (c *Client) Delete(
+	ctx context.Context,
+	// Unique identifier of the parent organization
+	organizationId string,
+	// Unique identifier of the child organization
+	childId string,
+	opts ...option.RequestOption,
+) (*kard.DeleteResourceResponse, error) {
+	response, err := c.WithRawResponse.Delete(
+		ctx,
+		organizationId,
+		childId,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
 // Update a child organization. Only the name can be changed.
 func (c *Client) Update(
 	ctx context.Context,
@@ -117,27 +138,6 @@ func (c *Client) Update(
 		organizationId,
 		childId,
 		request,
-		opts...,
-	)
-	if err != nil {
-		return nil, err
-	}
-	return response.Body, nil
-}
-
-// Delete a child organization
-func (c *Client) Delete(
-	ctx context.Context,
-	// Unique identifier of the parent organization
-	organizationId string,
-	// Unique identifier of the child organization
-	childId string,
-	opts ...option.RequestOption,
-) (*kard.DeleteResourceResponse, error) {
-	response, err := c.WithRawResponse.Delete(
-		ctx,
-		organizationId,
-		childId,
 		opts...,
 	)
 	if err != nil {

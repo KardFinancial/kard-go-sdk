@@ -1,15 +1,15 @@
 {
-  "cliVersion": "5.159.2",
+  "cliVersion": "5.246.0",
   "generatorName": "fernapi/fern-go-sdk",
   "generatorVersion": "1.40.1",
   "generatorConfig": {
     "packageName": "kard",
     "enableWireTests": true
   },
-  "originGitCommit": "105792866d71343c0b950776d653127cae6082d3",
+  "originGitCommit": "014bae372a0e35677a700ad97fe76fbd718907d7",
   "originGitCommitIsDirty": true,
   "invokedBy": "ci",
   "requestedVersion": "AUTO",
   "ciProvider": "unknown",
-  "sdkVersion": "v27.1.1"
+  "sdkVersion": "v27.1.2"
 }

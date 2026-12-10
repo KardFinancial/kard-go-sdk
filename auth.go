@@ -10,16 +10,16 @@ import (
 )
 
 var (
-	getTokenRequestFieldXKardTargetIssuer = big.NewInt(1 << 0)
-	getTokenRequestFieldClientId          = big.NewInt(1 << 1)
-	getTokenRequestFieldClientSecret      = big.NewInt(1 << 2)
+	getTokenRequestFieldKardTargetIssuer = big.NewInt(1 << 0)
+	getTokenRequestFieldClientId         = big.NewInt(1 << 1)
+	getTokenRequestFieldClientSecret     = big.NewInt(1 << 2)
 )
 
 type GetTokenRequest struct {
 	// (Beta) Target issuer ID for partners managing multiple issuers on the Kard platform. When set, the auth token will be scoped to this specific issuer. Required if you manage more than one issuer; omit if you operate a single issuer integration.
-	XKardTargetIssuer *string `json:"-" url:"-"`
-	ClientId          string  `json:"client_id" url:"-"`
-	ClientSecret      string  `json:"client_secret" url:"-"`
+	KardTargetIssuer *string `json:"-" url:"-"`
+	ClientId         string  `json:"client_id" url:"-"`
+	ClientSecret     string  `json:"client_secret" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -32,11 +32,11 @@ func (g *GetTokenRequest) require(field *big.Int) {
 	g.explicitFields.Or(g.explicitFields, field)
 }
 
-// SetXKardTargetIssuer sets the XKardTargetIssuer field and marks it as non-optional;
+// SetKardTargetIssuer sets the KardTargetIssuer field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetTokenRequest) SetXKardTargetIssuer(xKardTargetIssuer *string) {
-	g.XKardTargetIssuer = xKardTargetIssuer
-	g.require(getTokenRequestFieldXKardTargetIssuer)
+func (g *GetTokenRequest) SetKardTargetIssuer(kardTargetIssuer *string) {
+	g.KardTargetIssuer = kardTargetIssuer
+	g.require(getTokenRequestFieldKardTargetIssuer)
 }
 
 // SetClientId sets the ClientId field and marks it as non-optional;

@@ -1463,11 +1463,32 @@ func TestEnumFileType(t *testing.T) {
 		assert.Equal(t, FileType("earnedRewardSettledDailyReconciliationFile"), val, "enum value should match expected wire value")
 	})
 
+	t.Run("NewFromString_payoutReconciliationFile", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewFileTypeFromString("payoutReconciliationFile")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, FileType("payoutReconciliationFile"), val, "enum value should match expected wire value")
+	})
+
 	t.Run("NewFromString_monthlyReconciliationFile", func(t *testing.T) {
 		t.Parallel()
 		val, err := NewFileTypeFromString("monthlyReconciliationFile")
 		assert.NoError(t, err, "valid enum value should not return error")
 		assert.Equal(t, FileType("monthlyReconciliationFile"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_cardlinkedReconciliationFile", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewFileTypeFromString("cardlinkedReconciliationFile")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, FileType("cardlinkedReconciliationFile"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_attributionEventsFile", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewFileTypeFromString("attributionEventsFile")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, FileType("attributionEventsFile"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_Invalid", func(t *testing.T) {

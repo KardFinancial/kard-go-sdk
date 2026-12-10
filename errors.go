@@ -7,6 +7,29 @@ import (
 	core "github.com/KardFinancial/kard-go-sdk/v27/core"
 )
 
+type BadRequestError struct {
+	*core.APIError
+	Body *ErrorResponse
+}
+
+func (b *BadRequestError) UnmarshalJSON(data []byte) error {
+	var body *ErrorResponse
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	b.StatusCode = 400
+	b.Body = body
+	return nil
+}
+
+func (b *BadRequestError) MarshalJSON() ([]byte, error) {
+	return json.Marshal(b.Body)
+}
+
+func (b *BadRequestError) Unwrap() error {
+	return b.APIError
+}
+
 type ConflictError struct {
 	*core.APIError
 	Body *ErrorResponse
@@ -30,36 +53,13 @@ func (c *ConflictError) Unwrap() error {
 	return c.APIError
 }
 
-type DoesNotExistError struct {
-	*core.APIError
-	Body *ErrorResponse
-}
-
-func (d *DoesNotExistError) UnmarshalJSON(data []byte) error {
-	var body *ErrorResponse
-	if err := json.Unmarshal(data, &body); err != nil {
-		return err
-	}
-	d.StatusCode = 404
-	d.Body = body
-	return nil
-}
-
-func (d *DoesNotExistError) MarshalJSON() ([]byte, error) {
-	return json.Marshal(d.Body)
-}
-
-func (d *DoesNotExistError) Unwrap() error {
-	return d.APIError
-}
-
 type ForbiddenError struct {
 	*core.APIError
-	Body *ErrorResponse
+	Body any
 }
 
 func (f *ForbiddenError) UnmarshalJSON(data []byte) error {
-	var body *ErrorResponse
+	var body any
 	if err := json.Unmarshal(data, &body); err != nil {
 		return err
 	}
@@ -99,27 +99,50 @@ func (i *InternalServerError) Unwrap() error {
 	return i.APIError
 }
 
-type InvalidRequest struct {
+type NotFoundError struct {
 	*core.APIError
 	Body *ErrorResponse
 }
 
-func (i *InvalidRequest) UnmarshalJSON(data []byte) error {
+func (n *NotFoundError) UnmarshalJSON(data []byte) error {
 	var body *ErrorResponse
 	if err := json.Unmarshal(data, &body); err != nil {
 		return err
 	}
-	i.StatusCode = 400
-	i.Body = body
+	n.StatusCode = 404
+	n.Body = body
 	return nil
 }
 
-func (i *InvalidRequest) MarshalJSON() ([]byte, error) {
-	return json.Marshal(i.Body)
+func (n *NotFoundError) MarshalJSON() ([]byte, error) {
+	return json.Marshal(n.Body)
 }
 
-func (i *InvalidRequest) Unwrap() error {
-	return i.APIError
+func (n *NotFoundError) Unwrap() error {
+	return n.APIError
+}
+
+type TooManyRequestsError struct {
+	*core.APIError
+	Body *ErrorResponse
+}
+
+func (t *TooManyRequestsError) UnmarshalJSON(data []byte) error {
+	var body *ErrorResponse
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	t.StatusCode = 429
+	t.Body = body
+	return nil
+}
+
+func (t *TooManyRequestsError) MarshalJSON() ([]byte, error) {
+	return json.Marshal(t.Body)
+}
+
+func (t *TooManyRequestsError) Unwrap() error {
+	return t.APIError
 }
 
 type UnauthorizedError struct {
@@ -143,120 +166,4 @@ func (u *UnauthorizedError) MarshalJSON() ([]byte, error) {
 
 func (u *UnauthorizedError) Unwrap() error {
 	return u.APIError
-}
-
-// If the network is blocked and the service cannot be reached.
-type NetworkBlockedError struct {
-	*core.APIError
-	Body *NetworkBlockedErrorBody
-}
-
-func (n *NetworkBlockedError) UnmarshalJSON(data []byte) error {
-	var body *NetworkBlockedErrorBody
-	if err := json.Unmarshal(data, &body); err != nil {
-		return err
-	}
-	n.StatusCode = 403
-	n.Body = body
-	return nil
-}
-
-func (n *NetworkBlockedError) MarshalJSON() ([]byte, error) {
-	return json.Marshal(n.Body)
-}
-
-func (n *NetworkBlockedError) Unwrap() error {
-	return n.APIError
-}
-
-type CreateAuditMultiStatus struct {
-	*core.APIError
-	Body *CreateAuditMultiStatusResponse
-}
-
-func (c *CreateAuditMultiStatus) UnmarshalJSON(data []byte) error {
-	var body *CreateAuditMultiStatusResponse
-	if err := json.Unmarshal(data, &body); err != nil {
-		return err
-	}
-	c.StatusCode = 207
-	c.Body = body
-	return nil
-}
-
-func (c *CreateAuditMultiStatus) MarshalJSON() ([]byte, error) {
-	return json.Marshal(c.Body)
-}
-
-func (c *CreateAuditMultiStatus) Unwrap() error {
-	return c.APIError
-}
-
-type CreateIncomingTransactionsMultiStatus struct {
-	*core.APIError
-	Body *TransactionsMultiResponse
-}
-
-func (c *CreateIncomingTransactionsMultiStatus) UnmarshalJSON(data []byte) error {
-	var body *TransactionsMultiResponse
-	if err := json.Unmarshal(data, &body); err != nil {
-		return err
-	}
-	c.StatusCode = 207
-	c.Body = body
-	return nil
-}
-
-func (c *CreateIncomingTransactionsMultiStatus) MarshalJSON() ([]byte, error) {
-	return json.Marshal(c.Body)
-}
-
-func (c *CreateIncomingTransactionsMultiStatus) Unwrap() error {
-	return c.APIError
-}
-
-type FraudMultiStatus struct {
-	*core.APIError
-	Body *FraudulentTransactionResponse
-}
-
-func (f *FraudMultiStatus) UnmarshalJSON(data []byte) error {
-	var body *FraudulentTransactionResponse
-	if err := json.Unmarshal(data, &body); err != nil {
-		return err
-	}
-	f.StatusCode = 207
-	f.Body = body
-	return nil
-}
-
-func (f *FraudMultiStatus) MarshalJSON() ([]byte, error) {
-	return json.Marshal(f.Body)
-}
-
-func (f *FraudMultiStatus) Unwrap() error {
-	return f.APIError
-}
-
-type MultiStatus struct {
-	*core.APIError
-	Body *CreateUsersMultiStatusResponse
-}
-
-func (m *MultiStatus) UnmarshalJSON(data []byte) error {
-	var body *CreateUsersMultiStatusResponse
-	if err := json.Unmarshal(data, &body); err != nil {
-		return err
-	}
-	m.StatusCode = 207
-	m.Body = body
-	return nil
-}
-
-func (m *MultiStatus) MarshalJSON() ([]byte, error) {
-	return json.Marshal(m.Body)
-}
-
-func (m *MultiStatus) Unwrap() error {
-	return m.APIError
 }

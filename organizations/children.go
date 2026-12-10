@@ -11,6 +11,53 @@ import (
 )
 
 var (
+	createChildRequestBodyFieldData = big.NewInt(1 << 0)
+)
+
+type CreateChildRequestBody struct {
+	// Child organization data for creation
+	Data *CreateChildRequestData `json:"data" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CreateChildRequestBody) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateChildRequestBody) SetData(data *CreateChildRequestData) {
+	c.Data = data
+	c.require(createChildRequestBodyFieldData)
+}
+
+func (c *CreateChildRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreateChildRequestBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*c = CreateChildRequestBody(body)
+	return nil
+}
+
+func (c *CreateChildRequestBody) MarshalJSON() ([]byte, error) {
+	type embed CreateChildRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
 	listChildrenRequestFieldPageAfter = big.NewInt(1 << 0)
 	listChildrenRequestFieldPageSize  = big.NewInt(1 << 1)
 )
@@ -523,92 +570,6 @@ func (c *CreateChildAttributes) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
-// Request body for creating a child organization
-var (
-	createChildRequestBodyFieldData = big.NewInt(1 << 0)
-)
-
-type CreateChildRequestBody struct {
-	// Child organization data for creation
-	Data *CreateChildRequestData `json:"data" url:"data"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (c *CreateChildRequestBody) GetData() *CreateChildRequestData {
-	if c == nil {
-		return nil
-	}
-	return c.Data
-}
-
-func (c *CreateChildRequestBody) GetExtraProperties() map[string]interface{} {
-	if c == nil {
-		return nil
-	}
-	return c.extraProperties
-}
-
-func (c *CreateChildRequestBody) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
-	}
-	c.explicitFields.Or(c.explicitFields, field)
-}
-
-// SetData sets the Data field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreateChildRequestBody) SetData(data *CreateChildRequestData) {
-	c.Data = data
-	c.require(createChildRequestBodyFieldData)
-}
-
-func (c *CreateChildRequestBody) UnmarshalJSON(data []byte) error {
-	type unmarshaler CreateChildRequestBody
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*c = CreateChildRequestBody(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *c)
-	if err != nil {
-		return err
-	}
-	c.extraProperties = extraProperties
-	c.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (c *CreateChildRequestBody) MarshalJSON() ([]byte, error) {
-	type embed CreateChildRequestBody
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*c),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (c *CreateChildRequestBody) String() string {
-	if c == nil {
-		return "<nil>"
-	}
-	if len(c.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(c); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", c)
-}
-
 // Child organization data structure for creation
 var (
 	createChildRequestDataFieldAttributes = big.NewInt(1 << 0)
@@ -831,92 +792,6 @@ func (u *UpdateChildAttributes) String() string {
 	return fmt.Sprintf("%#v", u)
 }
 
-// Request body for updating a child organization
-var (
-	updateChildRequestBodyFieldData = big.NewInt(1 << 0)
-)
-
-type UpdateChildRequestBody struct {
-	// Child organization data for update
-	Data *UpdateChildRequestData `json:"data" url:"data"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (u *UpdateChildRequestBody) GetData() *UpdateChildRequestData {
-	if u == nil {
-		return nil
-	}
-	return u.Data
-}
-
-func (u *UpdateChildRequestBody) GetExtraProperties() map[string]interface{} {
-	if u == nil {
-		return nil
-	}
-	return u.extraProperties
-}
-
-func (u *UpdateChildRequestBody) require(field *big.Int) {
-	if u.explicitFields == nil {
-		u.explicitFields = big.NewInt(0)
-	}
-	u.explicitFields.Or(u.explicitFields, field)
-}
-
-// SetData sets the Data field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UpdateChildRequestBody) SetData(data *UpdateChildRequestData) {
-	u.Data = data
-	u.require(updateChildRequestBodyFieldData)
-}
-
-func (u *UpdateChildRequestBody) UnmarshalJSON(data []byte) error {
-	type unmarshaler UpdateChildRequestBody
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*u = UpdateChildRequestBody(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *u)
-	if err != nil {
-		return err
-	}
-	u.extraProperties = extraProperties
-	u.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (u *UpdateChildRequestBody) MarshalJSON() ([]byte, error) {
-	type embed UpdateChildRequestBody
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*u),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (u *UpdateChildRequestBody) String() string {
-	if u == nil {
-		return "<nil>"
-	}
-	if len(u.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(u); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", u)
-}
-
 // Child organization data structure for update
 var (
 	updateChildRequestDataFieldAttributes = big.NewInt(1 << 0)
@@ -1017,4 +892,51 @@ func (u *UpdateChildRequestData) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", u)
+}
+
+var (
+	updateChildRequestBodyFieldData = big.NewInt(1 << 0)
+)
+
+type UpdateChildRequestBody struct {
+	// Child organization data for update
+	Data *UpdateChildRequestData `json:"data" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (u *UpdateChildRequestBody) require(field *big.Int) {
+	if u.explicitFields == nil {
+		u.explicitFields = big.NewInt(0)
+	}
+	u.explicitFields.Or(u.explicitFields, field)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateChildRequestBody) SetData(data *UpdateChildRequestData) {
+	u.Data = data
+	u.require(updateChildRequestBodyFieldData)
+}
+
+func (u *UpdateChildRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler UpdateChildRequestBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*u = UpdateChildRequestBody(body)
+	return nil
+}
+
+func (u *UpdateChildRequestBody) MarshalJSON() ([]byte, error) {
+	type embed UpdateChildRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
 }

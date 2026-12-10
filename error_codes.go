@@ -8,18 +8,8 @@ import (
 )
 
 var ErrorCodes internal.ErrorCodes = internal.ErrorCodes{
-	403: func(apiError *core.APIError) error {
-		return &ForbiddenError{
-			APIError: apiError,
-		}
-	},
-	500: func(apiError *core.APIError) error {
-		return &InternalServerError{
-			APIError: apiError,
-		}
-	},
 	400: func(apiError *core.APIError) error {
-		return &InvalidRequest{
+		return &BadRequestError{
 			APIError: apiError,
 		}
 	},
@@ -28,13 +18,23 @@ var ErrorCodes internal.ErrorCodes = internal.ErrorCodes{
 			APIError: apiError,
 		}
 	},
-	404: func(apiError *core.APIError) error {
-		return &DoesNotExistError{
+	403: func(apiError *core.APIError) error {
+		return &ForbiddenError{
 			APIError: apiError,
 		}
 	},
-	207: func(apiError *core.APIError) error {
-		return &CreateIncomingTransactionsMultiStatus{
+	429: func(apiError *core.APIError) error {
+		return &TooManyRequestsError{
+			APIError: apiError,
+		}
+	},
+	500: func(apiError *core.APIError) error {
+		return &InternalServerError{
+			APIError: apiError,
+		}
+	},
+	404: func(apiError *core.APIError) error {
+		return &NotFoundError{
 			APIError: apiError,
 		}
 	},

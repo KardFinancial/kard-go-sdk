@@ -10,6 +10,7 @@ import (
 	os "os"
 	testing "testing"
 
+	kard "github.com/KardFinancial/kard-go-sdk/v27"
 	client "github.com/KardFinancial/kard-go-sdk/v27/client"
 	option "github.com/KardFinancial/kard-go-sdk/v27/option"
 	organizations "github.com/KardFinancial/kard-go-sdk/v27/organizations"
@@ -77,6 +78,30 @@ func VerifyRequestCount(
 	require.Equal(t, expected, len(result.Requests))
 }
 
+func TestOrganizationsPlacementsListWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewClient(
+		option.WithBaseURL(WireMockBaseURL),
+	)
+	request := &organizations.ListPlacementsRequest{}
+	_, invocationErr := client.Organizations.Placements.List(
+		context.TODO(),
+		"organizationId",
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestOrganizationsPlacementsListWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestOrganizationsPlacementsListWithWireMock", "GET", "/v2/issuers/organizationId/placements", nil, 1)
+}
+
 func TestOrganizationsPlacementsCreateWithWireMock(
 	t *testing.T,
 ) {
@@ -108,30 +133,6 @@ func TestOrganizationsPlacementsCreateWithWireMock(
 
 	require.NoError(t, invocationErr, "Client method call should succeed")
 	VerifyRequestCount(t, "TestOrganizationsPlacementsCreateWithWireMock", "POST", "/v2/issuers/org-123/placements", nil, 1)
-}
-
-func TestOrganizationsPlacementsListWithWireMock(
-	t *testing.T,
-) {
-	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
-	if WireMockBaseURL == "" {
-		WireMockBaseURL = "http://localhost:8080"
-	}
-	client := client.NewClient(
-		option.WithBaseURL(WireMockBaseURL),
-	)
-	request := &organizations.ListPlacementsRequest{}
-	_, invocationErr := client.Organizations.Placements.List(
-		context.TODO(),
-		"organizationId",
-		request,
-		option.WithHTTPHeader(
-			http.Header{"X-Test-Id": []string{"TestOrganizationsPlacementsListWithWireMock"}},
-		),
-	)
-
-	require.NoError(t, invocationErr, "Client method call should succeed")
-	VerifyRequestCount(t, "TestOrganizationsPlacementsListWithWireMock", "GET", "/v2/issuers/organizationId/placements", nil, 1)
 }
 
 func TestOrganizationsPlacementsGetWithWireMock(
@@ -214,4 +215,38 @@ func TestOrganizationsPlacementsDeleteWithWireMock(
 
 	require.NoError(t, invocationErr, "Client method call should succeed")
 	VerifyRequestCount(t, "TestOrganizationsPlacementsDeleteWithWireMock", "DELETE", "/v2/issuers/organizationId/placements/placementId", nil, 1)
+}
+
+func TestOrganizationsPlacementsCreateOnDemandWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewClient(
+		option.WithBaseURL(WireMockBaseURL),
+	)
+	request := &organizations.CreateOnDemandPlacementRequestBody{
+		Data: &organizations.CreateOnDemandPlacementData{
+			Type: "placementOnDemand",
+			Attributes: &organizations.CreateOnDemandPlacementAttributes{
+				Medium: organizations.OnDemandMediumPush,
+				PlacementId: kard.String(
+					"01961e5a-b74c-7d42-8456-d3a1f2c90e71",
+				),
+			},
+		},
+	}
+	_, invocationErr := client.Organizations.Placements.CreateOnDemand(
+		context.TODO(),
+		"org-123",
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestOrganizationsPlacementsCreateOnDemandWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestOrganizationsPlacementsCreateOnDemandWithWireMock", "POST", "/v2/issuers/org-123/placements/onDemand", nil, 1)
 }

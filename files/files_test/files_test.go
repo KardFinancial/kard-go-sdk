@@ -92,12 +92,12 @@ func TestFilesGetMetadataWithWireMock(
 			5,
 		),
 		FilterDateFrom: kard.String(
-			"2025-02-20T21:56:23Z",
+			"2026-08-01T00:00:00Z",
 		),
 		FilterDateTo: kard.String(
-			"2025-03-20T21:56:23Z",
+			"2026-08-31T23:59:59Z",
 		),
-		FilterFileType: kard.FileTypeEarnedRewardApprovedDailyReconciliationFile.Ptr(),
+		FilterFileType: kard.FileTypePayoutReconciliationFile.Ptr(),
 		Sort: []*kard.FilesMetadataSortOptions{
 			kard.FilesMetadataSortOptionsSentDateDesc.Ptr(),
 		},
@@ -112,5 +112,5 @@ func TestFilesGetMetadataWithWireMock(
 	)
 
 	require.NoError(t, invocationErr, "Client method call should succeed")
-	VerifyRequestCount(t, "TestFilesGetMetadataWithWireMock", "GET", "/v2/issuers/organization-123/files/metadata", map[string]interface{}{"page[size]": "5", "filter[dateFrom]": "2025-02-20T21:56:23Z", "filter[dateTo]": "2025-03-20T21:56:23Z", "filter[fileType]": "earnedRewardApprovedDailyReconciliationFile", "sort": "-sentDate"}, 1)
+	VerifyRequestCount(t, "TestFilesGetMetadataWithWireMock", "GET", "/v2/issuers/organization-123/files/metadata", map[string]interface{}{"page[size]": "5", "filter[dateFrom]": "2026-08-01T00:00:00Z", "filter[dateTo]": "2026-08-31T23:59:59Z", "filter[fileType]": "payoutReconciliationFile", "sort": "-sentDate"}, 1)
 }

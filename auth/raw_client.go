@@ -47,8 +47,8 @@ func (r *RawClient) GetToken(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	if request.XKardTargetIssuer != nil {
-		headers.Add("X-Kard-Target-Issuer", *request.XKardTargetIssuer)
+	if request.KardTargetIssuer != nil {
+		headers.Add("X-Kard-Target-Issuer", *request.KardTargetIssuer)
 	}
 	headers.Add("Content-Type", "application/x-www-form-urlencoded")
 	var response *kard.TokenResponse

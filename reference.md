@@ -36,7 +36,7 @@ client.Auth.GetToken(
 <dl>
 <dd>
 
-**xKardTargetIssuer:** `*string` — (Beta) Target issuer ID for partners managing multiple issuers on the Kard platform. When set, the auth token will be scoped to this specific issuer. Required if you manage more than one issuer; omit if you operate a single issuer integration.
+**kardTargetIssuer:** `*string` — (Beta) Target issuer ID for partners managing multiple issuers on the Kard platform. When set, the auth token will be scoped to this specific issuer. Required if you manage more than one issuer; omit if you operate a single issuer integration.
     
 </dd>
 </dl>
@@ -100,12 +100,12 @@ request := &kard.GetFilesMetadataRequest{
             5,
         ),
         FilterDateFrom: kard.String(
-            "2025-02-20T21:56:23Z",
+            "2026-08-01T00:00:00Z",
         ),
         FilterDateTo: kard.String(
-            "2025-03-20T21:56:23Z",
+            "2026-08-31T23:59:59Z",
         ),
-        FilterFileType: kard.FileTypeEarnedRewardApprovedDailyReconciliationFile.Ptr(),
+        FilterFileType: kard.FileTypePayoutReconciliationFile.Ptr(),
         Sort: []*kard.FilesMetadataSortOptions{
             kard.FilesMetadataSortOptionsSentDateDesc.Ptr(),
         },
@@ -138,7 +138,7 @@ client.Files.GetMetadata(
 <dl>
 <dd>
 
-**filterDateFrom:** `*string` — Start date for filtering files (format ISO8601). If not provided, defaults to current date minus 1 month.
+**filterDateFrom:** `*string` — Start of the range, applied to the file's original send date (`sentAt`), which a regenerated file keeps (format ISO8601). If not provided, defaults to current date minus 1 month.
     
 </dd>
 </dl>
@@ -146,7 +146,7 @@ client.Files.GetMetadata(
 <dl>
 <dd>
 
-**filterDateTo:** `*string` — End date for filtering files (format ISO8601). If not provided, defaults to current date.
+**filterDateTo:** `*string` — End of the range, applied to the file's original send date (`sentAt`), which a regenerated file keeps (format ISO8601). If not provided, defaults to current date.
     
 </dd>
 </dl>
@@ -154,7 +154,7 @@ client.Files.GetMetadata(
 <dl>
 <dd>
 
-**filterFileType:** `*kard.FileType` — The document file type.
+**filterFileType:** `*kard.FileType` — File type to return. `payoutReconciliationFile` and its deprecated alias `monthlyReconciliationFile` return the same files; `type` on each record echoes the name used in the filter.
     
 </dd>
 </dl>
@@ -187,249 +187,6 @@ client.Files.GetMetadata(
 <dd>
 
 **sort:** `*kard.FilesMetadataSortOptions` — If provided, response will be sorted by the specified fields. Defaults to descending sentDate, equivalent to "-sentDate"
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-## Subscriptions
-<details><summary><code>client.Notifications.Subscriptions.Get(OrganizationId) -> *notifications.SubscriptionsResponseObject</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Call this endpoint to fetch the subscriptions of the provided issuer.<br/>
-<b>Required scopes:</b> `notifications:read`
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-request := &notifications.GetSubscriptionsRequest{}
-client.Notifications.Subscriptions.Get(
-        context.TODO(),
-        "organization-123",
-        request,
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `kard.OrganizationId` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**filterEventName:** `*kard.NotificationType` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Notifications.Subscriptions.Create(OrganizationId, request) -> *notifications.CreateSubscriptionsResponseObject</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Call this endpoint to subscribe to notification events.<br/>
-<b>Required scopes:</b> `notifications:write`
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-request := &notifications.SubscriptionRequestBody{
-        Data: []*notifications.SubscriptionRequestUnion{
-            &notifications.SubscriptionRequestUnion{
-                Subscription: &notifications.SubscriptionRequest{
-                    Attributes: &notifications.SubscriptionRequestAttributes{
-                        EventName: kard.NotificationTypeEarnedRewardApproved,
-                        WebhookUrl: "https://webhookUrl.com/post",
-                        Enabled: true,
-                    },
-                },
-            },
-        },
-    }
-client.Notifications.Subscriptions.Create(
-        context.TODO(),
-        "organization-123",
-        request,
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `kard.OrganizationId` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `*notifications.SubscriptionRequestBody` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Notifications.Subscriptions.Update(OrganizationId, SubscriptionId, request) -> *notifications.UpdateSubscriptionsResponseObject</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Call this endpoint to update existing notification subscriptions.<br/>
-<b>Required scopes:</b> `notifications:write`
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-request := &notifications.UpdateSubscriptionRequestBody{
-        Data: &notifications.UpdateSubscriptionRequestUnion{
-            Subscription: &notifications.UpdateSubscriptionRequest{
-                Attributes: &notifications.UpdateSubscriptionRequestAttributes{
-                    EventName: kard.NotificationTypeEarnedRewardApproved.Ptr(),
-                    WebhookUrl: kard.String(
-                        "https://webhookUrl.com/post",
-                    ),
-                    Enabled: kard.Bool(
-                        true,
-                    ),
-                },
-            },
-        },
-    }
-client.Notifications.Subscriptions.Update(
-        context.TODO(),
-        "organization-123",
-        "subscription-123",
-        request,
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `kard.OrganizationId` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**subscriptionId:** `kard.SubscriptionId` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `*notifications.UpdateSubscriptionRequestBody` 
     
 </dd>
 </dl>
@@ -474,1192 +231,6 @@ client.Organizations.Get(
     )
 }
 ```
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-## Children
-<details><summary><code>client.Organizations.Children.List(OrganizationId) -> *organizations.ChildOrganizationListResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-List child organizations belonging to the authenticated issuer
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-request := &organizations.ListChildrenRequest{}
-client.Organizations.Children.List(
-        context.TODO(),
-        "organizationId",
-        request,
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the parent organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**pageAfter:** `*string` — Cursor value for the next page of results
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**pageSize:** `*int` — Maximum number of records to return [1 - 200] (default = 200)
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Organizations.Children.Create(OrganizationId, request) -> *organizations.ChildOrganizationResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Create a child organization by cloning the parent and overriding specified fields. An 8-digit numeric ID is generated automatically. The name is required, must contain at least two letters or numbers, and may contain only letters, numbers, and spaces.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-request := &organizations.CreateChildRequestBody{
-        Data: &organizations.CreateChildRequestData{
-            Attributes: &organizations.CreateChildAttributes{
-                Name: "name",
-            },
-        },
-    }
-client.Organizations.Children.Create(
-        context.TODO(),
-        "organizationId",
-        request,
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the parent organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `*organizations.CreateChildRequestBody` — Child organization data for creation
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Organizations.Children.Get(OrganizationId, ChildId) -> *organizations.ChildOrganizationResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Retrieve a specific child organization
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-client.Organizations.Children.Get(
-        context.TODO(),
-        "organizationId",
-        "childId",
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the parent organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**childId:** `string` — Unique identifier of the child organization
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Organizations.Children.Update(OrganizationId, ChildId, request) -> *organizations.ChildOrganizationResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Update a child organization. Only the name can be changed.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-request := &organizations.UpdateChildRequestBody{
-        Data: &organizations.UpdateChildRequestData{
-            Attributes: &organizations.UpdateChildAttributes{},
-        },
-    }
-client.Organizations.Children.Update(
-        context.TODO(),
-        "organizationId",
-        "childId",
-        request,
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the parent organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**childId:** `string` — Unique identifier of the child organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `*organizations.UpdateChildRequestBody` — Child organization data for update
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Organizations.Children.Delete(OrganizationId, ChildId) -> *kard.DeleteResourceResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Delete a child organization
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-client.Organizations.Children.Delete(
-        context.TODO(),
-        "organizationId",
-        "childId",
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the parent organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**childId:** `string` — Unique identifier of the child organization
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-## ContentStrategies
-<details><summary><code>client.Organizations.ContentStrategies.Create(OrganizationId, request) -> *organizations.ContentStrategyResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Create a content strategy for the organization. The strategy name must be unique within the organization.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-request := &organizations.CreateContentStrategyRequestBody{
-        Data: &organizations.CreateContentStrategyRequestData{
-            Attributes: &organizations.CreateContentStrategyAttributes{
-                Name: "Featured Travel",
-                Sort: organizations.ContentStrategySortHighestCashback.Ptr(),
-                Filters: &organizations.ContentStrategyFilters{
-                    OfferFeatures: []organizations.OfferFeatures{
-                        organizations.OfferFeaturesInteractive,
-                    },
-                },
-                Categories: []kard.CategoryOption{
-                    kard.CategoryOptionTravel,
-                },
-                CategoryExclusions: []kard.CategoryOption{
-                    kard.CategoryOptionGas,
-                },
-                MerchantExclusions: []string{
-                    "merchant-abc",
-                },
-            },
-        },
-    }
-client.Organizations.ContentStrategies.Create(
-        context.TODO(),
-        "org-123",
-        request,
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `*organizations.CreateContentStrategyRequestBody` — Content strategy data for creation
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Organizations.ContentStrategies.List(OrganizationId) -> *organizations.ContentStrategyListResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-List content strategies belonging to the authenticated organization
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-request := &organizations.ListContentStrategiesRequest{}
-client.Organizations.ContentStrategies.List(
-        context.TODO(),
-        "organizationId",
-        request,
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**filterName:** `*string` — Filter by exact content strategy name (unique within an organization)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**pageAfter:** `*string` — Cursor value for the next page of results
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**pageSize:** `*int` — Maximum number of records to return [1 - 200] (default = 200)
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Organizations.ContentStrategies.Get(OrganizationId, ContentStrategyId) -> *organizations.ContentStrategyResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Retrieve a specific content strategy
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-client.Organizations.ContentStrategies.Get(
-        context.TODO(),
-        "organizationId",
-        "contentStrategyId",
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**contentStrategyId:** `string` — Unique identifier of the content strategy (UUID v7)
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Organizations.ContentStrategies.Update(OrganizationId, ContentStrategyId, request) -> *organizations.ContentStrategyResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Replace a content strategy. All fields must be provided; any omitted attribute is treated as cleared.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-request := &organizations.UpdateContentStrategyRequestBody{
-        Data: &organizations.UpdateContentStrategyRequestData{
-            Attributes: &organizations.UpdateContentStrategyAttributes{
-                Name: "name",
-                Filters: &organizations.ContentStrategyFilters{},
-                Categories: []kard.CategoryOption{
-                    kard.CategoryOptionArtsEntertainment,
-                    kard.CategoryOptionArtsEntertainment,
-                },
-                CategoryExclusions: []kard.CategoryOption{
-                    kard.CategoryOptionArtsEntertainment,
-                    kard.CategoryOptionArtsEntertainment,
-                },
-                MerchantExclusions: []string{
-                    "merchantExclusions",
-                    "merchantExclusions",
-                },
-            },
-        },
-    }
-client.Organizations.ContentStrategies.Update(
-        context.TODO(),
-        "organizationId",
-        "contentStrategyId",
-        request,
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**contentStrategyId:** `string` — Unique identifier of the content strategy (UUID v7)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `*organizations.UpdateContentStrategyRequestBody` — Content strategy data for update
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Organizations.ContentStrategies.Delete(OrganizationId, ContentStrategyId) -> *kard.DeleteResourceResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Delete a content strategy. Returns 409 if the strategy is still referenced by another resource.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-client.Organizations.ContentStrategies.Delete(
-        context.TODO(),
-        "organizationId",
-        "contentStrategyId",
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**contentStrategyId:** `string` — Unique identifier of the content strategy (UUID v7)
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-## Placements
-<details><summary><code>client.Organizations.Placements.Create(OrganizationId, request) -> *organizations.PlacementFormatUnion</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Create a placement for the organization. Use type "placement" for standard placements (requires name and availableSlots), "placementPushNotification" for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), "placementEmail" for email placements (requires name, cadence, and availableSlots), "placementBatchActivation" for batch-activation placements (requires name, refreshInterval, and slots), or "placementGroup" for group placements (requires name and slots).
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-request := &organizations.CreatePlacementRequestBody{
-        Data: &organizations.CreatePlacementDataUnion{
-            Placement: &organizations.CreateStandardPlacementData{
-                Attributes: &organizations.CreateStandardAttributes{
-                    Name: "Homepage Banner",
-                    AvailableSlots: 5,
-                },
-            },
-        },
-    }
-client.Organizations.Placements.Create(
-        context.TODO(),
-        "org-123",
-        request,
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `*organizations.CreatePlacementRequestBody` — Placement data for creation
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Organizations.Placements.List(OrganizationId) -> *organizations.PlacementListResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-List placements belonging to the authenticated organization
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-request := &organizations.ListPlacementsRequest{}
-client.Organizations.Placements.List(
-        context.TODO(),
-        "organizationId",
-        request,
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**filterType:** `*organizations.PlacementTypeFilter` — Filter by placement type (placement, placementPushNotification, placementEmail, placementBatchActivation, or placementGroup)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**filterName:** `*string` — Filter by exact placement name (unique within an organization per type)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**filterContentStrategyId:** `*string` — Filter by the ID of the content strategy linked to the placement
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**include:** `*string` — CSV list of related resources to embed in the `included` array. Supported paths: `contentStrategy` (the direct content strategy of a non-batch placement), `slots` (the slot resources of a batch-activation or group placement), `slots.placement` (and the placement each slot references), and `slots.placement.contentStrategy` (and the content strategy of each referenced placement). Dotted paths implicitly include all intermediate resources.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**pageAfter:** `*string` — Cursor value for the next page of results
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**pageSize:** `*int` — Maximum number of records to return [1 - 200] (default = 200)
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Organizations.Placements.Get(OrganizationId, PlacementId) -> *organizations.PlacementResource</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Retrieve a specific placement
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-request := &organizations.GetPlacementRequest{}
-client.Organizations.Placements.Get(
-        context.TODO(),
-        "organizationId",
-        "placementId",
-        request,
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**placementId:** `string` — Unique identifier of the placement (UUID v7)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**include:** `*string` — CSV list of related resources to embed in the `included` array. Supported paths: `contentStrategy` (the direct content strategy of a non-batch placement), `slots` (the slot resources of a batch-activation or group placement), `slots.placement` (and the placement each slot references), and `slots.placement.contentStrategy` (and the content strategy of each referenced placement). Dotted paths implicitly include all intermediate resources.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Organizations.Placements.Update(OrganizationId, PlacementId, request) -> *organizations.PlacementFormatUnion</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Replace a placement. All fields must be provided. Use type "placement", "placementPushNotification", "placementEmail", "placementBatchActivation", or "placementGroup" to set the placement kind. If the type is "placementPushNotification", availableSlots is automatically set to 1.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-request := &organizations.UpdatePlacementRequestBody{
-        Data: &organizations.UpdatePlacementDataUnion{
-            Placement: &organizations.UpdateStandardPlacementData{
-                Attributes: &organizations.UpdateStandardAttributes{
-                    Name: "name",
-                    AvailableSlots: 1,
-                },
-            },
-        },
-    }
-client.Organizations.Placements.Update(
-        context.TODO(),
-        "organizationId",
-        "placementId",
-        request,
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**placementId:** `string` — Unique identifier of the placement (UUID v7)
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `*organizations.UpdatePlacementRequestBody` — Placement data for update
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Organizations.Placements.Delete(OrganizationId, PlacementId) -> *kard.DeleteResourceResponse</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Delete a placement
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-client.Organizations.Placements.Delete(
-        context.TODO(),
-        "organizationId",
-        "placementId",
-    )
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**organizationId:** `string` — Unique identifier of the organization
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**placementId:** `string` — Unique identifier of the placement (UUID v7)
-    
 </dd>
 </dl>
 </dd>
@@ -1732,7 +303,8 @@ Please use the correct type when calling the endpoint:
 - `coreTransaction`: For transactions from core banking systems with limited card-level data.<br/>
 
 <b>Required scopes:</b> `transaction:write`<br/>
-<b>Note:</b> `Maximum of 500 transactions can be created per request`.
+<b>Note:</b> `Maximum of 500 transactions can be created per request`.<br/>
+<b>Partial acceptance:</b> when ingestion is over capacity, the transactions that could not be queued come back as `429` items in a `207` response, and the rest of the batch is queued. Send only those again, with the same `id`, after the `Retry-After` header. If none of the batch could be queued, the whole response is a `429` that lists each transaction. See [Rate Limits](/2024-10-01/api/integration-guides/rate-limits#partially-accepted-batches).
 </dd>
 </dl>
 </dd>
@@ -1761,6 +333,7 @@ request := &kard.TransactionsRequestBody{
                         ),
                         Currency: "USD",
                         Direction: kard.DirectionTypeDebit,
+                        Classification: kard.TransactionClassificationPurchase.Ptr(),
                         PaymentType: kard.TransactionPaymentTypeCard,
                         Description: "ADVANCEAUTO",
                         Description2: kard.String(
@@ -1861,7 +434,12 @@ client.Transactions.Create(
 <dl>
 <dd>
 
-**request:** `*kard.TransactionsRequestBody` 
+**data:** `[]*kard.Transactions` 
+
+Discriminated union representing the request body for submitting a transaction.
+Use `type` to distinguish between the two:
+- `transaction`: For transactions requiring processing and matching by the Kard system.
+- `coreTransaction`: For transactions from core banking systems with limited card-level data.
     
 </dd>
 </dl>
@@ -1942,7 +520,7 @@ client.Transactions.CreateFraudMarkers(
 <dl>
 <dd>
 
-**request:** `*kard.FraudulentTransactionRequestBody` 
+**data:** `[]*kard.FraudulentTransactionData` — List of fraudulent transactions to report
     
 </dd>
 </dl>
@@ -2033,7 +611,7 @@ client.Transactions.CreateAudits(
 <dl>
 <dd>
 
-**request:** `*kard.CreateAuditRequestBody` 
+**data:** `[]*kard.CreateAuditRequestDataUnion` 
     
 </dd>
 </dl>
@@ -2121,7 +699,7 @@ client.Transactions.CreateBulkTransactionsUploadUrl(
 <dl>
 <dd>
 
-**request:** `*kard.CreateFileUploadRequestBody` 
+**data:** `[]*kard.CreateFileUploadData` — List of file upload requests (1–10 items per request).
     
 </dd>
 </dl>
@@ -2307,9 +885,6 @@ request := &kard.CreateUsersObject{
                 User: &kard.UserRequestData{
                     Id: "1234567890",
                     Attributes: &kard.UserRequestAttributes{
-                        ZipCode: kard.String(
-                            "11238",
-                        ),
                         EnrolledRewards: []kard.EnrolledRewardsType{
                             kard.EnrolledRewardsTypeCardlinked,
                         },
@@ -2319,14 +894,34 @@ request := &kard.CreateUsersObject{
                         HashedEmail: kard.String(
                             "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
                         ),
-                        PhoneNumber: kard.String(
-                            "+14155552671",
-                        ),
                         BirthYear: kard.String(
                             "1990",
                         ),
                         HistoricalTransactionsSent: kard.Bool(
                             true,
+                        ),
+                        PhoneNumbers: []*kard.PhoneNumber{
+                            &kard.PhoneNumber{
+                                Number: "+14155552671",
+                                Type: kard.PhoneNumberTypeMobile.Ptr(),
+                            },
+                            &kard.PhoneNumber{
+                                Number: "+12125550188",
+                                Type: kard.PhoneNumberTypeHome.Ptr(),
+                            },
+                        },
+                        PostalCodes: []*kard.PostalCode{
+                            &kard.PostalCode{
+                                Code: "11238",
+                                Type: kard.PostalCodeTypePhysical.Ptr(),
+                            },
+                            &kard.PostalCode{
+                                Code: "10028",
+                                Type: kard.PostalCodeTypeBilling.Ptr(),
+                            },
+                        },
+                        FederatedUserId: kard.String(
+                            "9876543210",
                         ),
                     },
                 },
@@ -2373,6 +968,75 @@ client.Users.Create(
 </dl>
 </details>
 
+<details><summary><code>client.Users.Get(OrganizationId, UserId) -> *kard.UserResponseObject</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Call this endpoint to fetch the details on a specified user.<br/>
+<br/>
+<b>Required scopes:</b>&nbsp;&nbsp;`user:read`
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+client.Users.Get(
+        context.TODO(),
+        "organization-123",
+        "user-123",
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `kard.OrganizationId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**userId:** `kard.UserId` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.Users.Update(OrganizationId, UserId, request) -> *kard.UserResponseObject</code></summary>
 <dl>
 <dd>
@@ -2407,9 +1071,6 @@ request := &kard.UpdateUserObject{
             User: &kard.UpdateUserRequestData{
                 Id: "1234567890",
                 Attributes: &kard.UpdateUserRequestAttributes{
-                    ZipCode: kard.String(
-                        "11238",
-                    ),
                     EnrolledRewards: []kard.EnrolledRewardsType{
                         kard.EnrolledRewardsTypeCardlinked,
                     },
@@ -2419,11 +1080,31 @@ request := &kard.UpdateUserObject{
                     HashedEmail: kard.String(
                         "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3e2d8a5b76e45a1d4c4e2e3a1",
                     ),
-                    PhoneNumber: kard.String(
-                        "+14155552671",
-                    ),
                     BirthYear: kard.String(
                         "1990",
+                    ),
+                    PhoneNumbers: []*kard.PhoneNumber{
+                        &kard.PhoneNumber{
+                            Number: "+14155552671",
+                            Type: kard.PhoneNumberTypeMobile.Ptr(),
+                        },
+                        &kard.PhoneNumber{
+                            Number: "+12125550188",
+                            Type: kard.PhoneNumberTypeHome.Ptr(),
+                        },
+                    },
+                    PostalCodes: []*kard.PostalCode{
+                        &kard.PostalCode{
+                            Code: "11238",
+                            Type: kard.PostalCodeTypePhysical.Ptr(),
+                        },
+                        &kard.PostalCode{
+                            Code: "10028",
+                            Type: kard.PostalCodeTypeBilling.Ptr(),
+                        },
+                    },
+                    FederatedUserId: kard.String(
+                        "9876543210",
                     ),
                 },
             },
@@ -2466,7 +1147,7 @@ client.Users.Update(
 <dl>
 <dd>
 
-**request:** `*kard.UpdateUserObject` 
+**data:** `*kard.UpdateUserRequestDataUnion` 
     
 </dd>
 </dl>
@@ -2547,7 +1228,8 @@ client.Users.Delete(
 </dl>
 </details>
 
-<details><summary><code>client.Users.Get(OrganizationId, UserId) -> *kard.UserResponseObject</code></summary>
+## Issuers Attributions
+<details><summary><code>client.Issuers.Attributions.ListAttributions(OrganizationId) -> *issuers.ListAttributionsResponse</code></summary>
 <dl>
 <dd>
 
@@ -2559,9 +1241,13 @@ client.Users.Delete(
 <dl>
 <dd>
 
-Call this endpoint to fetch the details on a specified user.<br/>
-<br/>
-<b>Required scopes:</b>&nbsp;&nbsp;`user:read`
+Retrieve the attribution events Kard stores for transaction matching, newest `eventDate` first.
+These are the activations and impressions that count toward matching, plus every activate and boost
+sent through the CTA endpoints. It is not a log of every impression, view or click.
+
+`filter[startDate]` and `filter[endDate]` are required when `filter[userId]` is not provided, with a window of 31 days at most.
+
+<b>Required scopes:</b> `rewards/attributions.read`
 </dd>
 </dl>
 </dd>
@@ -2576,10 +1262,22 @@ Call this endpoint to fetch the details on a specified user.<br/>
 <dd>
 
 ```go
-client.Users.Get(
+request := &issuers.ListAttributionsRequest{
+        FilterUserId: kard.String(
+            "user-123",
+        ),
+        FilterType: issuers.AttributionTypeOfferAttribution.Ptr(),
+        FilterEntityId: kard.String(
+            "offer-456",
+        ),
+        FilterEventCode: []*users.EventCode{
+            users.EventCodeActivate.Ptr(),
+        },
+    }
+client.Issuers.Attributions.ListAttributions(
         context.TODO(),
         "organization-123",
-        "user-123",
+        request,
     )
 }
 ```
@@ -2604,7 +1302,1602 @@ client.Users.Get(
 <dl>
 <dd>
 
-**userId:** `kard.UserId` 
+**filterUserId:** `*kard.UserId` — Return events for this user only
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterType:** `*issuers.AttributionType` — Return events of this attribution type only
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterEntityId:** `*string` — The offer, notification or slot ID, depending on `filter[type]`. To look up an offer, use it with `filter[type]=offerAttribution`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterEventCode:** `*users.EventCode` — Return events with any of these event codes
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterMedium:** `*issuers.AttributionMedium` — Return events with any of these mediums
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterRank:** `*int` — Match `state.rank`, the offer's position in the list when the event happened. Only events recorded after this endpoint launched carry `state`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterPlacementId:** `*string` — Match `state.placementId`. Only events recorded after this endpoint launched carry `state`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterStartDate:** `*time.Time` — Return events with `eventDate` at or after this time (ISO 8601, inclusive)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterEndDate:** `*time.Time` — Return events with `eventDate` before this time (ISO 8601, exclusive)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageAfter:** `*string` — Cursor for forward pagination (next page), taken from `links.next`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageBefore:** `*string` — Cursor for backward pagination (previous page), taken from `links.prev`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageSize:** `*int` — Number of items per page. Defaults to 10 if not specified and maximum value allowed 100 items per page.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Notifications Subscriptions
+<details><summary><code>client.Notifications.Subscriptions.Get(OrganizationId) -> *notifications.SubscriptionsResponseObject</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Call this endpoint to fetch the subscriptions of the provided issuer.<br/>
+<b>Required scopes:</b> `notifications:read`
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &notifications.GetSubscriptionsRequest{}
+client.Notifications.Subscriptions.Get(
+        context.TODO(),
+        "organization-123",
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `kard.OrganizationId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterEventName:** `*kard.NotificationType` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Notifications.Subscriptions.Create(OrganizationId, request) -> *notifications.CreateSubscriptionsResponseObject</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Call this endpoint to subscribe to notification events.<br/>
+<b>Required scopes:</b> `notifications:write`
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &notifications.SubscriptionRequestBody{
+        Data: []*notifications.SubscriptionRequestUnion{
+            &notifications.SubscriptionRequestUnion{
+                Subscription: &notifications.SubscriptionRequest{
+                    Attributes: &notifications.SubscriptionRequestAttributes{
+                        EventName: kard.NotificationTypeEarnedRewardApproved,
+                        WebhookUrl: "https://webhookUrl.com/post",
+                        Enabled: true,
+                    },
+                },
+            },
+        },
+    }
+client.Notifications.Subscriptions.Create(
+        context.TODO(),
+        "organization-123",
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `kard.OrganizationId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `[]*notifications.SubscriptionRequestUnion` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Notifications.Subscriptions.Update(OrganizationId, SubscriptionId, request) -> *notifications.UpdateSubscriptionsResponseObject</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Call this endpoint to update existing notification subscriptions.<br/>
+<b>Required scopes:</b> `notifications:write`
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &notifications.UpdateSubscriptionRequestBody{
+        Data: &notifications.UpdateSubscriptionRequestUnion{
+            Subscription: &notifications.UpdateSubscriptionRequest{
+                Attributes: &notifications.UpdateSubscriptionRequestAttributes{
+                    EventName: kard.NotificationTypeEarnedRewardApproved.Ptr(),
+                    WebhookUrl: kard.String(
+                        "https://webhookUrl.com/post",
+                    ),
+                    Enabled: kard.Bool(
+                        true,
+                    ),
+                },
+            },
+        },
+    }
+client.Notifications.Subscriptions.Update(
+        context.TODO(),
+        "organization-123",
+        "subscription-123",
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `kard.OrganizationId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**subscriptionId:** `kard.SubscriptionId` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `*notifications.UpdateSubscriptionRequestUnion` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Organizations Children
+<details><summary><code>client.Organizations.Children.List(OrganizationId) -> *organizations.ChildOrganizationListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List child organizations belonging to the authenticated issuer
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &organizations.ListChildrenRequest{}
+client.Organizations.Children.List(
+        context.TODO(),
+        "organizationId",
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the parent organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageAfter:** `*string` — Cursor value for the next page of results
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageSize:** `*int` — Maximum number of records to return [1 - 200] (default = 200)
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Organizations.Children.Create(OrganizationId, request) -> *organizations.ChildOrganizationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a child organization by cloning the parent and overriding specified fields. An 8-digit numeric ID is generated automatically. The name is required, must contain at least two letters or numbers, and may contain only letters, numbers, and spaces.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &organizations.CreateChildRequestBody{
+        Data: &organizations.CreateChildRequestData{
+            Attributes: &organizations.CreateChildAttributes{
+                Name: "name",
+            },
+        },
+    }
+client.Organizations.Children.Create(
+        context.TODO(),
+        "organizationId",
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the parent organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `*organizations.CreateChildRequestData` — Child organization data for creation
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Organizations.Children.Get(OrganizationId, ChildId) -> *organizations.ChildOrganizationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve a specific child organization
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+client.Organizations.Children.Get(
+        context.TODO(),
+        "organizationId",
+        "childId",
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the parent organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**childId:** `string` — Unique identifier of the child organization
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Organizations.Children.Delete(OrganizationId, ChildId) -> *kard.DeleteResourceResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a child organization
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+client.Organizations.Children.Delete(
+        context.TODO(),
+        "organizationId",
+        "childId",
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the parent organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**childId:** `string` — Unique identifier of the child organization
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Organizations.Children.Update(OrganizationId, ChildId, request) -> *organizations.ChildOrganizationResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a child organization. Only the name can be changed.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &organizations.UpdateChildRequestBody{
+        Data: &organizations.UpdateChildRequestData{
+            Attributes: &organizations.UpdateChildAttributes{},
+        },
+    }
+client.Organizations.Children.Update(
+        context.TODO(),
+        "organizationId",
+        "childId",
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the parent organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**childId:** `string` — Unique identifier of the child organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `*organizations.UpdateChildRequestData` — Child organization data for update
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Organizations ContentStrategies
+<details><summary><code>client.Organizations.ContentStrategies.List(OrganizationId) -> *organizations.ContentStrategyListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List content strategies belonging to the authenticated organization
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &organizations.ListContentStrategiesRequest{}
+client.Organizations.ContentStrategies.List(
+        context.TODO(),
+        "organizationId",
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterName:** `*string` — Filter by exact content strategy name (unique within an organization)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageAfter:** `*string` — Cursor value for the next page of results
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageSize:** `*int` — Maximum number of records to return [1 - 200] (default = 200)
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Organizations.ContentStrategies.Create(OrganizationId, request) -> *organizations.ContentStrategyResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a content strategy for the organization. The strategy name must be unique within the organization.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &organizations.CreateContentStrategyRequestBody{
+        Data: &organizations.CreateContentStrategyRequestData{
+            Attributes: &organizations.CreateContentStrategyAttributes{
+                Name: "Featured Travel",
+                Sort: organizations.ContentStrategySortHighestCashback.Ptr(),
+                Filters: &organizations.ContentStrategyFilters{
+                    Merchants: []string{
+                        "merchant-123",
+                    },
+                    OfferFeatures: []organizations.OfferFeatures{
+                        organizations.OfferFeaturesInteractive,
+                    },
+                },
+                Categories: []kard.CategoryOption{
+                    kard.CategoryOptionTravel,
+                },
+                CategoryExclusions: []kard.CategoryOption{
+                    kard.CategoryOptionGas,
+                },
+                MerchantExclusions: []string{
+                    "merchant-abc",
+                },
+            },
+        },
+    }
+client.Organizations.ContentStrategies.Create(
+        context.TODO(),
+        "org-123",
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `*organizations.CreateContentStrategyRequestData` — Content strategy data for creation
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Organizations.ContentStrategies.Get(OrganizationId, ContentStrategyId) -> *organizations.ContentStrategyResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve a specific content strategy
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+client.Organizations.ContentStrategies.Get(
+        context.TODO(),
+        "organizationId",
+        "contentStrategyId",
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contentStrategyId:** `string` — Unique identifier of the content strategy (UUID v7)
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Organizations.ContentStrategies.Update(OrganizationId, ContentStrategyId, request) -> *organizations.ContentStrategyResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replace a content strategy. All fields must be provided; any omitted attribute is treated as cleared.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &organizations.UpdateContentStrategyRequestBody{
+        Data: &organizations.UpdateContentStrategyRequestData{
+            Attributes: &organizations.UpdateContentStrategyAttributes{
+                Name: "name",
+                Filters: &organizations.ContentStrategyFilters{},
+                Categories: []kard.CategoryOption{
+                    kard.CategoryOptionArtsEntertainment,
+                },
+                CategoryExclusions: []kard.CategoryOption{
+                    kard.CategoryOptionArtsEntertainment,
+                },
+                MerchantExclusions: []string{
+                    "merchantExclusions",
+                },
+            },
+        },
+    }
+client.Organizations.ContentStrategies.Update(
+        context.TODO(),
+        "organizationId",
+        "contentStrategyId",
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contentStrategyId:** `string` — Unique identifier of the content strategy (UUID v7)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `*organizations.UpdateContentStrategyRequestData` — Content strategy data for update
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Organizations.ContentStrategies.Delete(OrganizationId, ContentStrategyId) -> *kard.DeleteResourceResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a content strategy. Returns 409 if the strategy is still referenced by another resource.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+client.Organizations.ContentStrategies.Delete(
+        context.TODO(),
+        "organizationId",
+        "contentStrategyId",
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contentStrategyId:** `string` — Unique identifier of the content strategy (UUID v7)
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Organizations Placements
+<details><summary><code>client.Organizations.Placements.List(OrganizationId) -> *organizations.PlacementListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List placements belonging to the authenticated organization
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &organizations.ListPlacementsRequest{}
+client.Organizations.Placements.List(
+        context.TODO(),
+        "organizationId",
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterType:** `*organizations.PlacementTypeFilter` — Filter by placement type (placement, placementPushNotification, placementEmail, placementBatchActivation, or placementGroup)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterName:** `*string` — Filter by exact placement name (unique within an organization per type)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterContentStrategyId:** `*string` — Filter by the ID of the content strategy linked to the placement
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**include:** `*string` — CSV list of related resources to embed in the `included` array. Supported paths: `contentStrategy` (the direct content strategy of a non-batch placement), `slots` (the slot resources of a batch-activation or group placement), `slots.placement` (and the placement each slot references), and `slots.placement.contentStrategy` (and the content strategy of each referenced placement). Dotted paths implicitly include all intermediate resources.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageAfter:** `*string` — Cursor value for the next page of results
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pageSize:** `*int` — Maximum number of records to return [1 - 200] (default = 200)
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Organizations.Placements.Create(OrganizationId, request) -> *organizations.PlacementFormatUnion</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a placement for the organization. Use type "placement" for standard placements (requires name and availableSlots), "placementPushNotification" for push-notification placements (requires name and cadence; availableSlots is automatically set to 1), "placementEmail" for email placements (requires name, cadence, and availableSlots), "placementBatchActivation" for batch-activation placements (requires name, refreshInterval, and slots), or "placementGroup" for group placements (requires name and slots).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &organizations.CreatePlacementRequestBody{
+        Data: &organizations.CreatePlacementDataUnion{
+            Placement: &organizations.CreateStandardPlacementData{
+                Attributes: &organizations.CreateStandardAttributes{
+                    Name: "Homepage Banner",
+                    AvailableSlots: 5,
+                },
+            },
+        },
+    }
+client.Organizations.Placements.Create(
+        context.TODO(),
+        "org-123",
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `*organizations.CreatePlacementDataUnion` — Placement data for creation
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Organizations.Placements.Get(OrganizationId, PlacementId) -> *organizations.PlacementResource</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve a specific placement
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &organizations.GetPlacementRequest{}
+client.Organizations.Placements.Get(
+        context.TODO(),
+        "organizationId",
+        "placementId",
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**placementId:** `string` — Unique identifier of the placement (UUID v7)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**include:** `*string` — CSV list of related resources to embed in the `included` array. Supported paths: `contentStrategy` (the direct content strategy of a non-batch placement), `slots` (the slot resources of a batch-activation or group placement), `slots.placement` (and the placement each slot references), and `slots.placement.contentStrategy` (and the content strategy of each referenced placement). Dotted paths implicitly include all intermediate resources.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Organizations.Placements.Update(OrganizationId, PlacementId, request) -> *organizations.PlacementFormatUnion</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replace a placement. All fields must be provided. Use type "placement", "placementPushNotification", "placementEmail", "placementBatchActivation", or "placementGroup" to set the placement kind. If the type is "placementPushNotification", availableSlots is automatically set to 1.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &organizations.UpdatePlacementRequestBody{
+        Data: &organizations.UpdatePlacementDataUnion{
+            Placement: &organizations.UpdateStandardPlacementData{
+                Attributes: &organizations.UpdateStandardAttributes{
+                    Name: "name",
+                    AvailableSlots: 1,
+                },
+            },
+        },
+    }
+client.Organizations.Placements.Update(
+        context.TODO(),
+        "organizationId",
+        "placementId",
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**placementId:** `string` — Unique identifier of the placement (UUID v7)
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `*organizations.UpdatePlacementDataUnion` — Placement data for update
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Organizations.Placements.Delete(OrganizationId, PlacementId) -> *kard.DeleteResourceResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a placement
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+client.Organizations.Placements.Delete(
+        context.TODO(),
+        "organizationId",
+        "placementId",
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**placementId:** `string` — Unique identifier of the placement (UUID v7)
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Organizations.Placements.CreateOnDemand(OrganizationId, request) -> *organizations.OnDemandPlacementResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Fire a one-off ad-hoc push or email notification batch for the organization without a persistent placement. Pin the audience with exactly one of `placementId` or `offerIds` (supplying both or neither is rejected). Rate limited to once per 24 hours per issuer: a request inside the window returns 429 with a `Retry-After` header indicating how many seconds to wait. On success the workflow is triggered and a 202 is returned with the recorded request id.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &organizations.CreateOnDemandPlacementRequestBody{
+        Data: &organizations.CreateOnDemandPlacementData{
+            Type: "placementOnDemand",
+            Attributes: &organizations.CreateOnDemandPlacementAttributes{
+                Medium: organizations.OnDemandMediumPush,
+                PlacementId: kard.String(
+                    "01961e5a-b74c-7d42-8456-d3a1f2c90e71",
+                ),
+            },
+        },
+    }
+client.Organizations.Placements.CreateOnDemand(
+        context.TODO(),
+        "org-123",
+        request,
+    )
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**organizationId:** `string` — Unique identifier of the organization
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `*organizations.CreateOnDemandPlacementData` — On-demand placement fire parameters
     
 </dd>
 </dl>
@@ -2723,7 +3016,12 @@ client.Users.Attributions.Create(
 <dl>
 <dd>
 
-**request:** `*users.CreateAttributionRequestObject` 
+**data:** `[]*users.CreateAttributionRequestUnion` 
+
+Discriminated union representing the request body for submitting attribution events.
+Use `type` to distinguish between the two:
+- `offerAttribution`: Events related to viewing or interacting with an offer.
+- `notificationAttribution`: Events related to viewing or interacting with a notification.
     
 </dd>
 </dl>
@@ -3017,7 +3315,7 @@ client.Users.Attributions.ActivatePlacementSlot(
 </dl>
 </details>
 
-## WebView
+## Users Auth
 <details><summary><code>client.Users.Auth.GetWebViewToken(OrganizationId, UserId) -> *users.WebViewTokenResponse</code></summary>
 <dl>
 <dd>
@@ -3085,7 +3383,7 @@ client.Users.Auth.GetWebViewToken(
 </dl>
 </details>
 
-## Rewards
+## Users Rewards
 <details><summary><code>client.Users.Rewards.Offers(OrganizationId, UserId) -> *users.OffersResponseObject</code></summary>
 <dl>
 <dd>
@@ -3196,7 +3494,7 @@ client.Users.Rewards.Offers(
 <dl>
 <dd>
 
-**filterPurchaseChannel:** `[]*kard.PurchaseChannel` 
+**filterPurchaseChannel:** `*kard.PurchaseChannel` 
     
 </dd>
 </dl>
@@ -3213,6 +3511,14 @@ client.Users.Rewards.Offers(
 <dd>
 
 **filterIsTargeted:** `*bool` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**filterHasInteracted:** `*bool` — When `true`, returns only offers the user has interacted with. First come offers that require an `ACTIVATE` attribution event and that the user has activated. Then come offers that require attribution with only an `IMPRESSION` event: viewing them through this endpoint logs that impression, so they need no prior event. When `false` or omitted, no interaction filter applies.
     
 </dd>
 </dl>
@@ -3237,6 +3543,14 @@ client.Users.Rewards.Offers(
 <dd>
 
 **supportedComponents:** `*users.ComponentType` — UI component types to include in the response.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**includeWebViewLinks:** `*bool` — When `true`, each `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
     
 </dd>
 </dl>
@@ -3346,6 +3660,14 @@ client.Users.Rewards.PlacementContent(
 <dd>
 
 **supportedComponents:** `*users.ComponentType` — UI component types to include in the response.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**includeWebViewLinks:** `*bool` — When `true`, each `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. This covers offers in `data` for standard, email, and push placements, and offers inside each `placementBatch` slot. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
     
 </dd>
 </dl>
@@ -3548,6 +3870,14 @@ client.Users.Rewards.Locations(
 <dd>
 
 **supportedComponents:** `*users.ComponentType` — UI component types to include in included offers.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**includeWebViewLinks:** `*bool` — When `true`, each included `standardOffer` resource carries a `links.details` URL that opens that offer's details page in the Kard WebView, already authenticated for the user. Requires `include=offers`. Append `&source=EMAIL` (or another channel) to attribute the visit. The URL embeds a long-lived user token, so treat it as a credential: place it only in messages sent to that user.
     
 </dd>
 </dl>

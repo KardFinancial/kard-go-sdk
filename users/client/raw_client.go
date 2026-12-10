@@ -77,6 +77,52 @@ func (r *RawClient) Create(
 	}, nil
 }
 
+func (r *RawClient) Get(
+	ctx context.Context,
+	organizationId kard.OrganizationId,
+	userId kard.UserId,
+	opts ...option.RequestOption,
+) (*core.Response[*kard.UserResponseObject], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		r.baseURL,
+		"https://rewards-api.getkard.com",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/v2/issuers/%v/users/%v",
+		organizationId,
+		userId,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response *kard.UserResponseObject
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodGet,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(kard.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*kard.UserResponseObject]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
 func (r *RawClient) Update(
 	ctx context.Context,
 	organizationId kard.OrganizationId,
@@ -99,6 +145,7 @@ func (r *RawClient) Update(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
+	headers.Add("Content-Type", "application/json")
 	var response *kard.UserResponseObject
 	raw, err := r.caller.Call(
 		ctx,
@@ -165,52 +212,6 @@ func (r *RawClient) Delete(
 		return nil, err
 	}
 	return &core.Response[*kard.DeleteUserResponseObject]{
-		StatusCode: raw.StatusCode,
-		Header:     raw.Header,
-		Body:       response,
-	}, nil
-}
-
-func (r *RawClient) Get(
-	ctx context.Context,
-	organizationId kard.OrganizationId,
-	userId kard.UserId,
-	opts ...option.RequestOption,
-) (*core.Response[*kard.UserResponseObject], error) {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		r.baseURL,
-		"https://rewards-api.getkard.com",
-	)
-	endpointURL := internal.EncodeURL(
-		baseURL+"/v2/issuers/%v/users/%v",
-		organizationId,
-		userId,
-	)
-	headers := internal.MergeHeaders(
-		r.options.ToHeader(),
-		options.ToHeader(),
-	)
-	var response *kard.UserResponseObject
-	raw, err := r.caller.Call(
-		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodGet,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(kard.ErrorCodes),
-		},
-	)
-	if err != nil {
-		return nil, err
-	}
-	return &core.Response[*kard.UserResponseObject]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,

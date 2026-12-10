@@ -12,6 +12,100 @@ import (
 )
 
 var (
+	createPlacementRequestBodyFieldData = big.NewInt(1 << 0)
+)
+
+type CreatePlacementRequestBody struct {
+	// Placement data for creation
+	Data *CreatePlacementDataUnion `json:"data" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CreatePlacementRequestBody) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreatePlacementRequestBody) SetData(data *CreatePlacementDataUnion) {
+	c.Data = data
+	c.require(createPlacementRequestBodyFieldData)
+}
+
+func (c *CreatePlacementRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreatePlacementRequestBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*c = CreatePlacementRequestBody(body)
+	return nil
+}
+
+func (c *CreatePlacementRequestBody) MarshalJSON() ([]byte, error) {
+	type embed CreatePlacementRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	createOnDemandPlacementRequestBodyFieldData = big.NewInt(1 << 0)
+)
+
+type CreateOnDemandPlacementRequestBody struct {
+	// On-demand placement fire parameters
+	Data *CreateOnDemandPlacementData `json:"data" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *CreateOnDemandPlacementRequestBody) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateOnDemandPlacementRequestBody) SetData(data *CreateOnDemandPlacementData) {
+	c.Data = data
+	c.require(createOnDemandPlacementRequestBodyFieldData)
+}
+
+func (c *CreateOnDemandPlacementRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreateOnDemandPlacementRequestBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*c = CreateOnDemandPlacementRequestBody(body)
+	return nil
+}
+
+func (c *CreateOnDemandPlacementRequestBody) MarshalJSON() ([]byte, error) {
+	type embed CreateOnDemandPlacementRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
 	getPlacementRequestFieldInclude = big.NewInt(1 << 0)
 )
 
@@ -1882,92 +1976,6 @@ func (c *CreatePlacementDataUnion) validate() error {
 		}
 	}
 	return nil
-}
-
-// Request body for creating a placement
-var (
-	createPlacementRequestBodyFieldData = big.NewInt(1 << 0)
-)
-
-type CreatePlacementRequestBody struct {
-	// Placement data for creation
-	Data *CreatePlacementDataUnion `json:"data" url:"data"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (c *CreatePlacementRequestBody) GetData() *CreatePlacementDataUnion {
-	if c == nil {
-		return nil
-	}
-	return c.Data
-}
-
-func (c *CreatePlacementRequestBody) GetExtraProperties() map[string]interface{} {
-	if c == nil {
-		return nil
-	}
-	return c.extraProperties
-}
-
-func (c *CreatePlacementRequestBody) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
-	}
-	c.explicitFields.Or(c.explicitFields, field)
-}
-
-// SetData sets the Data field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreatePlacementRequestBody) SetData(data *CreatePlacementDataUnion) {
-	c.Data = data
-	c.require(createPlacementRequestBodyFieldData)
-}
-
-func (c *CreatePlacementRequestBody) UnmarshalJSON(data []byte) error {
-	type unmarshaler CreatePlacementRequestBody
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*c = CreatePlacementRequestBody(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *c)
-	if err != nil {
-		return err
-	}
-	c.extraProperties = extraProperties
-	c.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (c *CreatePlacementRequestBody) MarshalJSON() ([]byte, error) {
-	type embed CreatePlacementRequestBody
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*c),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (c *CreatePlacementRequestBody) String() string {
-	if c == nil {
-		return "<nil>"
-	}
-	if len(c.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(c); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", c)
 }
 
 // Attributes for creating a push-notification placement
@@ -5645,92 +5653,6 @@ func (u *UpdatePlacementDataUnion) validate() error {
 	return nil
 }
 
-// Request body for updating a placement
-var (
-	updatePlacementRequestBodyFieldData = big.NewInt(1 << 0)
-)
-
-type UpdatePlacementRequestBody struct {
-	// Placement data for update
-	Data *UpdatePlacementDataUnion `json:"data" url:"data"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (u *UpdatePlacementRequestBody) GetData() *UpdatePlacementDataUnion {
-	if u == nil {
-		return nil
-	}
-	return u.Data
-}
-
-func (u *UpdatePlacementRequestBody) GetExtraProperties() map[string]interface{} {
-	if u == nil {
-		return nil
-	}
-	return u.extraProperties
-}
-
-func (u *UpdatePlacementRequestBody) require(field *big.Int) {
-	if u.explicitFields == nil {
-		u.explicitFields = big.NewInt(0)
-	}
-	u.explicitFields.Or(u.explicitFields, field)
-}
-
-// SetData sets the Data field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UpdatePlacementRequestBody) SetData(data *UpdatePlacementDataUnion) {
-	u.Data = data
-	u.require(updatePlacementRequestBodyFieldData)
-}
-
-func (u *UpdatePlacementRequestBody) UnmarshalJSON(data []byte) error {
-	type unmarshaler UpdatePlacementRequestBody
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*u = UpdatePlacementRequestBody(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *u)
-	if err != nil {
-		return err
-	}
-	u.extraProperties = extraProperties
-	u.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (u *UpdatePlacementRequestBody) MarshalJSON() ([]byte, error) {
-	type embed UpdatePlacementRequestBody
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*u),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (u *UpdatePlacementRequestBody) String() string {
-	if u == nil {
-		return "<nil>"
-	}
-	if len(u.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(u); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", u)
-}
-
 // Attributes for updating a push-notification placement. All fields are required.
 var (
 	updatePushNotificationAttributesFieldName              = big.NewInt(1 << 0)
@@ -6198,4 +6120,51 @@ func NewWeekOfMonthFromString(s string) (WeekOfMonth, error) {
 
 func (w WeekOfMonth) Ptr() *WeekOfMonth {
 	return &w
+}
+
+var (
+	updatePlacementRequestBodyFieldData = big.NewInt(1 << 0)
+)
+
+type UpdatePlacementRequestBody struct {
+	// Placement data for update
+	Data *UpdatePlacementDataUnion `json:"data" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (u *UpdatePlacementRequestBody) require(field *big.Int) {
+	if u.explicitFields == nil {
+		u.explicitFields = big.NewInt(0)
+	}
+	u.explicitFields.Or(u.explicitFields, field)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdatePlacementRequestBody) SetData(data *UpdatePlacementDataUnion) {
+	u.Data = data
+	u.require(updatePlacementRequestBodyFieldData)
+}
+
+func (u *UpdatePlacementRequestBody) UnmarshalJSON(data []byte) error {
+	type unmarshaler UpdatePlacementRequestBody
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*u = UpdatePlacementRequestBody(body)
+	return nil
+}
+
+func (u *UpdatePlacementRequestBody) MarshalJSON() ([]byte, error) {
+	type embed UpdatePlacementRequestBody
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
 }

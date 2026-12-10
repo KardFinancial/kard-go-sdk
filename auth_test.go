@@ -10,11 +10,11 @@ import (
 )
 
 func TestSettersGetTokenRequest(t *testing.T) {
-	t.Run("SetXKardTargetIssuer", func(t *testing.T) {
+	t.Run("SetKardTargetIssuer", func(t *testing.T) {
 		obj := &GetTokenRequest{}
-		var fernTestValueXKardTargetIssuer *string
-		obj.SetXKardTargetIssuer(fernTestValueXKardTargetIssuer)
-		assert.Equal(t, fernTestValueXKardTargetIssuer, obj.XKardTargetIssuer)
+		var fernTestValueKardTargetIssuer *string
+		obj.SetKardTargetIssuer(fernTestValueKardTargetIssuer)
+		assert.Equal(t, fernTestValueKardTargetIssuer, obj.KardTargetIssuer)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -37,14 +37,14 @@ func TestSettersGetTokenRequest(t *testing.T) {
 }
 
 func TestSettersMarkExplicitGetTokenRequest(t *testing.T) {
-	t.Run("SetXKardTargetIssuer_MarksExplicit", func(t *testing.T) {
+	t.Run("SetKardTargetIssuer_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &GetTokenRequest{}
-		var fernTestValueXKardTargetIssuer *string
+		var fernTestValueKardTargetIssuer *string
 
 		// Act
-		obj.SetXKardTargetIssuer(fernTestValueXKardTargetIssuer)
+		obj.SetKardTargetIssuer(fernTestValueKardTargetIssuer)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)

@@ -1,3 +1,7 @@
+## v27.2.0 - 2026-12-15
+### Added
+* **`LocationAttributes.Distance`** — new optional `*float64` field (with **`GetDistance()`** and **`SetDistance()`**) exposing the distance in miles from the requested latitude/longitude point to the location; populated by Get Locations By User only when both coordinates are provided.
+
 ## v27.1.2 - 2026-12-10
 * SDK regeneration
 * Unable to analyze changes with AI, incrementing PATCH version.

@@ -1717,6 +1717,7 @@ var (
 	locationAttributesFieldCuisine        = big.NewInt(1 << 6)
 	locationAttributesFieldRating         = big.NewInt(1 << 7)
 	locationAttributesFieldPriceLevel     = big.NewInt(1 << 8)
+	locationAttributesFieldDistance       = big.NewInt(1 << 9)
 )
 
 type LocationAttributes struct {
@@ -1733,6 +1734,8 @@ type LocationAttributes struct {
 	Rating *LocationRating `json:"rating,omitempty" url:"rating,omitempty"`
 	// Typical price range for this location, rendered as dollar signs from "$" (least expensive) to "$$$$" (most expensive).
 	PriceLevel *string `json:"priceLevel,omitempty" url:"priceLevel,omitempty"`
+	// Distance in miles from the point given by `filter[latitude]`/`filter[longitude]` to this location. Returned by Get Locations By User only when both are provided; omitted otherwise.
+	Distance *float64 `json:"distance,omitempty" url:"distance,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1802,6 +1805,13 @@ func (l *LocationAttributes) GetPriceLevel() *string {
 		return nil
 	}
 	return l.PriceLevel
+}
+
+func (l *LocationAttributes) GetDistance() *float64 {
+	if l == nil {
+		return nil
+	}
+	return l.Distance
 }
 
 func (l *LocationAttributes) GetExtraProperties() map[string]interface{} {
@@ -1879,6 +1889,13 @@ func (l *LocationAttributes) SetRating(rating *LocationRating) {
 func (l *LocationAttributes) SetPriceLevel(priceLevel *string) {
 	l.PriceLevel = priceLevel
 	l.require(locationAttributesFieldPriceLevel)
+}
+
+// SetDistance sets the Distance field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LocationAttributes) SetDistance(distance *float64) {
+	l.Distance = distance
+	l.require(locationAttributesFieldDistance)
 }
 
 func (l *LocationAttributes) UnmarshalJSON(data []byte) error {

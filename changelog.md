@@ -1,3 +1,7 @@
+## v28.1.0 - 2026-12-16
+### Added
+* **`FileTypePayableStatementFile`** — new `FileType` enum value (`"payableStatementFile"`) representing the CSV sent with each payable, containing the transactions it pays plus open transactions through the end of the previous month. `NewFileTypeFromString()` now recognises this value, and `FileMetadataAttribute.FileName`, `PeriodStart`, and `PeriodEnd` are populated for this file type.
+
 ## v28.0.0 - 2026-12-16
 ### Breaking Changes
 * **`UserTransferUpdateAttributes.FromOrganizationId`** has been renamed to **`OriginatingIssuerId`** (JSON field also changed from `fromOrganizationId` to `originatingIssuerId`). Update all references to use the new field name.

@@ -105,7 +105,7 @@ var (
 )
 
 type FileMetadataAttribute struct {
-	// The name of the file. Under `filter[fileType]=payoutReconciliationFile` it is the file name with extension and no path. Under `monthlyReconciliationFile`, the daily file types or no filter it is the full storage key, kept until the deprecated name is removed.
+	// The name of the file. Under `filter[fileType]=payoutReconciliationFile` or `filter[fileType]=payableStatementFile` it is the file name with extension and no path. Under `monthlyReconciliationFile`, the daily file types or no filter it is the full storage key, kept until the deprecated name is removed.
 	FileName string `json:"fileName" url:"fileName"`
 	// ISO 8601 timestamp (ISO8601) when the file was originally sent/created.
 	SentAt string `json:"sentAt" url:"sentAt"`
@@ -113,7 +113,7 @@ type FileMetadataAttribute struct {
 	LastModified string `json:"lastModified" url:"lastModified"`
 	// Temporary URL that provides direct access to download the file for 30 minutes.
 	DownloadUrl string `json:"downloadUrl" url:"downloadUrl"`
-	// Start of the reporting period the file covers, inclusive (RFC 3339, UTC), as informed when the file was uploaded. Absent on historical records, on uploads made without a period, and on file types other than the payout reconciliation file.
+	// Start of the reporting period the file covers, inclusive (RFC 3339, UTC), as informed when the file was uploaded. Absent on historical records, on uploads made without a period, and on file types other than the payout reconciliation file and the payable statement file.
 	PeriodStart *string `json:"periodStart,omitempty" url:"periodStart,omitempty"`
 	// End of the reporting period the file covers, inclusive (RFC 3339, UTC), the last instant covered, with millisecond precision. Absent in the same cases as `periodStart`.
 	PeriodEnd *string `json:"periodEnd,omitempty" url:"periodEnd,omitempty"`
@@ -384,7 +384,7 @@ func (f *FileMetadataWithUrl) String() string {
 	return fmt.Sprintf("%#v", f)
 }
 
-// Type of an issuer file. `payoutReconciliationFile` is the payout (monthly) reconciliation file; `monthlyReconciliationFile` is its deprecated alias, accepted in `filter[fileType]` and echoed back in `type` when used, to be removed in a later version. `cardlinkedReconciliationFile` is the daily card-linked reconciliation file (`cardlinked-reconciliation-YYMMDD.json`). `attributionEventsFile` is a gzipped JSON Lines file of your organization's attribution events, written every 15 minutes and announced by the `attributionEventsFile` notification.
+// Type of an issuer file. `payoutReconciliationFile` is the payout (monthly) reconciliation file; `monthlyReconciliationFile` is its deprecated alias, accepted in `filter[fileType]` and echoed back in `type` when used, to be removed in a later version. `cardlinkedReconciliationFile` is the daily card-linked reconciliation file (`cardlinked-reconciliation-YYMMDD.json`). `attributionEventsFile` is a gzipped JSON Lines file of your organization's attribution events, written every 15 minutes and announced by the `attributionEventsFile` notification. `payableStatementFile` is the CSV sent with each payable and includes the transactions it pays plus your open transactions through the end of the previous month.
 type FileType string
 
 const (
@@ -394,6 +394,7 @@ const (
 	FileTypeMonthlyReconciliationFile                   FileType = "monthlyReconciliationFile"
 	FileTypeCardlinkedReconciliationFile                FileType = "cardlinkedReconciliationFile"
 	FileTypeAttributionEventsFile                       FileType = "attributionEventsFile"
+	FileTypePayableStatementFile                        FileType = "payableStatementFile"
 )
 
 func NewFileTypeFromString(s string) (FileType, error) {
@@ -410,6 +411,8 @@ func NewFileTypeFromString(s string) (FileType, error) {
 		return FileTypeCardlinkedReconciliationFile, nil
 	case "attributionEventsFile":
 		return FileTypeAttributionEventsFile, nil
+	case "payableStatementFile":
+		return FileTypePayableStatementFile, nil
 	}
 	var t FileType
 	return "", fmt.Errorf("%s is not a valid %T", s, t)

@@ -1491,6 +1491,13 @@ func TestEnumFileType(t *testing.T) {
 		assert.Equal(t, FileType("attributionEventsFile"), val, "enum value should match expected wire value")
 	})
 
+	t.Run("NewFromString_payableStatementFile", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewFileTypeFromString("payableStatementFile")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, FileType("payableStatementFile"), val, "enum value should match expected wire value")
+	})
+
 	t.Run("NewFromString_Invalid", func(t *testing.T) {
 		_, err := NewFileTypeFromString("invalid_value_that_does_not_exist")
 		assert.Error(t, err)

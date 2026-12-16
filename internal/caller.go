@@ -12,7 +12,7 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/KardFinancial/kard-go-sdk/v27/core"
+	"github.com/KardFinancial/kard-go-sdk/v28/core"
 )
 
 const (

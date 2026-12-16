@@ -3,9 +3,9 @@
 package organizations
 
 import (
-	kard "github.com/KardFinancial/kard-go-sdk/v27"
-	core "github.com/KardFinancial/kard-go-sdk/v27/core"
-	internal "github.com/KardFinancial/kard-go-sdk/v27/internal"
+	kard "github.com/KardFinancial/kard-go-sdk/v28"
+	core "github.com/KardFinancial/kard-go-sdk/v28/core"
+	internal "github.com/KardFinancial/kard-go-sdk/v28/internal"
 )
 
 var ErrorCodes internal.ErrorCodes = internal.ErrorCodes{

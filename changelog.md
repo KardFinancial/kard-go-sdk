@@ -1,3 +1,10 @@
+## v28.0.0 - 2026-12-16
+### Breaking Changes
+* **`UserTransferUpdateAttributes.FromOrganizationId`** has been renamed to **`OriginatingIssuerId`** (JSON field also changed from `fromOrganizationId` to `originatingIssuerId`). Update all references to use the new field name.
+* **`UserTransferUpdateAttributes.ToOrganizationId`** has been renamed to **`DestinationIssuerId`** (JSON field also changed from `toOrganizationId` to `destinationIssuerId`). Update all references to use the new field name.
+* **`GetFromOrganizationId()`** and **`SetFromOrganizationId()`** on `UserTransferUpdateAttributes` have been renamed to **`GetOriginatingIssuerId()`** and **`SetOriginatingIssuerId()`**. Update all call sites accordingly.
+* **`GetToOrganizationId()`** and **`SetToOrganizationId()`** on `UserTransferUpdateAttributes` have been renamed to **`GetDestinationIssuerId()`** and **`SetDestinationIssuerId()`**. Update all call sites accordingly.
+
 ## v27.2.0 - 2026-12-15
 ### Added
 * **`LocationAttributes.Distance`** — new optional `*float64` field (with **`GetDistance()`** and **`SetDistance()`**) exposing the distance in miles from the requested latitude/longitude point to the location; populated by Get Locations By User only when both coordinates are provided.

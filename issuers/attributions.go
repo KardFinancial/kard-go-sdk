@@ -5,9 +5,9 @@ package issuers
 import (
 	json "encoding/json"
 	fmt "fmt"
-	kardgosdk "github.com/KardFinancial/kard-go-sdk/v27"
-	internal "github.com/KardFinancial/kard-go-sdk/v27/internal"
-	users "github.com/KardFinancial/kard-go-sdk/v27/users"
+	kardgosdk "github.com/KardFinancial/kard-go-sdk/v28"
+	internal "github.com/KardFinancial/kard-go-sdk/v28/internal"
+	users "github.com/KardFinancial/kard-go-sdk/v28/users"
 	big "math/big"
 	time "time"
 )

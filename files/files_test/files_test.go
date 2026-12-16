@@ -10,9 +10,9 @@ import (
 	os "os"
 	testing "testing"
 
-	kard "github.com/KardFinancial/kard-go-sdk/v27"
-	client "github.com/KardFinancial/kard-go-sdk/v27/client"
-	option "github.com/KardFinancial/kard-go-sdk/v27/option"
+	kard "github.com/KardFinancial/kard-go-sdk/v28"
+	client "github.com/KardFinancial/kard-go-sdk/v28/client"
+	option "github.com/KardFinancial/kard-go-sdk/v28/option"
 	require "github.com/stretchr/testify/require"
 )
 

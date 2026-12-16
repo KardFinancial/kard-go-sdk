@@ -3,7 +3,7 @@
 package option
 
 import (
-	core "github.com/KardFinancial/kard-go-sdk/v27/core"
+	core "github.com/KardFinancial/kard-go-sdk/v28/core"
 	http "net/http"
 	url "net/url"
 )

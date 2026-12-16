@@ -4,8 +4,8 @@ package issuers
 
 import (
 	json "encoding/json"
-	kardgosdk "github.com/KardFinancial/kard-go-sdk/v27"
-	users "github.com/KardFinancial/kard-go-sdk/v27/users"
+	kardgosdk "github.com/KardFinancial/kard-go-sdk/v28"
+	users "github.com/KardFinancial/kard-go-sdk/v28/users"
 	assert "github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
 	testing "testing"

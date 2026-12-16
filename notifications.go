@@ -5,7 +5,7 @@ package kard
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/KardFinancial/kard-go-sdk/v27/internal"
+	internal "github.com/KardFinancial/kard-go-sdk/v28/internal"
 	big "math/big"
 	time "time"
 )
@@ -3857,20 +3857,20 @@ func (u *UserReward) String() string {
 }
 
 var (
-	userTransferUpdateAttributesFieldStatus             = big.NewInt(1 << 0)
-	userTransferUpdateAttributesFieldFromOrganizationId = big.NewInt(1 << 1)
-	userTransferUpdateAttributesFieldToOrganizationId   = big.NewInt(1 << 2)
-	userTransferUpdateAttributesFieldCompletedAt        = big.NewInt(1 << 3)
-	userTransferUpdateAttributesFieldFailureReason      = big.NewInt(1 << 4)
+	userTransferUpdateAttributesFieldStatus              = big.NewInt(1 << 0)
+	userTransferUpdateAttributesFieldOriginatingIssuerId = big.NewInt(1 << 1)
+	userTransferUpdateAttributesFieldDestinationIssuerId = big.NewInt(1 << 2)
+	userTransferUpdateAttributesFieldCompletedAt         = big.NewInt(1 << 3)
+	userTransferUpdateAttributesFieldFailureReason       = big.NewInt(1 << 4)
 )
 
 type UserTransferUpdateAttributes struct {
 	// The final status of the transfer
 	Status UserTransferUpdateStatus `json:"status" url:"status"`
 	// Child organization the user moved from
-	FromOrganizationId string `json:"fromOrganizationId" url:"fromOrganizationId"`
+	OriginatingIssuerId string `json:"originatingIssuerId" url:"originatingIssuerId"`
 	// Child organization the user moved to
-	ToOrganizationId string `json:"toOrganizationId" url:"toOrganizationId"`
+	DestinationIssuerId string `json:"destinationIssuerId" url:"destinationIssuerId"`
 	// When the transfer reached `COMPLETED` or `FAILED`
 	CompletedAt time.Time `json:"completedAt" url:"completedAt"`
 	// Why the transfer failed. Only set when `status` is `FAILED`.
@@ -3890,18 +3890,18 @@ func (u *UserTransferUpdateAttributes) GetStatus() UserTransferUpdateStatus {
 	return u.Status
 }
 
-func (u *UserTransferUpdateAttributes) GetFromOrganizationId() string {
+func (u *UserTransferUpdateAttributes) GetOriginatingIssuerId() string {
 	if u == nil {
 		return ""
 	}
-	return u.FromOrganizationId
+	return u.OriginatingIssuerId
 }
 
-func (u *UserTransferUpdateAttributes) GetToOrganizationId() string {
+func (u *UserTransferUpdateAttributes) GetDestinationIssuerId() string {
 	if u == nil {
 		return ""
 	}
-	return u.ToOrganizationId
+	return u.DestinationIssuerId
 }
 
 func (u *UserTransferUpdateAttributes) GetCompletedAt() time.Time {
@@ -3939,18 +3939,18 @@ func (u *UserTransferUpdateAttributes) SetStatus(status UserTransferUpdateStatus
 	u.require(userTransferUpdateAttributesFieldStatus)
 }
 
-// SetFromOrganizationId sets the FromOrganizationId field and marks it as non-optional;
+// SetOriginatingIssuerId sets the OriginatingIssuerId field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UserTransferUpdateAttributes) SetFromOrganizationId(fromOrganizationId string) {
-	u.FromOrganizationId = fromOrganizationId
-	u.require(userTransferUpdateAttributesFieldFromOrganizationId)
+func (u *UserTransferUpdateAttributes) SetOriginatingIssuerId(originatingIssuerId string) {
+	u.OriginatingIssuerId = originatingIssuerId
+	u.require(userTransferUpdateAttributesFieldOriginatingIssuerId)
 }
 
-// SetToOrganizationId sets the ToOrganizationId field and marks it as non-optional;
+// SetDestinationIssuerId sets the DestinationIssuerId field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UserTransferUpdateAttributes) SetToOrganizationId(toOrganizationId string) {
-	u.ToOrganizationId = toOrganizationId
-	u.require(userTransferUpdateAttributesFieldToOrganizationId)
+func (u *UserTransferUpdateAttributes) SetDestinationIssuerId(destinationIssuerId string) {
+	u.DestinationIssuerId = destinationIssuerId
+	u.require(userTransferUpdateAttributesFieldDestinationIssuerId)
 }
 
 // SetCompletedAt sets the CompletedAt field and marks it as non-optional;

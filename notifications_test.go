@@ -7371,19 +7371,19 @@ func TestSettersUserTransferUpdateAttributes(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
-	t.Run("SetFromOrganizationId", func(t *testing.T) {
+	t.Run("SetOriginatingIssuerId", func(t *testing.T) {
 		obj := &UserTransferUpdateAttributes{}
-		var fernTestValueFromOrganizationId string
-		obj.SetFromOrganizationId(fernTestValueFromOrganizationId)
-		assert.Equal(t, fernTestValueFromOrganizationId, obj.FromOrganizationId)
+		var fernTestValueOriginatingIssuerId string
+		obj.SetOriginatingIssuerId(fernTestValueOriginatingIssuerId)
+		assert.Equal(t, fernTestValueOriginatingIssuerId, obj.OriginatingIssuerId)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
-	t.Run("SetToOrganizationId", func(t *testing.T) {
+	t.Run("SetDestinationIssuerId", func(t *testing.T) {
 		obj := &UserTransferUpdateAttributes{}
-		var fernTestValueToOrganizationId string
-		obj.SetToOrganizationId(fernTestValueToOrganizationId)
-		assert.Equal(t, fernTestValueToOrganizationId, obj.ToOrganizationId)
+		var fernTestValueDestinationIssuerId string
+		obj.SetDestinationIssuerId(fernTestValueDestinationIssuerId)
+		assert.Equal(t, fernTestValueDestinationIssuerId, obj.DestinationIssuerId)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -7429,18 +7429,18 @@ func TestGettersUserTransferUpdateAttributes(t *testing.T) {
 		_ = obj.GetStatus() // Should return zero value
 	})
 
-	t.Run("GetFromOrganizationId", func(t *testing.T) {
+	t.Run("GetOriginatingIssuerId", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &UserTransferUpdateAttributes{}
 		var expected string
-		obj.FromOrganizationId = expected
+		obj.OriginatingIssuerId = expected
 
 		// Act & Assert
-		assert.Equal(t, expected, obj.GetFromOrganizationId(), "getter should return the property value")
+		assert.Equal(t, expected, obj.GetOriginatingIssuerId(), "getter should return the property value")
 	})
 
-	t.Run("GetFromOrganizationId_NilReceiver", func(t *testing.T) {
+	t.Run("GetOriginatingIssuerId_NilReceiver", func(t *testing.T) {
 		t.Parallel()
 		var obj *UserTransferUpdateAttributes
 		// Should not panic - getters should handle nil receiver gracefully
@@ -7449,21 +7449,21 @@ func TestGettersUserTransferUpdateAttributes(t *testing.T) {
 				t.Errorf("Getter panicked on nil receiver: %v", r)
 			}
 		}()
-		_ = obj.GetFromOrganizationId() // Should return zero value
+		_ = obj.GetOriginatingIssuerId() // Should return zero value
 	})
 
-	t.Run("GetToOrganizationId", func(t *testing.T) {
+	t.Run("GetDestinationIssuerId", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &UserTransferUpdateAttributes{}
 		var expected string
-		obj.ToOrganizationId = expected
+		obj.DestinationIssuerId = expected
 
 		// Act & Assert
-		assert.Equal(t, expected, obj.GetToOrganizationId(), "getter should return the property value")
+		assert.Equal(t, expected, obj.GetDestinationIssuerId(), "getter should return the property value")
 	})
 
-	t.Run("GetToOrganizationId_NilReceiver", func(t *testing.T) {
+	t.Run("GetDestinationIssuerId_NilReceiver", func(t *testing.T) {
 		t.Parallel()
 		var obj *UserTransferUpdateAttributes
 		// Should not panic - getters should handle nil receiver gracefully
@@ -7472,7 +7472,7 @@ func TestGettersUserTransferUpdateAttributes(t *testing.T) {
 				t.Errorf("Getter panicked on nil receiver: %v", r)
 			}
 		}()
-		_ = obj.GetToOrganizationId() // Should return zero value
+		_ = obj.GetDestinationIssuerId() // Should return zero value
 	})
 
 	t.Run("GetCompletedAt", func(t *testing.T) {
@@ -7565,14 +7565,14 @@ func TestSettersMarkExplicitUserTransferUpdateAttributes(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
-	t.Run("SetFromOrganizationId_MarksExplicit", func(t *testing.T) {
+	t.Run("SetOriginatingIssuerId_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &UserTransferUpdateAttributes{}
-		var fernTestValueFromOrganizationId string
+		var fernTestValueOriginatingIssuerId string
 
 		// Act
-		obj.SetFromOrganizationId(fernTestValueFromOrganizationId)
+		obj.SetOriginatingIssuerId(fernTestValueOriginatingIssuerId)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -7596,14 +7596,14 @@ func TestSettersMarkExplicitUserTransferUpdateAttributes(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
-	t.Run("SetToOrganizationId_MarksExplicit", func(t *testing.T) {
+	t.Run("SetDestinationIssuerId_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &UserTransferUpdateAttributes{}
-		var fernTestValueToOrganizationId string
+		var fernTestValueDestinationIssuerId string
 
 		// Act
-		obj.SetToOrganizationId(fernTestValueToOrganizationId)
+		obj.SetDestinationIssuerId(fernTestValueDestinationIssuerId)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)

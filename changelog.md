@@ -1,3 +1,7 @@
+## v29.1.0 - 2026-12-17
+### Added
+* **`OfferAttribution.DeactivationDate`** — new optional `*time.Time` field indicating when the user's attribution on an offer expires (UTC); access via `GetDeactivationDate()` and set explicitly via `SetDeactivationDate()`.
+
 ## v29.0.0 - 2026-12-17
 ### Breaking Changes
 * **`RelationshipData`, `RelationshipMultiple`, `MongoId`, `Links`, `CategoryOption`, `PurchaseChannel`, `CommissionType`, and `OfferComponents`** — moved from the root `kardgosdk` package to the new `common` package; update all import paths from `kardgosdk.<Type>` to `common.<Type>`.

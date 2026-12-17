@@ -4229,6 +4229,14 @@ func TestSettersOfferAttribution(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetDeactivationDate", func(t *testing.T) {
+		obj := &OfferAttribution{}
+		var fernTestValueDeactivationDate *time.Time
+		obj.SetDeactivationDate(fernTestValueDeactivationDate)
+		assert.Equal(t, fernTestValueDeactivationDate, obj.DeactivationDate)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 }
 
 func TestGettersOfferAttribution(t *testing.T) {
@@ -4321,6 +4329,39 @@ func TestGettersOfferAttribution(t *testing.T) {
 		_ = obj.GetInvalidationInterval() // Should return zero value
 	})
 
+	t.Run("GetDeactivationDate", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &OfferAttribution{}
+		var expected *time.Time
+		obj.DeactivationDate = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetDeactivationDate(), "getter should return the property value")
+	})
+
+	t.Run("GetDeactivationDate_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &OfferAttribution{}
+		obj.DeactivationDate = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetDeactivationDate(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetDeactivationDate_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *OfferAttribution
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetDeactivationDate() // Should return zero value
+	})
+
 }
 
 func TestSettersMarkExplicitOfferAttribution(t *testing.T) {
@@ -4394,6 +4435,37 @@ func TestSettersMarkExplicitOfferAttribution(t *testing.T) {
 
 		// Act
 		obj.SetInvalidationInterval(fernTestValueInvalidationInterval)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetDeactivationDate_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &OfferAttribution{}
+		var fernTestValueDeactivationDate *time.Time
+
+		// Act
+		obj.SetDeactivationDate(fernTestValueDeactivationDate)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)

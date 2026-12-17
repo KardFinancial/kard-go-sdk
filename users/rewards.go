@@ -2363,6 +2363,7 @@ var (
 	offerAttributionFieldIsRequired           = big.NewInt(1 << 0)
 	offerAttributionFieldActivationType       = big.NewInt(1 << 1)
 	offerAttributionFieldInvalidationInterval = big.NewInt(1 << 2)
+	offerAttributionFieldDeactivationDate     = big.NewInt(1 << 3)
 )
 
 type OfferAttribution struct {
@@ -2372,6 +2373,8 @@ type OfferAttribution struct {
 	ActivationType *OfferActivationType `json:"activationType,omitempty" url:"activationType,omitempty"`
 	// ISO 8601 duration after which an activation event expires, for example `P30D`.
 	InvalidationInterval *string `json:"invalidationInterval,omitempty" url:"invalidationInterval,omitempty"`
+	// Date the user's attribution on this offer expires (UTC): the latest still-valid activation event plus `invalidationInterval`. Same value as the offer's `deactivationDate` attribute. Omitted when the offer is not activated, has no invalidation interval, or the user's events could not be loaded.
+	DeactivationDate *time.Time `json:"deactivationDate,omitempty" url:"deactivationDate,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -2399,6 +2402,13 @@ func (o *OfferAttribution) GetInvalidationInterval() *string {
 		return nil
 	}
 	return o.InvalidationInterval
+}
+
+func (o *OfferAttribution) GetDeactivationDate() *time.Time {
+	if o == nil {
+		return nil
+	}
+	return o.DeactivationDate
 }
 
 func (o *OfferAttribution) GetExtraProperties() map[string]interface{} {
@@ -2436,13 +2446,26 @@ func (o *OfferAttribution) SetInvalidationInterval(invalidationInterval *string)
 	o.require(offerAttributionFieldInvalidationInterval)
 }
 
+// SetDeactivationDate sets the DeactivationDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OfferAttribution) SetDeactivationDate(deactivationDate *time.Time) {
+	o.DeactivationDate = deactivationDate
+	o.require(offerAttributionFieldDeactivationDate)
+}
+
 func (o *OfferAttribution) UnmarshalJSON(data []byte) error {
-	type unmarshaler OfferAttribution
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
+	type embed OfferAttribution
+	var unmarshaler = struct {
+		embed
+		DeactivationDate *internal.DateTime `json:"deactivationDate,omitempty"`
+	}{
+		embed: embed(*o),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
 		return err
 	}
-	*o = OfferAttribution(value)
+	*o = OfferAttribution(unmarshaler.embed)
+	o.DeactivationDate = unmarshaler.DeactivationDate.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *o)
 	if err != nil {
 		return err
@@ -2456,8 +2479,10 @@ func (o *OfferAttribution) MarshalJSON() ([]byte, error) {
 	type embed OfferAttribution
 	var marshaler = struct {
 		embed
+		DeactivationDate *internal.DateTime `json:"deactivationDate,omitempty"`
 	}{
-		embed: embed(*o),
+		embed:            embed(*o),
+		DeactivationDate: internal.NewOptionalDateTime(o.DeactivationDate),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, o.explicitFields)
 	return json.Marshal(explicitMarshaler)

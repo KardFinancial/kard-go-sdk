@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/KardFinancial/kard-go-sdk/v28/core"
+	"github.com/KardFinancial/kard-go-sdk/v29/core"
 	"github.com/stretchr/testify/assert"
 )
 

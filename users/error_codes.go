@@ -3,9 +3,9 @@
 package users
 
 import (
-	kard "github.com/KardFinancial/kard-go-sdk/v28"
-	core "github.com/KardFinancial/kard-go-sdk/v28/core"
-	internal "github.com/KardFinancial/kard-go-sdk/v28/internal"
+	kard "github.com/KardFinancial/kard-go-sdk/v29"
+	core "github.com/KardFinancial/kard-go-sdk/v29/core"
+	internal "github.com/KardFinancial/kard-go-sdk/v29/internal"
 )
 
 var ErrorCodes internal.ErrorCodes = internal.ErrorCodes{

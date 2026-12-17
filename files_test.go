@@ -4,6 +4,7 @@ package kard
 
 import (
 	json "encoding/json"
+	common "github.com/KardFinancial/kard-go-sdk/v29/common"
 	assert "github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
 	testing "testing"
@@ -905,7 +906,7 @@ func TestSettersGetFilesMetadataResponse(t *testing.T) {
 
 	t.Run("SetLinks", func(t *testing.T) {
 		obj := &GetFilesMetadataResponse{}
-		var fernTestValueLinks *Links
+		var fernTestValueLinks *common.Links
 		obj.SetLinks(fernTestValueLinks)
 		assert.Equal(t, fernTestValueLinks, obj.Links)
 		assert.NotNil(t, obj.explicitFields)
@@ -959,7 +960,7 @@ func TestGettersGetFilesMetadataResponse(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &GetFilesMetadataResponse{}
-		var expected *Links
+		var expected *common.Links
 		obj.Links = expected
 
 		// Act & Assert
@@ -1059,7 +1060,7 @@ func TestSettersMarkExplicitGetFilesMetadataResponse(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &GetFilesMetadataResponse{}
-		var fernTestValueLinks *Links
+		var fernTestValueLinks *common.Links
 
 		// Act
 		obj.SetLinks(fernTestValueLinks)

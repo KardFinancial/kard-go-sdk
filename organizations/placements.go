@@ -5,8 +5,9 @@ package organizations
 import (
 	json "encoding/json"
 	fmt "fmt"
-	kardgosdk "github.com/KardFinancial/kard-go-sdk/v28"
-	internal "github.com/KardFinancial/kard-go-sdk/v28/internal"
+	kardgosdk "github.com/KardFinancial/kard-go-sdk/v29"
+	common "github.com/KardFinancial/kard-go-sdk/v29/common"
+	internal "github.com/KardFinancial/kard-go-sdk/v29/internal"
 	big "math/big"
 	time "time"
 )
@@ -3665,7 +3666,7 @@ type PlacementListResponse struct {
 	Data []*PlacementFormatUnion `json:"data" url:"data"`
 	// Related resources requested via the `include` query parameter. Each entry is keyed by its `type` discriminant (`contentStrategy`, `batchActivationSlot`, `placement`, `placementPushNotification`, `placementEmail`).
 	Included []*IncludedResource `json:"included,omitempty" url:"included,omitempty"`
-	Links    *kardgosdk.Links    `json:"links,omitempty" url:"links,omitempty"`
+	Links    *common.Links       `json:"links,omitempty" url:"links,omitempty"`
 	// Pagination metadata
 	Meta *kardgosdk.OrganizationPaginationMetadata `json:"meta,omitempty" url:"meta,omitempty"`
 
@@ -3690,7 +3691,7 @@ func (p *PlacementListResponse) GetIncluded() []*IncludedResource {
 	return p.Included
 }
 
-func (p *PlacementListResponse) GetLinks() *kardgosdk.Links {
+func (p *PlacementListResponse) GetLinks() *common.Links {
 	if p == nil {
 		return nil
 	}
@@ -3734,7 +3735,7 @@ func (p *PlacementListResponse) SetIncluded(included []*IncludedResource) {
 
 // SetLinks sets the Links field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (p *PlacementListResponse) SetLinks(links *kardgosdk.Links) {
+func (p *PlacementListResponse) SetLinks(links *common.Links) {
 	p.Links = links
 	p.require(placementListResponseFieldLinks)
 }

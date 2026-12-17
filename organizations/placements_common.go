@@ -5,7 +5,7 @@ package organizations
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/KardFinancial/kard-go-sdk/v28/internal"
+	internal "github.com/KardFinancial/kard-go-sdk/v29/internal"
 	big "math/big"
 )
 

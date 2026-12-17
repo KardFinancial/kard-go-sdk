@@ -748,7 +748,7 @@ request := &kard.GetEarnedRewardsRequest{
         ),
         FilterStatus: kard.RewardedTransactionStatusApproved.Ptr(),
         Include: kard.String(
-            "merchant,offer",
+            "merchant,offer.category",
         ),
     }
 client.Transactions.GetEarnedRewards(
@@ -836,7 +836,7 @@ client.Transactions.GetEarnedRewards(
 <dl>
 <dd>
 
-**include:** `*string` — Comma-separated list of related resources to include in the response. Supported values are `merchant` and `offer`.
+**include:** `*string` — Comma-separated list of related resources to include in the response. Supported values are `merchant`, `offer` and `offer.category`. `offer.category` is a relationship path: it includes each offer's category, and the offers themselves, which then link to their category under `relationships`.
     
 </dd>
 </dl>

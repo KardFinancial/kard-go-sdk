@@ -1,4 +1,4 @@
-module github.com/KardFinancial/kard-go-sdk/v28
+module github.com/KardFinancial/kard-go-sdk/v29
 
 go 1.21
 

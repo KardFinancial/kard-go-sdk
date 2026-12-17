@@ -6,10 +6,10 @@ import (
 	context "context"
 	http "net/http"
 
-	kard "github.com/KardFinancial/kard-go-sdk/v28"
-	core "github.com/KardFinancial/kard-go-sdk/v28/core"
-	internal "github.com/KardFinancial/kard-go-sdk/v28/internal"
-	option "github.com/KardFinancial/kard-go-sdk/v28/option"
+	kard "github.com/KardFinancial/kard-go-sdk/v29"
+	core "github.com/KardFinancial/kard-go-sdk/v29/core"
+	internal "github.com/KardFinancial/kard-go-sdk/v29/internal"
+	option "github.com/KardFinancial/kard-go-sdk/v29/option"
 )
 
 type RawClient struct {

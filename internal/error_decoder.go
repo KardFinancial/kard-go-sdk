@@ -8,7 +8,7 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/KardFinancial/kard-go-sdk/v28/core"
+	"github.com/KardFinancial/kard-go-sdk/v29/core"
 )
 
 // ErrorCodes maps HTTP status codes to error constructors.

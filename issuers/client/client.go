@@ -5,9 +5,9 @@ package client
 import (
 	os "os"
 
-	core "github.com/KardFinancial/kard-go-sdk/v28/core"
-	internal "github.com/KardFinancial/kard-go-sdk/v28/internal"
-	attributions "github.com/KardFinancial/kard-go-sdk/v28/issuers/attributions"
+	core "github.com/KardFinancial/kard-go-sdk/v29/core"
+	internal "github.com/KardFinancial/kard-go-sdk/v29/internal"
+	attributions "github.com/KardFinancial/kard-go-sdk/v29/issuers/attributions"
 )
 
 type Client struct {

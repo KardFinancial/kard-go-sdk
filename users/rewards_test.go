@@ -4,7 +4,8 @@ package users
 
 import (
 	json "encoding/json"
-	kardgosdk "github.com/KardFinancial/kard-go-sdk/v28"
+	kardgosdk "github.com/KardFinancial/kard-go-sdk/v29"
+	common "github.com/KardFinancial/kard-go-sdk/v29/common"
 	assert "github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
 	testing "testing"
@@ -70,7 +71,7 @@ func TestSettersGetLocationsByUserRequest(t *testing.T) {
 
 	t.Run("SetFilterCategory", func(t *testing.T) {
 		obj := &GetLocationsByUserRequest{}
-		var fernTestValueFilterCategory *kardgosdk.CategoryOption
+		var fernTestValueFilterCategory *common.CategoryOption
 		obj.SetFilterCategory(fernTestValueFilterCategory)
 		assert.Equal(t, fernTestValueFilterCategory, obj.FilterCategory)
 		assert.NotNil(t, obj.explicitFields)
@@ -356,7 +357,7 @@ func TestSettersMarkExplicitGetLocationsByUserRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &GetLocationsByUserRequest{}
-		var fernTestValueFilterCategory *kardgosdk.CategoryOption
+		var fernTestValueFilterCategory *common.CategoryOption
 
 		// Act
 		obj.SetFilterCategory(fernTestValueFilterCategory)
@@ -637,7 +638,7 @@ func TestSettersGetOffersByUserRequest(t *testing.T) {
 
 	t.Run("SetFilterPurchaseChannel", func(t *testing.T) {
 		obj := &GetOffersByUserRequest{}
-		var fernTestValueFilterPurchaseChannel []*kardgosdk.PurchaseChannel
+		var fernTestValueFilterPurchaseChannel []*common.PurchaseChannel
 		obj.SetFilterPurchaseChannel(fernTestValueFilterPurchaseChannel)
 		assert.Equal(t, fernTestValueFilterPurchaseChannel, obj.FilterPurchaseChannel)
 		assert.NotNil(t, obj.explicitFields)
@@ -645,7 +646,7 @@ func TestSettersGetOffersByUserRequest(t *testing.T) {
 
 	t.Run("SetFilterCategory", func(t *testing.T) {
 		obj := &GetOffersByUserRequest{}
-		var fernTestValueFilterCategory *kardgosdk.CategoryOption
+		var fernTestValueFilterCategory *common.CategoryOption
 		obj.SetFilterCategory(fernTestValueFilterCategory)
 		assert.Equal(t, fernTestValueFilterCategory, obj.FilterCategory)
 		assert.NotNil(t, obj.explicitFields)
@@ -838,7 +839,7 @@ func TestSettersMarkExplicitGetOffersByUserRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &GetOffersByUserRequest{}
-		var fernTestValueFilterPurchaseChannel []*kardgosdk.PurchaseChannel
+		var fernTestValueFilterPurchaseChannel []*common.PurchaseChannel
 
 		// Act
 		obj.SetFilterPurchaseChannel(fernTestValueFilterPurchaseChannel)
@@ -869,7 +870,7 @@ func TestSettersMarkExplicitGetOffersByUserRequest(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &GetOffersByUserRequest{}
-		var fernTestValueFilterCategory *kardgosdk.CategoryOption
+		var fernTestValueFilterCategory *common.CategoryOption
 
 		// Act
 		obj.SetFilterCategory(fernTestValueFilterCategory)
@@ -1213,139 +1214,6 @@ func TestSettersMarkExplicitGetPlacementContentRequest(t *testing.T) {
 
 		// Act
 		obj.SetIncludeWebViewLinks(fernTestValueIncludeWebViewLinks)
-
-		// Assert - object with explicitly set field can be marshaled/unmarshaled
-		bytes, err := json.Marshal(obj)
-		require.NoError(t, err, "marshaling should succeed for test setup")
-
-		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
-		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
-		if len(bytes) > 0 && bytes[0] == '{' {
-			// JSON object - unmarshal into map
-			var unmarshaled map[string]interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		} else {
-			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
-			var unmarshaled interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		}
-
-		// Note: This does not explicitly assert the presence of a specific JSON field
-		// It verifies that setting a field via setter allows successful JSON round-trip
-	})
-
-}
-
-func TestSettersAmount(t *testing.T) {
-	t.Run("SetType", func(t *testing.T) {
-		obj := &Amount{}
-		var fernTestValueType AmountType
-		obj.SetType(fernTestValueType)
-		assert.Equal(t, fernTestValueType, obj.Type)
-		assert.NotNil(t, obj.explicitFields)
-	})
-
-	t.Run("SetValue", func(t *testing.T) {
-		obj := &Amount{}
-		var fernTestValueValue int
-		obj.SetValue(fernTestValueValue)
-		assert.Equal(t, fernTestValueValue, obj.Value)
-		assert.NotNil(t, obj.explicitFields)
-	})
-
-}
-
-func TestGettersAmount(t *testing.T) {
-	t.Run("GetType", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &Amount{}
-		var expected AmountType
-		obj.Type = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetType(), "getter should return the property value")
-	})
-
-	t.Run("GetType_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *Amount
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetType() // Should return zero value
-	})
-
-	t.Run("GetValue", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &Amount{}
-		var expected int
-		obj.Value = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetValue(), "getter should return the property value")
-	})
-
-	t.Run("GetValue_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *Amount
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetValue() // Should return zero value
-	})
-
-}
-
-func TestSettersMarkExplicitAmount(t *testing.T) {
-	t.Run("SetType_MarksExplicit", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &Amount{}
-		var fernTestValueType AmountType
-
-		// Act
-		obj.SetType(fernTestValueType)
-
-		// Assert - object with explicitly set field can be marshaled/unmarshaled
-		bytes, err := json.Marshal(obj)
-		require.NoError(t, err, "marshaling should succeed for test setup")
-
-		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
-		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
-		if len(bytes) > 0 && bytes[0] == '{' {
-			// JSON object - unmarshal into map
-			var unmarshaled map[string]interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		} else {
-			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
-			var unmarshaled interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		}
-
-		// Note: This does not explicitly assert the presence of a specific JSON field
-		// It verifies that setting a field via setter allows successful JSON round-trip
-	})
-
-	t.Run("SetValue_MarksExplicit", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &Amount{}
-		var fernTestValueValue int
-
-		// Act
-		obj.SetValue(fernTestValueValue)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -1803,7 +1671,7 @@ func TestSettersMarkExplicitBatchesResponseObject(t *testing.T) {
 func TestSettersCategoryFields(t *testing.T) {
 	t.Run("SetName", func(t *testing.T) {
 		obj := &CategoryFields{}
-		var fernTestValueName kardgosdk.CategoryOption
+		var fernTestValueName common.CategoryOption
 		obj.SetName(fernTestValueName)
 		assert.Equal(t, fernTestValueName, obj.Name)
 		assert.NotNil(t, obj.explicitFields)
@@ -1816,7 +1684,7 @@ func TestGettersCategoryFields(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CategoryFields{}
-		var expected kardgosdk.CategoryOption
+		var expected common.CategoryOption
 		obj.Name = expected
 
 		// Act & Assert
@@ -1842,7 +1710,7 @@ func TestSettersMarkExplicitCategoryFields(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CategoryFields{}
-		var fernTestValueName kardgosdk.CategoryOption
+		var fernTestValueName common.CategoryOption
 
 		// Act
 		obj.SetName(fernTestValueName)
@@ -2177,7 +2045,7 @@ func TestSettersCategoryRelationshipObject(t *testing.T) {
 
 	t.Run("SetLocations", func(t *testing.T) {
 		obj := &CategoryRelationshipObject{}
-		var fernTestValueLocations *kardgosdk.RelationshipMultiple
+		var fernTestValueLocations *common.RelationshipMultiple
 		obj.SetLocations(fernTestValueLocations)
 		assert.Equal(t, fernTestValueLocations, obj.Locations)
 		assert.NotNil(t, obj.explicitFields)
@@ -2223,7 +2091,7 @@ func TestGettersCategoryRelationshipObject(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CategoryRelationshipObject{}
-		var expected *kardgosdk.RelationshipMultiple
+		var expected *common.RelationshipMultiple
 		obj.Locations = expected
 
 		// Act & Assert
@@ -2290,7 +2158,7 @@ func TestSettersMarkExplicitCategoryRelationshipObject(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CategoryRelationshipObject{}
-		var fernTestValueLocations *kardgosdk.RelationshipMultiple
+		var fernTestValueLocations *common.RelationshipMultiple
 
 		// Act
 		obj.SetLocations(fernTestValueLocations)
@@ -2322,7 +2190,7 @@ func TestSettersMarkExplicitCategoryRelationshipObject(t *testing.T) {
 func TestSettersCommission(t *testing.T) {
 	t.Run("SetType", func(t *testing.T) {
 		obj := &Commission{}
-		var fernTestValueType kardgosdk.CommissionType
+		var fernTestValueType common.CommissionType
 		obj.SetType(fernTestValueType)
 		assert.Equal(t, fernTestValueType, obj.Type)
 		assert.NotNil(t, obj.explicitFields)
@@ -2343,7 +2211,7 @@ func TestGettersCommission(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &Commission{}
-		var expected kardgosdk.CommissionType
+		var expected common.CommissionType
 		obj.Type = expected
 
 		// Act & Assert
@@ -2392,7 +2260,7 @@ func TestSettersMarkExplicitCommission(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &Commission{}
-		var fernTestValueType kardgosdk.CommissionType
+		var fernTestValueType common.CommissionType
 
 		// Act
 		obj.SetType(fernTestValueType)
@@ -3623,7 +3491,7 @@ func TestSettersMarkExplicitLocationAttributes(t *testing.T) {
 func TestSettersLocationData(t *testing.T) {
 	t.Run("SetId", func(t *testing.T) {
 		obj := &LocationData{}
-		var fernTestValueId kardgosdk.MongoId
+		var fernTestValueId common.MongoId
 		obj.SetId(fernTestValueId)
 		assert.Equal(t, fernTestValueId, obj.Id)
 		assert.NotNil(t, obj.explicitFields)
@@ -3652,7 +3520,7 @@ func TestGettersLocationData(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &LocationData{}
-		var expected kardgosdk.MongoId
+		var expected common.MongoId
 		obj.Id = expected
 
 		// Act & Assert
@@ -3744,7 +3612,7 @@ func TestSettersMarkExplicitLocationData(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &LocationData{}
-		var fernTestValueId kardgosdk.MongoId
+		var fernTestValueId common.MongoId
 
 		// Act
 		obj.SetId(fernTestValueId)
@@ -4122,7 +3990,7 @@ func TestSettersLocationsResponseObject(t *testing.T) {
 
 	t.Run("SetLinks", func(t *testing.T) {
 		obj := &LocationsResponseObject{}
-		var fernTestValueLinks *kardgosdk.Links
+		var fernTestValueLinks *common.Links
 		obj.SetLinks(fernTestValueLinks)
 		assert.Equal(t, fernTestValueLinks, obj.Links)
 		assert.NotNil(t, obj.explicitFields)
@@ -4176,7 +4044,7 @@ func TestGettersLocationsResponseObject(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &LocationsResponseObject{}
-		var expected *kardgosdk.Links
+		var expected *common.Links
 		obj.Links = expected
 
 		// Act & Assert
@@ -4276,7 +4144,7 @@ func TestSettersMarkExplicitLocationsResponseObject(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &LocationsResponseObject{}
-		var fernTestValueLinks *kardgosdk.Links
+		var fernTestValueLinks *common.Links
 
 		// Act
 		obj.SetLinks(fernTestValueLinks)
@@ -4578,7 +4446,7 @@ func TestSettersOfferCommonFields(t *testing.T) {
 
 	t.Run("SetPurchaseChannel", func(t *testing.T) {
 		obj := &OfferCommonFields{}
-		var fernTestValuePurchaseChannel []kardgosdk.PurchaseChannel
+		var fernTestValuePurchaseChannel []common.PurchaseChannel
 		obj.SetPurchaseChannel(fernTestValuePurchaseChannel)
 		assert.Equal(t, fernTestValuePurchaseChannel, obj.PurchaseChannel)
 		assert.NotNil(t, obj.explicitFields)
@@ -4714,7 +4582,7 @@ func TestSettersOfferCommonFields(t *testing.T) {
 
 	t.Run("SetComponents", func(t *testing.T) {
 		obj := &OfferCommonFields{}
-		var fernTestValueComponents *kardgosdk.OfferComponents
+		var fernTestValueComponents *common.OfferComponents
 		obj.SetComponents(fernTestValueComponents)
 		assert.Equal(t, fernTestValueComponents, obj.Components)
 		assert.NotNil(t, obj.explicitFields)
@@ -4806,7 +4674,7 @@ func TestGettersOfferCommonFields(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &OfferCommonFields{}
-		var expected []kardgosdk.PurchaseChannel
+		var expected []common.PurchaseChannel
 		obj.PurchaseChannel = expected
 
 		// Act & Assert
@@ -5337,7 +5205,7 @@ func TestGettersOfferCommonFields(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &OfferCommonFields{}
-		var expected *kardgosdk.OfferComponents
+		var expected *common.OfferComponents
 		obj.Components = expected
 
 		// Act & Assert
@@ -5466,7 +5334,7 @@ func TestSettersMarkExplicitOfferCommonFields(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &OfferCommonFields{}
-		var fernTestValuePurchaseChannel []kardgosdk.PurchaseChannel
+		var fernTestValuePurchaseChannel []common.PurchaseChannel
 
 		// Act
 		obj.SetPurchaseChannel(fernTestValuePurchaseChannel)
@@ -5993,7 +5861,7 @@ func TestSettersMarkExplicitOfferCommonFields(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &OfferCommonFields{}
-		var fernTestValueComponents *kardgosdk.OfferComponents
+		var fernTestValueComponents *common.OfferComponents
 
 		// Act
 		obj.SetComponents(fernTestValueComponents)
@@ -6155,7 +6023,7 @@ func TestSettersMarkExplicitOfferLinks(t *testing.T) {
 func TestSettersOfferRelationship(t *testing.T) {
 	t.Run("SetOffers", func(t *testing.T) {
 		obj := &OfferRelationship{}
-		var fernTestValueOffers *kardgosdk.RelationshipMultiple
+		var fernTestValueOffers *common.RelationshipMultiple
 		obj.SetOffers(fernTestValueOffers)
 		assert.Equal(t, fernTestValueOffers, obj.Offers)
 		assert.NotNil(t, obj.explicitFields)
@@ -6163,7 +6031,7 @@ func TestSettersOfferRelationship(t *testing.T) {
 
 	t.Run("SetCategory", func(t *testing.T) {
 		obj := &OfferRelationship{}
-		var fernTestValueCategory *kardgosdk.RelationshipMultiple
+		var fernTestValueCategory *common.RelationshipMultiple
 		obj.SetCategory(fernTestValueCategory)
 		assert.Equal(t, fernTestValueCategory, obj.Category)
 		assert.NotNil(t, obj.explicitFields)
@@ -6176,7 +6044,7 @@ func TestGettersOfferRelationship(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &OfferRelationship{}
-		var expected *kardgosdk.RelationshipMultiple
+		var expected *common.RelationshipMultiple
 		obj.Offers = expected
 
 		// Act & Assert
@@ -6209,7 +6077,7 @@ func TestGettersOfferRelationship(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &OfferRelationship{}
-		var expected *kardgosdk.RelationshipMultiple
+		var expected *common.RelationshipMultiple
 		obj.Category = expected
 
 		// Act & Assert
@@ -6245,7 +6113,7 @@ func TestSettersMarkExplicitOfferRelationship(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &OfferRelationship{}
-		var fernTestValueOffers *kardgosdk.RelationshipMultiple
+		var fernTestValueOffers *common.RelationshipMultiple
 
 		// Act
 		obj.SetOffers(fernTestValueOffers)
@@ -6276,7 +6144,7 @@ func TestSettersMarkExplicitOfferRelationship(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &OfferRelationship{}
-		var fernTestValueCategory *kardgosdk.RelationshipMultiple
+		var fernTestValueCategory *common.RelationshipMultiple
 
 		// Act
 		obj.SetCategory(fernTestValueCategory)
@@ -6469,7 +6337,7 @@ func TestSettersOffersResponseObject(t *testing.T) {
 
 	t.Run("SetLinks", func(t *testing.T) {
 		obj := &OffersResponseObject{}
-		var fernTestValueLinks *kardgosdk.Links
+		var fernTestValueLinks *common.Links
 		obj.SetLinks(fernTestValueLinks)
 		assert.Equal(t, fernTestValueLinks, obj.Links)
 		assert.NotNil(t, obj.explicitFields)
@@ -6531,7 +6399,7 @@ func TestGettersOffersResponseObject(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &OffersResponseObject{}
-		var expected *kardgosdk.Links
+		var expected *common.Links
 		obj.Links = expected
 
 		// Act & Assert
@@ -6664,7 +6532,7 @@ func TestSettersMarkExplicitOffersResponseObject(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &OffersResponseObject{}
-		var fernTestValueLinks *kardgosdk.Links
+		var fernTestValueLinks *common.Links
 
 		// Act
 		obj.SetLinks(fernTestValueLinks)
@@ -7229,7 +7097,7 @@ func TestSettersPlacementBatchAttributes(t *testing.T) {
 
 	t.Run("SetComponents", func(t *testing.T) {
 		obj := &PlacementBatchAttributes{}
-		var fernTestValueComponents *kardgosdk.OfferComponents
+		var fernTestValueComponents *common.OfferComponents
 		obj.SetComponents(fernTestValueComponents)
 		assert.Equal(t, fernTestValueComponents, obj.Components)
 		assert.NotNil(t, obj.explicitFields)
@@ -7370,7 +7238,7 @@ func TestGettersPlacementBatchAttributes(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &PlacementBatchAttributes{}
-		var expected *kardgosdk.OfferComponents
+		var expected *common.OfferComponents
 		obj.Components = expected
 
 		// Act & Assert
@@ -7596,7 +7464,7 @@ func TestSettersMarkExplicitPlacementBatchAttributes(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &PlacementBatchAttributes{}
-		var fernTestValueComponents *kardgosdk.OfferComponents
+		var fernTestValueComponents *common.OfferComponents
 
 		// Act
 		obj.SetComponents(fernTestValueComponents)
@@ -7902,7 +7770,7 @@ func TestGettersPlacementContentResponse(t *testing.T) {
 func TestSettersStandardOffer(t *testing.T) {
 	t.Run("SetId", func(t *testing.T) {
 		obj := &StandardOffer{}
-		var fernTestValueId kardgosdk.MongoId
+		var fernTestValueId common.MongoId
 		obj.SetId(fernTestValueId)
 		assert.Equal(t, fernTestValueId, obj.Id)
 		assert.NotNil(t, obj.explicitFields)
@@ -7939,7 +7807,7 @@ func TestGettersStandardOffer(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &StandardOffer{}
-		var expected kardgosdk.MongoId
+		var expected common.MongoId
 		obj.Id = expected
 
 		// Act & Assert
@@ -8054,7 +7922,7 @@ func TestSettersMarkExplicitStandardOffer(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &StandardOffer{}
-		var fernTestValueId kardgosdk.MongoId
+		var fernTestValueId common.MongoId
 
 		// Act
 		obj.SetId(fernTestValueId)
@@ -8179,7 +8047,7 @@ func TestSettersMarkExplicitStandardOffer(t *testing.T) {
 func TestSettersStandardOfferCore(t *testing.T) {
 	t.Run("SetId", func(t *testing.T) {
 		obj := &StandardOfferCore{}
-		var fernTestValueId kardgosdk.MongoId
+		var fernTestValueId common.MongoId
 		obj.SetId(fernTestValueId)
 		assert.Equal(t, fernTestValueId, obj.Id)
 		assert.NotNil(t, obj.explicitFields)
@@ -8200,7 +8068,7 @@ func TestGettersStandardOfferCore(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &StandardOfferCore{}
-		var expected kardgosdk.MongoId
+		var expected common.MongoId
 		obj.Id = expected
 
 		// Act & Assert
@@ -8249,7 +8117,7 @@ func TestSettersMarkExplicitStandardOfferCore(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &StandardOfferCore{}
-		var fernTestValueId kardgosdk.MongoId
+		var fernTestValueId common.MongoId
 
 		// Act
 		obj.SetId(fernTestValueId)
@@ -8307,39 +8175,6 @@ func TestSettersMarkExplicitStandardOfferCore(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
-}
-
-func TestJSONMarshalingAmount(t *testing.T) {
-	t.Run("MarshalUnmarshal", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &Amount{}
-
-		// Act - Marshal to JSON
-		data, err := json.Marshal(obj)
-		require.NoError(t, err, "marshaling should succeed")
-		assert.NotNil(t, data, "marshaled data should not be nil")
-		assert.NotEmpty(t, data, "marshaled data should not be empty")
-
-		// Unmarshal back and verify round-trip
-		var unmarshaled Amount
-		err = json.Unmarshal(data, &unmarshaled)
-		assert.NoError(t, err, "round-trip unmarshal should succeed")
-	})
-
-	t.Run("UnmarshalInvalidJSON", func(t *testing.T) {
-		t.Parallel()
-		var obj Amount
-		err := json.Unmarshal([]byte(`{invalid json}`), &obj)
-		assert.Error(t, err, "unmarshaling invalid JSON should return an error")
-	})
-
-	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
-		t.Parallel()
-		var obj Amount
-		err := json.Unmarshal([]byte(`{}`), &obj)
-		assert.NoError(t, err, "unmarshaling empty object should succeed")
-	})
 }
 
 func TestJSONMarshalingAsset(t *testing.T) {
@@ -9275,22 +9110,6 @@ func TestJSONMarshalingStandardOfferCore(t *testing.T) {
 	})
 }
 
-func TestStringAmount(t *testing.T) {
-	t.Run("StringMethod", func(t *testing.T) {
-		t.Parallel()
-		obj := &Amount{}
-		result := obj.String()
-		assert.NotEmpty(t, result, "String() should return a non-empty representation")
-	})
-
-	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *Amount
-		result := obj.String()
-		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
-	})
-}
-
 func TestStringAsset(t *testing.T) {
 	t.Run("StringMethod", func(t *testing.T) {
 		t.Parallel()
@@ -9755,28 +9574,6 @@ func TestStringStandardOfferCore(t *testing.T) {
 	})
 }
 
-func TestEnumAmountType(t *testing.T) {
-	t.Run("NewFromString_CENTS", func(t *testing.T) {
-		t.Parallel()
-		val, err := NewAmountTypeFromString("CENTS")
-		assert.NoError(t, err, "valid enum value should not return error")
-		assert.Equal(t, AmountType("CENTS"), val, "enum value should match expected wire value")
-	})
-
-	t.Run("NewFromString_Invalid", func(t *testing.T) {
-		_, err := NewAmountTypeFromString("invalid_value_that_does_not_exist")
-		assert.Error(t, err)
-	})
-
-	t.Run("Ptr", func(t *testing.T) {
-		val, err := NewAmountTypeFromString("CENTS")
-		assert.NoError(t, err)
-		ptr := val.Ptr()
-		assert.NotNil(t, ptr)
-		assert.Equal(t, val, *ptr)
-	})
-}
-
 func TestEnumComponentType(t *testing.T) {
 	t.Run("NewFromString_shortDescription", func(t *testing.T) {
 		t.Parallel()
@@ -9996,29 +9793,6 @@ func TestEnumOfferSortOptions(t *testing.T) {
 		ptr := val.Ptr()
 		assert.NotNil(t, ptr)
 		assert.Equal(t, val, *ptr)
-	})
-}
-
-func TestExtraPropertiesAmount(t *testing.T) {
-	t.Run("GetExtraProperties", func(t *testing.T) {
-		t.Parallel()
-		obj := &Amount{}
-		// Should not panic when calling GetExtraProperties()
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("GetExtraProperties() panicked: %v", r)
-			}
-		}()
-		extraProps := obj.GetExtraProperties()
-		// Result can be nil or an empty/non-empty map
-		_ = extraProps
-	})
-
-	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *Amount
-		extraProps := obj.GetExtraProperties()
-		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
 	})
 }
 

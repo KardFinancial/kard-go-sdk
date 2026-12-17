@@ -10,9 +10,9 @@ import (
 	os "os"
 	testing "testing"
 
-	kard "github.com/KardFinancial/kard-go-sdk/v28"
-	client "github.com/KardFinancial/kard-go-sdk/v28/client"
-	option "github.com/KardFinancial/kard-go-sdk/v28/option"
+	kard "github.com/KardFinancial/kard-go-sdk/v29"
+	client "github.com/KardFinancial/kard-go-sdk/v29/client"
+	option "github.com/KardFinancial/kard-go-sdk/v29/option"
 	require "github.com/stretchr/testify/require"
 )
 
@@ -314,7 +314,7 @@ func TestTransactionsGetEarnedRewardsWithWireMock(
 		),
 		FilterStatus: kard.RewardedTransactionStatusApproved.Ptr(),
 		Include: kard.String(
-			"merchant,offer",
+			"merchant,offer.category",
 		),
 	}
 	_, invocationErr := client.Transactions.GetEarnedRewards(
@@ -328,5 +328,5 @@ func TestTransactionsGetEarnedRewardsWithWireMock(
 	)
 
 	require.NoError(t, invocationErr, "Client method call should succeed")
-	VerifyRequestCount(t, "TestTransactionsGetEarnedRewardsWithWireMock", "GET", "/v2/issuers/org-123/users/user-456/earned-rewards", map[string]interface{}{"page[size]": "10", "filter[status]": "APPROVED", "include": "merchant,offer"}, 1)
+	VerifyRequestCount(t, "TestTransactionsGetEarnedRewardsWithWireMock", "GET", "/v2/issuers/org-123/users/user-456/earned-rewards", map[string]interface{}{"page[size]": "10", "filter[status]": "APPROVED", "include": "merchant,offer.category"}, 1)
 }

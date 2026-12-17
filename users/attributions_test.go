@@ -4,7 +4,7 @@ package users
 
 import (
 	json "encoding/json"
-	kardgosdk "github.com/KardFinancial/kard-go-sdk/v28"
+	common "github.com/KardFinancial/kard-go-sdk/v29/common"
 	assert "github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
 	testing "testing"
@@ -2827,7 +2827,7 @@ func TestGettersCreateAttributionRequestUnion(t *testing.T) {
 func TestSettersCreateAttributionResponse(t *testing.T) {
 	t.Run("SetData", func(t *testing.T) {
 		obj := &CreateAttributionResponse{}
-		var fernTestValueData *kardgosdk.JobResponse
+		var fernTestValueData *common.JobResponse
 		obj.SetData(fernTestValueData)
 		assert.Equal(t, fernTestValueData, obj.Data)
 		assert.NotNil(t, obj.explicitFields)
@@ -2840,7 +2840,7 @@ func TestGettersCreateAttributionResponse(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CreateAttributionResponse{}
-		var expected *kardgosdk.JobResponse
+		var expected *common.JobResponse
 		obj.Data = expected
 
 		// Act & Assert
@@ -2876,7 +2876,7 @@ func TestSettersMarkExplicitCreateAttributionResponse(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CreateAttributionResponse{}
-		var fernTestValueData *kardgosdk.JobResponse
+		var fernTestValueData *common.JobResponse
 
 		// Act
 		obj.SetData(fernTestValueData)

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/KardFinancial/kard-go-sdk/v28/core"
+	"github.com/KardFinancial/kard-go-sdk/v29/core"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

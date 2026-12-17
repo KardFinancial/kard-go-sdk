@@ -11,9 +11,9 @@ import (
 	strings "strings"
 	testing "testing"
 
-	kard "github.com/KardFinancial/kard-go-sdk/v28"
-	client "github.com/KardFinancial/kard-go-sdk/v28/client"
-	option "github.com/KardFinancial/kard-go-sdk/v28/option"
+	kard "github.com/KardFinancial/kard-go-sdk/v29"
+	client "github.com/KardFinancial/kard-go-sdk/v29/client"
+	option "github.com/KardFinancial/kard-go-sdk/v29/option"
 	assert "github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
 )

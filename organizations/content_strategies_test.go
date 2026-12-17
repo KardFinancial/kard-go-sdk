@@ -4,7 +4,8 @@ package organizations
 
 import (
 	json "encoding/json"
-	kardgosdk "github.com/KardFinancial/kard-go-sdk/v28"
+	kardgosdk "github.com/KardFinancial/kard-go-sdk/v29"
+	common "github.com/KardFinancial/kard-go-sdk/v29/common"
 	assert "github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
 	testing "testing"
@@ -213,7 +214,7 @@ func TestSettersContentStrategyAttributes(t *testing.T) {
 
 	t.Run("SetCategories", func(t *testing.T) {
 		obj := &ContentStrategyAttributes{}
-		var fernTestValueCategories []kardgosdk.CategoryOption
+		var fernTestValueCategories []common.CategoryOption
 		obj.SetCategories(fernTestValueCategories)
 		assert.Equal(t, fernTestValueCategories, obj.Categories)
 		assert.NotNil(t, obj.explicitFields)
@@ -221,7 +222,7 @@ func TestSettersContentStrategyAttributes(t *testing.T) {
 
 	t.Run("SetCategoryExclusions", func(t *testing.T) {
 		obj := &ContentStrategyAttributes{}
-		var fernTestValueCategoryExclusions []kardgosdk.CategoryOption
+		var fernTestValueCategoryExclusions []common.CategoryOption
 		obj.SetCategoryExclusions(fernTestValueCategoryExclusions)
 		assert.Equal(t, fernTestValueCategoryExclusions, obj.CategoryExclusions)
 		assert.NotNil(t, obj.explicitFields)
@@ -354,7 +355,7 @@ func TestGettersContentStrategyAttributes(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &ContentStrategyAttributes{}
-		var expected []kardgosdk.CategoryOption
+		var expected []common.CategoryOption
 		obj.Categories = expected
 
 		// Act & Assert
@@ -387,7 +388,7 @@ func TestGettersContentStrategyAttributes(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &ContentStrategyAttributes{}
-		var expected []kardgosdk.CategoryOption
+		var expected []common.CategoryOption
 		obj.CategoryExclusions = expected
 
 		// Act & Assert
@@ -580,7 +581,7 @@ func TestSettersMarkExplicitContentStrategyAttributes(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &ContentStrategyAttributes{}
-		var fernTestValueCategories []kardgosdk.CategoryOption
+		var fernTestValueCategories []common.CategoryOption
 
 		// Act
 		obj.SetCategories(fernTestValueCategories)
@@ -611,7 +612,7 @@ func TestSettersMarkExplicitContentStrategyAttributes(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &ContentStrategyAttributes{}
-		var fernTestValueCategoryExclusions []kardgosdk.CategoryOption
+		var fernTestValueCategoryExclusions []common.CategoryOption
 
 		// Act
 		obj.SetCategoryExclusions(fernTestValueCategoryExclusions)
@@ -1051,7 +1052,7 @@ func TestSettersContentStrategyListResponse(t *testing.T) {
 
 	t.Run("SetLinks", func(t *testing.T) {
 		obj := &ContentStrategyListResponse{}
-		var fernTestValueLinks *kardgosdk.Links
+		var fernTestValueLinks *common.Links
 		obj.SetLinks(fernTestValueLinks)
 		assert.Equal(t, fernTestValueLinks, obj.Links)
 		assert.NotNil(t, obj.explicitFields)
@@ -1105,7 +1106,7 @@ func TestGettersContentStrategyListResponse(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &ContentStrategyListResponse{}
-		var expected *kardgosdk.Links
+		var expected *common.Links
 		obj.Links = expected
 
 		// Act & Assert
@@ -1205,7 +1206,7 @@ func TestSettersMarkExplicitContentStrategyListResponse(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &ContentStrategyListResponse{}
-		var fernTestValueLinks *kardgosdk.Links
+		var fernTestValueLinks *common.Links
 
 		// Act
 		obj.SetLinks(fernTestValueLinks)
@@ -1435,7 +1436,7 @@ func TestSettersCreateContentStrategyAttributes(t *testing.T) {
 
 	t.Run("SetCategories", func(t *testing.T) {
 		obj := &CreateContentStrategyAttributes{}
-		var fernTestValueCategories []kardgosdk.CategoryOption
+		var fernTestValueCategories []common.CategoryOption
 		obj.SetCategories(fernTestValueCategories)
 		assert.Equal(t, fernTestValueCategories, obj.Categories)
 		assert.NotNil(t, obj.explicitFields)
@@ -1443,7 +1444,7 @@ func TestSettersCreateContentStrategyAttributes(t *testing.T) {
 
 	t.Run("SetCategoryExclusions", func(t *testing.T) {
 		obj := &CreateContentStrategyAttributes{}
-		var fernTestValueCategoryExclusions []kardgosdk.CategoryOption
+		var fernTestValueCategoryExclusions []common.CategoryOption
 		obj.SetCategoryExclusions(fernTestValueCategoryExclusions)
 		assert.Equal(t, fernTestValueCategoryExclusions, obj.CategoryExclusions)
 		assert.NotNil(t, obj.explicitFields)
@@ -1553,7 +1554,7 @@ func TestGettersCreateContentStrategyAttributes(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CreateContentStrategyAttributes{}
-		var expected []kardgosdk.CategoryOption
+		var expected []common.CategoryOption
 		obj.Categories = expected
 
 		// Act & Assert
@@ -1586,7 +1587,7 @@ func TestGettersCreateContentStrategyAttributes(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CreateContentStrategyAttributes{}
-		var expected []kardgosdk.CategoryOption
+		var expected []common.CategoryOption
 		obj.CategoryExclusions = expected
 
 		// Act & Assert
@@ -1748,7 +1749,7 @@ func TestSettersMarkExplicitCreateContentStrategyAttributes(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CreateContentStrategyAttributes{}
-		var fernTestValueCategories []kardgosdk.CategoryOption
+		var fernTestValueCategories []common.CategoryOption
 
 		// Act
 		obj.SetCategories(fernTestValueCategories)
@@ -1779,7 +1780,7 @@ func TestSettersMarkExplicitCreateContentStrategyAttributes(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CreateContentStrategyAttributes{}
-		var fernTestValueCategoryExclusions []kardgosdk.CategoryOption
+		var fernTestValueCategoryExclusions []common.CategoryOption
 
 		// Act
 		obj.SetCategoryExclusions(fernTestValueCategoryExclusions)
@@ -1947,7 +1948,7 @@ func TestSettersUpdateContentStrategyAttributes(t *testing.T) {
 
 	t.Run("SetCategories", func(t *testing.T) {
 		obj := &UpdateContentStrategyAttributes{}
-		var fernTestValueCategories []kardgosdk.CategoryOption
+		var fernTestValueCategories []common.CategoryOption
 		obj.SetCategories(fernTestValueCategories)
 		assert.Equal(t, fernTestValueCategories, obj.Categories)
 		assert.NotNil(t, obj.explicitFields)
@@ -1955,7 +1956,7 @@ func TestSettersUpdateContentStrategyAttributes(t *testing.T) {
 
 	t.Run("SetCategoryExclusions", func(t *testing.T) {
 		obj := &UpdateContentStrategyAttributes{}
-		var fernTestValueCategoryExclusions []kardgosdk.CategoryOption
+		var fernTestValueCategoryExclusions []common.CategoryOption
 		obj.SetCategoryExclusions(fernTestValueCategoryExclusions)
 		assert.Equal(t, fernTestValueCategoryExclusions, obj.CategoryExclusions)
 		assert.NotNil(t, obj.explicitFields)
@@ -2065,7 +2066,7 @@ func TestGettersUpdateContentStrategyAttributes(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &UpdateContentStrategyAttributes{}
-		var expected []kardgosdk.CategoryOption
+		var expected []common.CategoryOption
 		obj.Categories = expected
 
 		// Act & Assert
@@ -2098,7 +2099,7 @@ func TestGettersUpdateContentStrategyAttributes(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &UpdateContentStrategyAttributes{}
-		var expected []kardgosdk.CategoryOption
+		var expected []common.CategoryOption
 		obj.CategoryExclusions = expected
 
 		// Act & Assert
@@ -2260,7 +2261,7 @@ func TestSettersMarkExplicitUpdateContentStrategyAttributes(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &UpdateContentStrategyAttributes{}
-		var fernTestValueCategories []kardgosdk.CategoryOption
+		var fernTestValueCategories []common.CategoryOption
 
 		// Act
 		obj.SetCategories(fernTestValueCategories)
@@ -2291,7 +2292,7 @@ func TestSettersMarkExplicitUpdateContentStrategyAttributes(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &UpdateContentStrategyAttributes{}
-		var fernTestValueCategoryExclusions []kardgosdk.CategoryOption
+		var fernTestValueCategoryExclusions []common.CategoryOption
 
 		// Act
 		obj.SetCategoryExclusions(fernTestValueCategoryExclusions)

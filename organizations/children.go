@@ -5,8 +5,9 @@ package organizations
 import (
 	json "encoding/json"
 	fmt "fmt"
-	kardgosdk "github.com/KardFinancial/kard-go-sdk/v28"
-	internal "github.com/KardFinancial/kard-go-sdk/v28/internal"
+	kardgosdk "github.com/KardFinancial/kard-go-sdk/v29"
+	common "github.com/KardFinancial/kard-go-sdk/v29/common"
+	internal "github.com/KardFinancial/kard-go-sdk/v29/internal"
 	big "math/big"
 )
 
@@ -223,7 +224,7 @@ var (
 type ChildOrganizationListResponse struct {
 	// Array of child organization resources
 	Data  []*ChildOrganizationResponse `json:"data" url:"data"`
-	Links *kardgosdk.Links             `json:"links,omitempty" url:"links,omitempty"`
+	Links *common.Links                `json:"links,omitempty" url:"links,omitempty"`
 	// Pagination metadata
 	Meta *kardgosdk.OrganizationPaginationMetadata `json:"meta,omitempty" url:"meta,omitempty"`
 
@@ -241,7 +242,7 @@ func (c *ChildOrganizationListResponse) GetData() []*ChildOrganizationResponse {
 	return c.Data
 }
 
-func (c *ChildOrganizationListResponse) GetLinks() *kardgosdk.Links {
+func (c *ChildOrganizationListResponse) GetLinks() *common.Links {
 	if c == nil {
 		return nil
 	}
@@ -278,7 +279,7 @@ func (c *ChildOrganizationListResponse) SetData(data []*ChildOrganizationRespons
 
 // SetLinks sets the Links field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *ChildOrganizationListResponse) SetLinks(links *kardgosdk.Links) {
+func (c *ChildOrganizationListResponse) SetLinks(links *common.Links) {
 	c.Links = links
 	c.require(childOrganizationListResponseFieldLinks)
 }

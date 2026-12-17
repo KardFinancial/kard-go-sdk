@@ -4,8 +4,9 @@ package issuers
 
 import (
 	json "encoding/json"
-	kardgosdk "github.com/KardFinancial/kard-go-sdk/v28"
-	users "github.com/KardFinancial/kard-go-sdk/v28/users"
+	kardgosdk "github.com/KardFinancial/kard-go-sdk/v29"
+	common "github.com/KardFinancial/kard-go-sdk/v29/common"
+	users "github.com/KardFinancial/kard-go-sdk/v29/users"
 	assert "github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
 	testing "testing"
@@ -3085,7 +3086,7 @@ func TestSettersListAttributionsResponse(t *testing.T) {
 
 	t.Run("SetLinks", func(t *testing.T) {
 		obj := &ListAttributionsResponse{}
-		var fernTestValueLinks *kardgosdk.Links
+		var fernTestValueLinks *common.Links
 		obj.SetLinks(fernTestValueLinks)
 		assert.Equal(t, fernTestValueLinks, obj.Links)
 		assert.NotNil(t, obj.explicitFields)
@@ -3131,7 +3132,7 @@ func TestGettersListAttributionsResponse(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &ListAttributionsResponse{}
-		var expected *kardgosdk.Links
+		var expected *common.Links
 		obj.Links = expected
 
 		// Act & Assert
@@ -3198,7 +3199,7 @@ func TestSettersMarkExplicitListAttributionsResponse(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &ListAttributionsResponse{}
-		var fernTestValueLinks *kardgosdk.Links
+		var fernTestValueLinks *common.Links
 
 		// Act
 		obj.SetLinks(fernTestValueLinks)

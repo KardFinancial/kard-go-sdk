@@ -4,7 +4,8 @@ package organizations
 
 import (
 	json "encoding/json"
-	kardgosdk "github.com/KardFinancial/kard-go-sdk/v28"
+	kardgosdk "github.com/KardFinancial/kard-go-sdk/v29"
+	common "github.com/KardFinancial/kard-go-sdk/v29/common"
 	assert "github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
 	testing "testing"
@@ -365,7 +366,7 @@ func TestSettersChildOrganizationListResponse(t *testing.T) {
 
 	t.Run("SetLinks", func(t *testing.T) {
 		obj := &ChildOrganizationListResponse{}
-		var fernTestValueLinks *kardgosdk.Links
+		var fernTestValueLinks *common.Links
 		obj.SetLinks(fernTestValueLinks)
 		assert.Equal(t, fernTestValueLinks, obj.Links)
 		assert.NotNil(t, obj.explicitFields)
@@ -419,7 +420,7 @@ func TestGettersChildOrganizationListResponse(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &ChildOrganizationListResponse{}
-		var expected *kardgosdk.Links
+		var expected *common.Links
 		obj.Links = expected
 
 		// Act & Assert
@@ -519,7 +520,7 @@ func TestSettersMarkExplicitChildOrganizationListResponse(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &ChildOrganizationListResponse{}
-		var fernTestValueLinks *kardgosdk.Links
+		var fernTestValueLinks *common.Links
 
 		// Act
 		obj.SetLinks(fernTestValueLinks)

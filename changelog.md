@@ -1,3 +1,17 @@
+## v29.0.0 - 2026-12-17
+### Breaking Changes
+* **`RelationshipData`, `RelationshipMultiple`, `MongoId`, `Links`, `CategoryOption`, `PurchaseChannel`, `CommissionType`, and `OfferComponents`** — moved from the root `kardgosdk` package to the new `common` package; update all import paths from `kardgosdk.<Type>` to `common.<Type>`.
+* **`Amount` and `AmountType`** — removed from the `users` package and relocated to `common/users`; replace `users.Amount` / `users.AmountType` with `common/users.Amount` / `common/users.AmountType` and use `common/users.NewAmountTypeFromString()` accordingly.
+* **`TransactionIncludedResourceVisitor`** — a new `VisitCategory(*TransactionCategoryResource) error` method has been added to the interface; all existing implementations must add this method to remain compilable.
+* **UI and utility types** (`ButtonStyle`, `CtaAction`, `CtaComponent`, `LogoFlare*`, `ProgressBar*`, `Job`, `JobResponse`, `JobStatus`, `ResourceType`) — removed from the root package and relocated to `common`; update import paths accordingly.
+* **Multiple response and request types** (`GetFilesMetadataResponse`, `ListAttributionsResponse`, `ContentStrategyAttributes`, `EarnedRewardNotificationAttributes`, `UserReward`, and others) — field and method parameter types updated to reference `common` and `common/users` packages; update all call sites and import statements.
+### Added
+* **`common` package** — new shared package providing foundational types for offer rendering, job tracking, pagination (`Links`, `RelationshipData`, `RelationshipMultiple`), and merchant categorization.
+* **`TransactionCategoryAttributes` and `TransactionCategoryResource`** — new structs representing an offer's category resource, returned when `offer.category` is passed to the `include` parameter.
+* **`TransactionOfferAttributes`** — ten new optional fields (`Name`, `Terms`, `MaxRedemptions`, `StartDate`, `ExpirationDate`, `IsTargeted`, `MinTransactionAmount`, `MaxTransactionAmount`, `MinRewardAmount`, `MaxRewardAmount`) now surface offer details directly on the transaction response.
+* **`GetEarnedRewardsRequest.Include`** — now accepts `offer.category` as a supported include value, linking each offer's category under `relationships`.
+* **UI and progress types in `common`** (`CtaAction`, `CtaComponent`, `OfferComponents`, `ProgressBar*`, `LogoFlare*`, `ButtonStyle`) — new structs and enums for modeling call-to-action buttons, logo flare display, and offer redemption progress tracking.
+
 ## v28.2.0 - 2026-12-17
 ### Added
 * **`OfferAttribution`** — new struct describing how an offer uses attribution events, with fields `IsRequired`, `ActivationType`, and `InvalidationInterval`.

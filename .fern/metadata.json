@@ -6,10 +6,10 @@
     "packageName": "kard",
     "enableWireTests": true
   },
-  "originGitCommit": "403b4c2df8df49b70aaaa0c26f59a174c8a1b745",
+  "originGitCommit": "23e5560093032e98380ee03e34b7fa5f764ec132",
   "originGitCommitIsDirty": true,
   "invokedBy": "ci",
   "requestedVersion": "AUTO",
   "ciProvider": "unknown",
-  "sdkVersion": "v28.2.0"
+  "sdkVersion": "v29.0.0"
 }

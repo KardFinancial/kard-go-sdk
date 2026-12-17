@@ -5,8 +5,8 @@ package notifications
 import (
 	json "encoding/json"
 	fmt "fmt"
-	kardgosdk "github.com/KardFinancial/kard-go-sdk/v28"
-	internal "github.com/KardFinancial/kard-go-sdk/v28/internal"
+	kardgosdk "github.com/KardFinancial/kard-go-sdk/v29"
+	internal "github.com/KardFinancial/kard-go-sdk/v29/internal"
 	big "math/big"
 )
 

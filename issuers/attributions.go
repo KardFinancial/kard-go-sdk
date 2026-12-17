@@ -5,9 +5,10 @@ package issuers
 import (
 	json "encoding/json"
 	fmt "fmt"
-	kardgosdk "github.com/KardFinancial/kard-go-sdk/v28"
-	internal "github.com/KardFinancial/kard-go-sdk/v28/internal"
-	users "github.com/KardFinancial/kard-go-sdk/v28/users"
+	kardgosdk "github.com/KardFinancial/kard-go-sdk/v29"
+	common "github.com/KardFinancial/kard-go-sdk/v29/common"
+	internal "github.com/KardFinancial/kard-go-sdk/v29/internal"
+	users "github.com/KardFinancial/kard-go-sdk/v29/users"
 	big "math/big"
 	time "time"
 )
@@ -1595,7 +1596,7 @@ var (
 
 type ListAttributionsResponse struct {
 	Data  []*IssuerAttribution `json:"data" url:"data"`
-	Links *kardgosdk.Links     `json:"links" url:"links"`
+	Links *common.Links        `json:"links" url:"links"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1611,7 +1612,7 @@ func (l *ListAttributionsResponse) GetData() []*IssuerAttribution {
 	return l.Data
 }
 
-func (l *ListAttributionsResponse) GetLinks() *kardgosdk.Links {
+func (l *ListAttributionsResponse) GetLinks() *common.Links {
 	if l == nil {
 		return nil
 	}
@@ -1641,7 +1642,7 @@ func (l *ListAttributionsResponse) SetData(data []*IssuerAttribution) {
 
 // SetLinks sets the Links field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (l *ListAttributionsResponse) SetLinks(links *kardgosdk.Links) {
+func (l *ListAttributionsResponse) SetLinks(links *common.Links) {
 	l.Links = links
 	l.require(listAttributionsResponseFieldLinks)
 }

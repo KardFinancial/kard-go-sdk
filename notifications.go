@@ -5,7 +5,8 @@ package kard
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/KardFinancial/kard-go-sdk/v28/internal"
+	common "github.com/KardFinancial/kard-go-sdk/v29/common"
+	internal "github.com/KardFinancial/kard-go-sdk/v29/internal"
 	big "math/big"
 	time "time"
 )
@@ -909,7 +910,7 @@ type EarnedRewardNotificationAttributes struct {
 	// client.
 	Assets []*MerchantAsset `json:"assets,omitempty" url:"assets,omitempty"`
 	// The purchase channels the offer applies to
-	PurchaseChannel []PurchaseChannel `json:"purchaseChannel,omitempty" url:"purchaseChannel,omitempty"`
+	PurchaseChannel []common.PurchaseChannel `json:"purchaseChannel,omitempty" url:"purchaseChannel,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -995,7 +996,7 @@ func (e *EarnedRewardNotificationAttributes) GetAssets() []*MerchantAsset {
 	return e.Assets
 }
 
-func (e *EarnedRewardNotificationAttributes) GetPurchaseChannel() []PurchaseChannel {
+func (e *EarnedRewardNotificationAttributes) GetPurchaseChannel() []common.PurchaseChannel {
 	if e == nil {
 		return nil
 	}
@@ -1095,7 +1096,7 @@ func (e *EarnedRewardNotificationAttributes) SetAssets(assets []*MerchantAsset) 
 
 // SetPurchaseChannel sets the PurchaseChannel field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (e *EarnedRewardNotificationAttributes) SetPurchaseChannel(purchaseChannel []PurchaseChannel) {
+func (e *EarnedRewardNotificationAttributes) SetPurchaseChannel(purchaseChannel []common.PurchaseChannel) {
 	e.PurchaseChannel = purchaseChannel
 	e.require(earnedRewardNotificationAttributesFieldPurchaseChannel)
 }
@@ -1586,8 +1587,8 @@ type EarnedRewardSettledAttributes struct {
 	// client.
 	Assets []*MerchantAsset `json:"assets,omitempty" url:"assets,omitempty"`
 	// The purchase channels the offer applies to
-	PurchaseChannel  []PurchaseChannel `json:"purchaseChannel,omitempty" url:"purchaseChannel,omitempty"`
-	CommissionEarned *CommissionValue  `json:"commissionEarned" url:"commissionEarned"`
+	PurchaseChannel  []common.PurchaseChannel `json:"purchaseChannel,omitempty" url:"purchaseChannel,omitempty"`
+	CommissionEarned *CommissionValue         `json:"commissionEarned" url:"commissionEarned"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1673,7 +1674,7 @@ func (e *EarnedRewardSettledAttributes) GetAssets() []*MerchantAsset {
 	return e.Assets
 }
 
-func (e *EarnedRewardSettledAttributes) GetPurchaseChannel() []PurchaseChannel {
+func (e *EarnedRewardSettledAttributes) GetPurchaseChannel() []common.PurchaseChannel {
 	if e == nil {
 		return nil
 	}
@@ -1780,7 +1781,7 @@ func (e *EarnedRewardSettledAttributes) SetAssets(assets []*MerchantAsset) {
 
 // SetPurchaseChannel sets the PurchaseChannel field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (e *EarnedRewardSettledAttributes) SetPurchaseChannel(purchaseChannel []PurchaseChannel) {
+func (e *EarnedRewardSettledAttributes) SetPurchaseChannel(purchaseChannel []common.PurchaseChannel) {
 	e.PurchaseChannel = purchaseChannel
 	e.require(earnedRewardSettledAttributesFieldPurchaseChannel)
 }
@@ -3737,7 +3738,7 @@ var (
 
 type UserReward struct {
 	// The type of reward (% or a flat $)
-	Type CommissionType `json:"type" url:"type"`
+	Type common.CommissionType `json:"type" url:"type"`
 	// The reward value
 	Value float64 `json:"value" url:"value"`
 
@@ -3748,7 +3749,7 @@ type UserReward struct {
 	rawJSON         json.RawMessage
 }
 
-func (u *UserReward) GetType() CommissionType {
+func (u *UserReward) GetType() common.CommissionType {
 	if u == nil {
 		return ""
 	}
@@ -3778,7 +3779,7 @@ func (u *UserReward) require(field *big.Int) {
 
 // SetType sets the Type field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UserReward) SetType(type_ CommissionType) {
+func (u *UserReward) SetType(type_ common.CommissionType) {
 	u.Type = type_
 	u.require(userRewardFieldType)
 }

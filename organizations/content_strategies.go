@@ -5,8 +5,9 @@ package organizations
 import (
 	json "encoding/json"
 	fmt "fmt"
-	kardgosdk "github.com/KardFinancial/kard-go-sdk/v28"
-	internal "github.com/KardFinancial/kard-go-sdk/v28/internal"
+	kardgosdk "github.com/KardFinancial/kard-go-sdk/v29"
+	common "github.com/KardFinancial/kard-go-sdk/v29/common"
+	internal "github.com/KardFinancial/kard-go-sdk/v29/internal"
 	big "math/big"
 )
 
@@ -124,9 +125,9 @@ type ContentStrategyAttributes struct {
 	// Filters applied when selecting offers for the strategy
 	Filters *ContentStrategyFilters `json:"filters" url:"filters"`
 	// Merchant categories to include
-	Categories []kardgosdk.CategoryOption `json:"categories" url:"categories"`
+	Categories []common.CategoryOption `json:"categories" url:"categories"`
 	// Merchant categories to exclude
-	CategoryExclusions []kardgosdk.CategoryOption `json:"categoryExclusions" url:"categoryExclusions"`
+	CategoryExclusions []common.CategoryOption `json:"categoryExclusions" url:"categoryExclusions"`
 	// Merchant IDs to exclude
 	MerchantExclusions []string `json:"merchantExclusions" url:"merchantExclusions"`
 
@@ -165,14 +166,14 @@ func (c *ContentStrategyAttributes) GetFilters() *ContentStrategyFilters {
 	return c.Filters
 }
 
-func (c *ContentStrategyAttributes) GetCategories() []kardgosdk.CategoryOption {
+func (c *ContentStrategyAttributes) GetCategories() []common.CategoryOption {
 	if c == nil {
 		return nil
 	}
 	return c.Categories
 }
 
-func (c *ContentStrategyAttributes) GetCategoryExclusions() []kardgosdk.CategoryOption {
+func (c *ContentStrategyAttributes) GetCategoryExclusions() []common.CategoryOption {
 	if c == nil {
 		return nil
 	}
@@ -230,14 +231,14 @@ func (c *ContentStrategyAttributes) SetFilters(filters *ContentStrategyFilters) 
 
 // SetCategories sets the Categories field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *ContentStrategyAttributes) SetCategories(categories []kardgosdk.CategoryOption) {
+func (c *ContentStrategyAttributes) SetCategories(categories []common.CategoryOption) {
 	c.Categories = categories
 	c.require(contentStrategyAttributesFieldCategories)
 }
 
 // SetCategoryExclusions sets the CategoryExclusions field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *ContentStrategyAttributes) SetCategoryExclusions(categoryExclusions []kardgosdk.CategoryOption) {
+func (c *ContentStrategyAttributes) SetCategoryExclusions(categoryExclusions []common.CategoryOption) {
 	c.CategoryExclusions = categoryExclusions
 	c.require(contentStrategyAttributesFieldCategoryExclusions)
 }
@@ -455,7 +456,7 @@ var (
 type ContentStrategyListResponse struct {
 	// Array of content strategy resources
 	Data  []*ContentStrategyResponse `json:"data" url:"data"`
-	Links *kardgosdk.Links           `json:"links,omitempty" url:"links,omitempty"`
+	Links *common.Links              `json:"links,omitempty" url:"links,omitempty"`
 	// Pagination metadata
 	Meta *kardgosdk.OrganizationPaginationMetadata `json:"meta,omitempty" url:"meta,omitempty"`
 
@@ -473,7 +474,7 @@ func (c *ContentStrategyListResponse) GetData() []*ContentStrategyResponse {
 	return c.Data
 }
 
-func (c *ContentStrategyListResponse) GetLinks() *kardgosdk.Links {
+func (c *ContentStrategyListResponse) GetLinks() *common.Links {
 	if c == nil {
 		return nil
 	}
@@ -510,7 +511,7 @@ func (c *ContentStrategyListResponse) SetData(data []*ContentStrategyResponse) {
 
 // SetLinks sets the Links field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *ContentStrategyListResponse) SetLinks(links *kardgosdk.Links) {
+func (c *ContentStrategyListResponse) SetLinks(links *common.Links) {
 	c.Links = links
 	c.require(contentStrategyListResponseFieldLinks)
 }
@@ -732,9 +733,9 @@ type CreateContentStrategyAttributes struct {
 	// Filters applied when selecting offers for the strategy
 	Filters *ContentStrategyFilters `json:"filters" url:"filters"`
 	// Merchant categories to include
-	Categories []kardgosdk.CategoryOption `json:"categories" url:"categories"`
+	Categories []common.CategoryOption `json:"categories" url:"categories"`
 	// Merchant categories to exclude
-	CategoryExclusions []kardgosdk.CategoryOption `json:"categoryExclusions" url:"categoryExclusions"`
+	CategoryExclusions []common.CategoryOption `json:"categoryExclusions" url:"categoryExclusions"`
 	// Merchant IDs to exclude
 	MerchantExclusions []string `json:"merchantExclusions" url:"merchantExclusions"`
 
@@ -766,14 +767,14 @@ func (c *CreateContentStrategyAttributes) GetFilters() *ContentStrategyFilters {
 	return c.Filters
 }
 
-func (c *CreateContentStrategyAttributes) GetCategories() []kardgosdk.CategoryOption {
+func (c *CreateContentStrategyAttributes) GetCategories() []common.CategoryOption {
 	if c == nil {
 		return nil
 	}
 	return c.Categories
 }
 
-func (c *CreateContentStrategyAttributes) GetCategoryExclusions() []kardgosdk.CategoryOption {
+func (c *CreateContentStrategyAttributes) GetCategoryExclusions() []common.CategoryOption {
 	if c == nil {
 		return nil
 	}
@@ -824,14 +825,14 @@ func (c *CreateContentStrategyAttributes) SetFilters(filters *ContentStrategyFil
 
 // SetCategories sets the Categories field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreateContentStrategyAttributes) SetCategories(categories []kardgosdk.CategoryOption) {
+func (c *CreateContentStrategyAttributes) SetCategories(categories []common.CategoryOption) {
 	c.Categories = categories
 	c.require(createContentStrategyAttributesFieldCategories)
 }
 
 // SetCategoryExclusions sets the CategoryExclusions field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreateContentStrategyAttributes) SetCategoryExclusions(categoryExclusions []kardgosdk.CategoryOption) {
+func (c *CreateContentStrategyAttributes) SetCategoryExclusions(categoryExclusions []common.CategoryOption) {
 	c.CategoryExclusions = categoryExclusions
 	c.require(createContentStrategyAttributesFieldCategoryExclusions)
 }
@@ -1025,9 +1026,9 @@ type UpdateContentStrategyAttributes struct {
 	// Filters applied when selecting offers for the strategy
 	Filters *ContentStrategyFilters `json:"filters" url:"filters"`
 	// Merchant categories to include
-	Categories []kardgosdk.CategoryOption `json:"categories" url:"categories"`
+	Categories []common.CategoryOption `json:"categories" url:"categories"`
 	// Merchant categories to exclude
-	CategoryExclusions []kardgosdk.CategoryOption `json:"categoryExclusions" url:"categoryExclusions"`
+	CategoryExclusions []common.CategoryOption `json:"categoryExclusions" url:"categoryExclusions"`
 	// Merchant IDs to exclude
 	MerchantExclusions []string `json:"merchantExclusions" url:"merchantExclusions"`
 
@@ -1059,14 +1060,14 @@ func (u *UpdateContentStrategyAttributes) GetFilters() *ContentStrategyFilters {
 	return u.Filters
 }
 
-func (u *UpdateContentStrategyAttributes) GetCategories() []kardgosdk.CategoryOption {
+func (u *UpdateContentStrategyAttributes) GetCategories() []common.CategoryOption {
 	if u == nil {
 		return nil
 	}
 	return u.Categories
 }
 
-func (u *UpdateContentStrategyAttributes) GetCategoryExclusions() []kardgosdk.CategoryOption {
+func (u *UpdateContentStrategyAttributes) GetCategoryExclusions() []common.CategoryOption {
 	if u == nil {
 		return nil
 	}
@@ -1117,14 +1118,14 @@ func (u *UpdateContentStrategyAttributes) SetFilters(filters *ContentStrategyFil
 
 // SetCategories sets the Categories field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UpdateContentStrategyAttributes) SetCategories(categories []kardgosdk.CategoryOption) {
+func (u *UpdateContentStrategyAttributes) SetCategories(categories []common.CategoryOption) {
 	u.Categories = categories
 	u.require(updateContentStrategyAttributesFieldCategories)
 }
 
 // SetCategoryExclusions sets the CategoryExclusions field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UpdateContentStrategyAttributes) SetCategoryExclusions(categoryExclusions []kardgosdk.CategoryOption) {
+func (u *UpdateContentStrategyAttributes) SetCategoryExclusions(categoryExclusions []common.CategoryOption) {
 	u.CategoryExclusions = categoryExclusions
 	u.require(updateContentStrategyAttributesFieldCategoryExclusions)
 }

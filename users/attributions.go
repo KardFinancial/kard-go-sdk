@@ -5,8 +5,8 @@ package users
 import (
 	json "encoding/json"
 	fmt "fmt"
-	kardgosdk "github.com/KardFinancial/kard-go-sdk/v28"
-	internal "github.com/KardFinancial/kard-go-sdk/v28/internal"
+	common "github.com/KardFinancial/kard-go-sdk/v29/common"
+	internal "github.com/KardFinancial/kard-go-sdk/v29/internal"
 	big "math/big"
 	time "time"
 )
@@ -1770,7 +1770,7 @@ var (
 )
 
 type CreateAttributionResponse struct {
-	Data *kardgosdk.JobResponse `json:"data" url:"data"`
+	Data *common.JobResponse `json:"data" url:"data"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1779,7 +1779,7 @@ type CreateAttributionResponse struct {
 	rawJSON         json.RawMessage
 }
 
-func (c *CreateAttributionResponse) GetData() *kardgosdk.JobResponse {
+func (c *CreateAttributionResponse) GetData() *common.JobResponse {
 	if c == nil {
 		return nil
 	}
@@ -1802,7 +1802,7 @@ func (c *CreateAttributionResponse) require(field *big.Int) {
 
 // SetData sets the Data field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreateAttributionResponse) SetData(data *kardgosdk.JobResponse) {
+func (c *CreateAttributionResponse) SetData(data *common.JobResponse) {
 	c.Data = data
 	c.require(createAttributionResponseFieldData)
 }

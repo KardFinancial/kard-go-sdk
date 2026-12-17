@@ -5,7 +5,8 @@ package kard
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/KardFinancial/kard-go-sdk/v28/internal"
+	common "github.com/KardFinancial/kard-go-sdk/v29/common"
+	internal "github.com/KardFinancial/kard-go-sdk/v29/internal"
 	big "math/big"
 )
 
@@ -454,7 +455,7 @@ type GetFilesMetadataResponse struct {
 	// List of file metadata objects with their pre-signed URLs.
 	Data []*FileMetadataWithUrl `json:"data" url:"data"`
 	// Navigation links for paginated results.
-	Links *Links `json:"links" url:"links"`
+	Links *common.Links `json:"links" url:"links"`
 	// Metadata about the pagination status.
 	Meta *PaginationMeta `json:"meta" url:"meta"`
 
@@ -472,7 +473,7 @@ func (g *GetFilesMetadataResponse) GetData() []*FileMetadataWithUrl {
 	return g.Data
 }
 
-func (g *GetFilesMetadataResponse) GetLinks() *Links {
+func (g *GetFilesMetadataResponse) GetLinks() *common.Links {
 	if g == nil {
 		return nil
 	}
@@ -509,7 +510,7 @@ func (g *GetFilesMetadataResponse) SetData(data []*FileMetadataWithUrl) {
 
 // SetLinks sets the Links field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetFilesMetadataResponse) SetLinks(links *Links) {
+func (g *GetFilesMetadataResponse) SetLinks(links *common.Links) {
 	g.Links = links
 	g.require(getFilesMetadataResponseFieldLinks)
 }

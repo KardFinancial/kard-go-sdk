@@ -4,6 +4,7 @@ package kard
 
 import (
 	json "encoding/json"
+	common "github.com/KardFinancial/kard-go-sdk/v29/common"
 	assert "github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
 	testing "testing"
@@ -1743,7 +1744,7 @@ func TestSettersEarnedRewardNotificationAttributes(t *testing.T) {
 
 	t.Run("SetPurchaseChannel", func(t *testing.T) {
 		obj := &EarnedRewardNotificationAttributes{}
-		var fernTestValuePurchaseChannel []PurchaseChannel
+		var fernTestValuePurchaseChannel []common.PurchaseChannel
 		obj.SetPurchaseChannel(fernTestValuePurchaseChannel)
 		assert.Equal(t, fernTestValuePurchaseChannel, obj.PurchaseChannel)
 		assert.NotNil(t, obj.explicitFields)
@@ -2069,7 +2070,7 @@ func TestGettersEarnedRewardNotificationAttributes(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &EarnedRewardNotificationAttributes{}
-		var expected []PurchaseChannel
+		var expected []common.PurchaseChannel
 		obj.PurchaseChannel = expected
 
 		// Act & Assert
@@ -2446,7 +2447,7 @@ func TestSettersMarkExplicitEarnedRewardNotificationAttributes(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &EarnedRewardNotificationAttributes{}
-		var fernTestValuePurchaseChannel []PurchaseChannel
+		var fernTestValuePurchaseChannel []common.PurchaseChannel
 
 		// Act
 		obj.SetPurchaseChannel(fernTestValuePurchaseChannel)
@@ -3335,7 +3336,7 @@ func TestSettersEarnedRewardSettledAttributes(t *testing.T) {
 
 	t.Run("SetPurchaseChannel", func(t *testing.T) {
 		obj := &EarnedRewardSettledAttributes{}
-		var fernTestValuePurchaseChannel []PurchaseChannel
+		var fernTestValuePurchaseChannel []common.PurchaseChannel
 		obj.SetPurchaseChannel(fernTestValuePurchaseChannel)
 		assert.Equal(t, fernTestValuePurchaseChannel, obj.PurchaseChannel)
 		assert.NotNil(t, obj.explicitFields)
@@ -3669,7 +3670,7 @@ func TestGettersEarnedRewardSettledAttributes(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &EarnedRewardSettledAttributes{}
-		var expected []PurchaseChannel
+		var expected []common.PurchaseChannel
 		obj.PurchaseChannel = expected
 
 		// Act & Assert
@@ -4079,7 +4080,7 @@ func TestSettersMarkExplicitEarnedRewardSettledAttributes(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &EarnedRewardSettledAttributes{}
-		var fernTestValuePurchaseChannel []PurchaseChannel
+		var fernTestValuePurchaseChannel []common.PurchaseChannel
 
 		// Act
 		obj.SetPurchaseChannel(fernTestValuePurchaseChannel)
@@ -7199,7 +7200,7 @@ func TestSettersMarkExplicitRejectedTransactionRelationships(t *testing.T) {
 func TestSettersUserReward(t *testing.T) {
 	t.Run("SetType", func(t *testing.T) {
 		obj := &UserReward{}
-		var fernTestValueType CommissionType
+		var fernTestValueType common.CommissionType
 		obj.SetType(fernTestValueType)
 		assert.Equal(t, fernTestValueType, obj.Type)
 		assert.NotNil(t, obj.explicitFields)
@@ -7220,7 +7221,7 @@ func TestGettersUserReward(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &UserReward{}
-		var expected CommissionType
+		var expected common.CommissionType
 		obj.Type = expected
 
 		// Act & Assert
@@ -7269,7 +7270,7 @@ func TestSettersMarkExplicitUserReward(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &UserReward{}
-		var fernTestValueType CommissionType
+		var fernTestValueType common.CommissionType
 
 		// Act
 		obj.SetType(fernTestValueType)

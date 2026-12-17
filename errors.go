@@ -4,7 +4,7 @@ package kard
 
 import (
 	json "encoding/json"
-	core "github.com/KardFinancial/kard-go-sdk/v28/core"
+	core "github.com/KardFinancial/kard-go-sdk/v29/core"
 )
 
 type BadRequestError struct {

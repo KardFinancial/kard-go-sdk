@@ -3,8 +3,8 @@
 package kard
 
 import (
-	core "github.com/KardFinancial/kard-go-sdk/v28/core"
-	internal "github.com/KardFinancial/kard-go-sdk/v28/internal"
+	core "github.com/KardFinancial/kard-go-sdk/v29/core"
+	internal "github.com/KardFinancial/kard-go-sdk/v29/internal"
 )
 
 var ErrorCodes internal.ErrorCodes = internal.ErrorCodes{

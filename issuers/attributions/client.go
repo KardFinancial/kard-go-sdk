@@ -6,11 +6,11 @@ import (
 	context "context"
 	os "os"
 
-	kard "github.com/KardFinancial/kard-go-sdk/v28"
-	core "github.com/KardFinancial/kard-go-sdk/v28/core"
-	internal "github.com/KardFinancial/kard-go-sdk/v28/internal"
-	issuers "github.com/KardFinancial/kard-go-sdk/v28/issuers"
-	option "github.com/KardFinancial/kard-go-sdk/v28/option"
+	kard "github.com/KardFinancial/kard-go-sdk/v29"
+	core "github.com/KardFinancial/kard-go-sdk/v29/core"
+	internal "github.com/KardFinancial/kard-go-sdk/v29/internal"
+	issuers "github.com/KardFinancial/kard-go-sdk/v29/issuers"
+	option "github.com/KardFinancial/kard-go-sdk/v29/option"
 )
 
 type Client struct {

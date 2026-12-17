@@ -5,8 +5,10 @@ package users
 import (
 	json "encoding/json"
 	fmt "fmt"
-	kardgosdk "github.com/KardFinancial/kard-go-sdk/v28"
-	internal "github.com/KardFinancial/kard-go-sdk/v28/internal"
+	kardgosdk "github.com/KardFinancial/kard-go-sdk/v29"
+	common "github.com/KardFinancial/kard-go-sdk/v29/common"
+	users "github.com/KardFinancial/kard-go-sdk/v29/common/users"
+	internal "github.com/KardFinancial/kard-go-sdk/v29/internal"
 	big "math/big"
 	time "time"
 )
@@ -39,8 +41,8 @@ type GetLocationsByUserRequest struct {
 	// Exact-match filter on the location's zip code. Never defines the search area; applied as an additional constraint alongside a radius search when `filter[latitude]`/`filter[longitude]`/`filter[radius]` are also provided.
 	FilterZipCode *string `json:"-" url:"filter[zipCode],omitempty"`
 	// Exact-match filter on the location's state. Never defines the search area; applied as an additional constraint alongside a radius search when `filter[latitude]`/`filter[longitude]`/`filter[radius]` are also provided.
-	FilterState    *kardgosdk.State          `json:"-" url:"filter[state],omitempty"`
-	FilterCategory *kardgosdk.CategoryOption `json:"-" url:"filter[category],omitempty"`
+	FilterState    *kardgosdk.State       `json:"-" url:"filter[state],omitempty"`
+	FilterCategory *common.CategoryOption `json:"-" url:"filter[category],omitempty"`
 	// Longitude of the point to search around. Must be provided together with `filter[latitude]`; combine with `filter[radius]` to run a radius search.
 	FilterLongitude *float64 `json:"-" url:"filter[longitude],omitempty"`
 	// Latitude of the point to search around. Must be provided together with `filter[longitude]`; combine with `filter[radius]` to run a radius search.
@@ -118,7 +120,7 @@ func (g *GetLocationsByUserRequest) SetFilterState(filterState *kardgosdk.State)
 
 // SetFilterCategory sets the FilterCategory field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetLocationsByUserRequest) SetFilterCategory(filterCategory *kardgosdk.CategoryOption) {
+func (g *GetLocationsByUserRequest) SetFilterCategory(filterCategory *common.CategoryOption) {
 	g.FilterCategory = filterCategory
 	g.require(getLocationsByUserRequestFieldFilterCategory)
 }
@@ -193,10 +195,10 @@ type GetOffersByUserRequest struct {
 	PageAfter  *string `json:"-" url:"page[after],omitempty"`
 	PageBefore *string `json:"-" url:"page[before],omitempty"`
 	// Case-insensitive substring search. Returns offers whose offer name or category name contains the search string.
-	FilterSearch          *string                      `json:"-" url:"filter[search],omitempty"`
-	FilterPurchaseChannel []*kardgosdk.PurchaseChannel `json:"-" url:"filter[purchaseChannel],omitempty"`
-	FilterCategory        *kardgosdk.CategoryOption    `json:"-" url:"filter[category],omitempty"`
-	FilterIsTargeted      *bool                        `json:"-" url:"filter[isTargeted],omitempty"`
+	FilterSearch          *string                   `json:"-" url:"filter[search],omitempty"`
+	FilterPurchaseChannel []*common.PurchaseChannel `json:"-" url:"filter[purchaseChannel],omitempty"`
+	FilterCategory        *common.CategoryOption    `json:"-" url:"filter[category],omitempty"`
+	FilterIsTargeted      *bool                     `json:"-" url:"filter[isTargeted],omitempty"`
 	// Deprecated: use `filter[canRedeem]`, which also returns offers that do not require attribution and gives display-always offers no priority. This filter keeps working.
 	// When `true`, returns only offers the user has interacted with. First come offers that require an `ACTIVATE` attribution event and that the user has activated. Then come offers that require attribution with only an `IMPRESSION` event: viewing them through this endpoint logs that impression, so they need no prior event. When `false` or omitted, no interaction filter applies.
 	FilterHasInteracted *bool `json:"-" url:"filter[hasInteracted],omitempty"`
@@ -252,14 +254,14 @@ func (g *GetOffersByUserRequest) SetFilterSearch(filterSearch *string) {
 
 // SetFilterPurchaseChannel sets the FilterPurchaseChannel field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetOffersByUserRequest) SetFilterPurchaseChannel(filterPurchaseChannel []*kardgosdk.PurchaseChannel) {
+func (g *GetOffersByUserRequest) SetFilterPurchaseChannel(filterPurchaseChannel []*common.PurchaseChannel) {
 	g.FilterPurchaseChannel = filterPurchaseChannel
 	g.require(getOffersByUserRequestFieldFilterPurchaseChannel)
 }
 
 // SetFilterCategory sets the FilterCategory field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetOffersByUserRequest) SetFilterCategory(filterCategory *kardgosdk.CategoryOption) {
+func (g *GetOffersByUserRequest) SetFilterCategory(filterCategory *common.CategoryOption) {
 	g.FilterCategory = filterCategory
 	g.require(getOffersByUserRequestFieldFilterCategory)
 }
@@ -357,125 +359,6 @@ func (g *GetPlacementContentRequest) SetSupportedComponents(supportedComponents 
 func (g *GetPlacementContentRequest) SetIncludeWebViewLinks(includeWebViewLinks *bool) {
 	g.IncludeWebViewLinks = includeWebViewLinks
 	g.require(getPlacementContentRequestFieldIncludeWebViewLinks)
-}
-
-var (
-	amountFieldType  = big.NewInt(1 << 0)
-	amountFieldValue = big.NewInt(1 << 1)
-)
-
-type Amount struct {
-	Type  AmountType `json:"type" url:"type"`
-	Value int        `json:"value" url:"value"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (a *Amount) GetType() AmountType {
-	if a == nil {
-		return ""
-	}
-	return a.Type
-}
-
-func (a *Amount) GetValue() int {
-	if a == nil {
-		return 0
-	}
-	return a.Value
-}
-
-func (a *Amount) GetExtraProperties() map[string]interface{} {
-	if a == nil {
-		return nil
-	}
-	return a.extraProperties
-}
-
-func (a *Amount) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
-	}
-	a.explicitFields.Or(a.explicitFields, field)
-}
-
-// SetType sets the Type field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (a *Amount) SetType(type_ AmountType) {
-	a.Type = type_
-	a.require(amountFieldType)
-}
-
-// SetValue sets the Value field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (a *Amount) SetValue(value int) {
-	a.Value = value
-	a.require(amountFieldValue)
-}
-
-func (a *Amount) UnmarshalJSON(data []byte) error {
-	type unmarshaler Amount
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*a = Amount(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *a)
-	if err != nil {
-		return err
-	}
-	a.extraProperties = extraProperties
-	a.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (a *Amount) MarshalJSON() ([]byte, error) {
-	type embed Amount
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*a),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (a *Amount) String() string {
-	if a == nil {
-		return "<nil>"
-	}
-	if len(a.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(a); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", a)
-}
-
-type AmountType string
-
-const (
-	AmountTypeCents AmountType = "CENTS"
-)
-
-func NewAmountTypeFromString(s string) (AmountType, error) {
-	switch s {
-	case "CENTS":
-		return AmountTypeCents, nil
-	}
-	var t AmountType
-	return "", fmt.Errorf("%s is not a valid %T", s, t)
-}
-
-func (a AmountType) Ptr() *AmountType {
-	return &a
 }
 
 var (
@@ -793,7 +676,7 @@ var (
 
 type CategoryFields struct {
 	// Name of the category
-	Name kardgosdk.CategoryOption `json:"name" url:"name"`
+	Name common.CategoryOption `json:"name" url:"name"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -802,7 +685,7 @@ type CategoryFields struct {
 	rawJSON         json.RawMessage
 }
 
-func (c *CategoryFields) GetName() kardgosdk.CategoryOption {
+func (c *CategoryFields) GetName() common.CategoryOption {
 	if c == nil {
 		return ""
 	}
@@ -825,7 +708,7 @@ func (c *CategoryFields) require(field *big.Int) {
 
 // SetName sets the Name field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CategoryFields) SetName(name kardgosdk.CategoryOption) {
+func (c *CategoryFields) SetName(name common.CategoryOption) {
 	c.Name = name
 	c.require(categoryFieldsFieldName)
 }
@@ -1183,7 +1066,7 @@ type CategoryRelationshipObject struct {
 	Category *CategoryRelationship `json:"category" url:"category"`
 	// Locations linked to a local (`source: LOCAL`) offer. Returned only by Get Offer By User
 	// when `include=locations` is requested and the offer has locations; omitted otherwise.
-	Locations *kardgosdk.RelationshipMultiple `json:"locations,omitempty" url:"locations,omitempty"`
+	Locations *common.RelationshipMultiple `json:"locations,omitempty" url:"locations,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1199,7 +1082,7 @@ func (c *CategoryRelationshipObject) GetCategory() *CategoryRelationship {
 	return c.Category
 }
 
-func (c *CategoryRelationshipObject) GetLocations() *kardgosdk.RelationshipMultiple {
+func (c *CategoryRelationshipObject) GetLocations() *common.RelationshipMultiple {
 	if c == nil {
 		return nil
 	}
@@ -1229,7 +1112,7 @@ func (c *CategoryRelationshipObject) SetCategory(category *CategoryRelationship)
 
 // SetLocations sets the Locations field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CategoryRelationshipObject) SetLocations(locations *kardgosdk.RelationshipMultiple) {
+func (c *CategoryRelationshipObject) SetLocations(locations *common.RelationshipMultiple) {
 	c.Locations = locations
 	c.require(categoryRelationshipObjectFieldLocations)
 }
@@ -1282,8 +1165,8 @@ var (
 )
 
 type Commission struct {
-	Type  kardgosdk.CommissionType `json:"type" url:"type"`
-	Value float64                  `json:"value" url:"value"`
+	Type  common.CommissionType `json:"type" url:"type"`
+	Value float64               `json:"value" url:"value"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1292,7 +1175,7 @@ type Commission struct {
 	rawJSON         json.RawMessage
 }
 
-func (c *Commission) GetType() kardgosdk.CommissionType {
+func (c *Commission) GetType() common.CommissionType {
 	if c == nil {
 		return ""
 	}
@@ -1322,7 +1205,7 @@ func (c *Commission) require(field *big.Int) {
 
 // SetType sets the Type field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *Commission) SetType(type_ kardgosdk.CommissionType) {
+func (c *Commission) SetType(type_ common.CommissionType) {
 	c.Type = type_
 	c.require(commissionFieldType)
 }
@@ -1959,7 +1842,7 @@ var (
 
 type LocationData struct {
 	// Location ID in Kard's system
-	Id         kardgosdk.MongoId   `json:"id" url:"id"`
+	Id         common.MongoId      `json:"id" url:"id"`
 	Attributes *LocationAttributes `json:"attributes" url:"attributes"`
 	// Related resources to the offer
 	Relationships *LocationRelationships `json:"relationships,omitempty" url:"relationships,omitempty"`
@@ -1972,7 +1855,7 @@ type LocationData struct {
 	rawJSON         json.RawMessage
 }
 
-func (l *LocationData) GetId() kardgosdk.MongoId {
+func (l *LocationData) GetId() common.MongoId {
 	if l == nil {
 		return ""
 	}
@@ -2013,7 +1896,7 @@ func (l *LocationData) require(field *big.Int) {
 
 // SetId sets the Id field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (l *LocationData) SetId(id kardgosdk.MongoId) {
+func (l *LocationData) SetId(id common.MongoId) {
 	l.Id = id
 	l.require(locationDataFieldId)
 }
@@ -2339,7 +2222,7 @@ var (
 
 type LocationsResponseObject struct {
 	Data     []*LocationData                `json:"data" url:"data"`
-	Links    *kardgosdk.Links               `json:"links" url:"links"`
+	Links    *common.Links                  `json:"links" url:"links"`
 	Included []*EligibilityLocationIncluded `json:"included,omitempty" url:"included,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -2356,7 +2239,7 @@ func (l *LocationsResponseObject) GetData() []*LocationData {
 	return l.Data
 }
 
-func (l *LocationsResponseObject) GetLinks() *kardgosdk.Links {
+func (l *LocationsResponseObject) GetLinks() *common.Links {
 	if l == nil {
 		return nil
 	}
@@ -2393,7 +2276,7 @@ func (l *LocationsResponseObject) SetData(data []*LocationData) {
 
 // SetLinks sets the Links field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (l *LocationsResponseObject) SetLinks(links *kardgosdk.Links) {
+func (l *LocationsResponseObject) SetLinks(links *common.Links) {
 	l.Links = links
 	l.require(locationsResponseObjectFieldLinks)
 }
@@ -2625,9 +2508,9 @@ type OfferCommonFields struct {
 	// Maximum times cardholder can redeem offer, if applicable
 	MaxRedemptions *int `json:"maxRedemptions,omitempty" url:"maxRedemptions,omitempty"`
 	// Name of offer
-	Name            string                      `json:"name" url:"name"`
-	PurchaseChannel []kardgosdk.PurchaseChannel `json:"purchaseChannel" url:"purchaseChannel"`
-	UserReward      *Commission                 `json:"userReward" url:"userReward"`
+	Name            string                   `json:"name" url:"name"`
+	PurchaseChannel []common.PurchaseChannel `json:"purchaseChannel" url:"purchaseChannel"`
+	UserReward      *Commission              `json:"userReward" url:"userReward"`
 	// Assets associated with offer
 	Assets []*Asset `json:"assets" url:"assets"`
 	// Beginning date of offer (UTC)
@@ -2647,19 +2530,19 @@ type OfferCommonFields struct {
 	// True returns only targeted offers, false returns only non-targeted offers
 	IsTargeted bool `json:"isTargeted" url:"isTargeted"`
 	// Minimum Transaction Amount required to redeem offer, if available on offer
-	MinTransactionAmount *Amount `json:"minTransactionAmount,omitempty" url:"minTransactionAmount,omitempty"`
+	MinTransactionAmount *users.Amount `json:"minTransactionAmount,omitempty" url:"minTransactionAmount,omitempty"`
 	// Maximum Transaction Amount allowed to redeem offer, if available on offer
-	MaxTransactionAmount *Amount `json:"maxTransactionAmount,omitempty" url:"maxTransactionAmount,omitempty"`
+	MaxTransactionAmount *users.Amount `json:"maxTransactionAmount,omitempty" url:"maxTransactionAmount,omitempty"`
 	// Minimum Reward Amount, if available on offer
-	MinRewardAmount *Amount `json:"minRewardAmount,omitempty" url:"minRewardAmount,omitempty"`
+	MinRewardAmount *users.Amount `json:"minRewardAmount,omitempty" url:"minRewardAmount,omitempty"`
 	// Maximum Reward Amount, if available on offer
-	MaxRewardAmount *Amount `json:"maxRewardAmount,omitempty" url:"maxRewardAmount,omitempty"`
+	MaxRewardAmount *users.Amount `json:"maxRewardAmount,omitempty" url:"maxRewardAmount,omitempty"`
 	// URL to the website of the offer provider
 	WebsiteUrl *string `json:"websiteUrl,omitempty" url:"websiteUrl,omitempty"`
 	// Description of the offer
 	Description *string `json:"description,omitempty" url:"description,omitempty"`
 	// UI component data for the offer, returned when supportedComponents query parameter is provided
-	Components *kardgosdk.OfferComponents `json:"components,omitempty" url:"components,omitempty"`
+	Components *common.OfferComponents `json:"components,omitempty" url:"components,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -2689,7 +2572,7 @@ func (o *OfferCommonFields) GetName() string {
 	return o.Name
 }
 
-func (o *OfferCommonFields) GetPurchaseChannel() []kardgosdk.PurchaseChannel {
+func (o *OfferCommonFields) GetPurchaseChannel() []common.PurchaseChannel {
 	if o == nil {
 		return nil
 	}
@@ -2766,28 +2649,28 @@ func (o *OfferCommonFields) GetIsTargeted() bool {
 	return o.IsTargeted
 }
 
-func (o *OfferCommonFields) GetMinTransactionAmount() *Amount {
+func (o *OfferCommonFields) GetMinTransactionAmount() *users.Amount {
 	if o == nil {
 		return nil
 	}
 	return o.MinTransactionAmount
 }
 
-func (o *OfferCommonFields) GetMaxTransactionAmount() *Amount {
+func (o *OfferCommonFields) GetMaxTransactionAmount() *users.Amount {
 	if o == nil {
 		return nil
 	}
 	return o.MaxTransactionAmount
 }
 
-func (o *OfferCommonFields) GetMinRewardAmount() *Amount {
+func (o *OfferCommonFields) GetMinRewardAmount() *users.Amount {
 	if o == nil {
 		return nil
 	}
 	return o.MinRewardAmount
 }
 
-func (o *OfferCommonFields) GetMaxRewardAmount() *Amount {
+func (o *OfferCommonFields) GetMaxRewardAmount() *users.Amount {
 	if o == nil {
 		return nil
 	}
@@ -2808,7 +2691,7 @@ func (o *OfferCommonFields) GetDescription() *string {
 	return o.Description
 }
 
-func (o *OfferCommonFields) GetComponents() *kardgosdk.OfferComponents {
+func (o *OfferCommonFields) GetComponents() *common.OfferComponents {
 	if o == nil {
 		return nil
 	}
@@ -2852,7 +2735,7 @@ func (o *OfferCommonFields) SetName(name string) {
 
 // SetPurchaseChannel sets the PurchaseChannel field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (o *OfferCommonFields) SetPurchaseChannel(purchaseChannel []kardgosdk.PurchaseChannel) {
+func (o *OfferCommonFields) SetPurchaseChannel(purchaseChannel []common.PurchaseChannel) {
 	o.PurchaseChannel = purchaseChannel
 	o.require(offerCommonFieldsFieldPurchaseChannel)
 }
@@ -2929,28 +2812,28 @@ func (o *OfferCommonFields) SetIsTargeted(isTargeted bool) {
 
 // SetMinTransactionAmount sets the MinTransactionAmount field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (o *OfferCommonFields) SetMinTransactionAmount(minTransactionAmount *Amount) {
+func (o *OfferCommonFields) SetMinTransactionAmount(minTransactionAmount *users.Amount) {
 	o.MinTransactionAmount = minTransactionAmount
 	o.require(offerCommonFieldsFieldMinTransactionAmount)
 }
 
 // SetMaxTransactionAmount sets the MaxTransactionAmount field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (o *OfferCommonFields) SetMaxTransactionAmount(maxTransactionAmount *Amount) {
+func (o *OfferCommonFields) SetMaxTransactionAmount(maxTransactionAmount *users.Amount) {
 	o.MaxTransactionAmount = maxTransactionAmount
 	o.require(offerCommonFieldsFieldMaxTransactionAmount)
 }
 
 // SetMinRewardAmount sets the MinRewardAmount field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (o *OfferCommonFields) SetMinRewardAmount(minRewardAmount *Amount) {
+func (o *OfferCommonFields) SetMinRewardAmount(minRewardAmount *users.Amount) {
 	o.MinRewardAmount = minRewardAmount
 	o.require(offerCommonFieldsFieldMinRewardAmount)
 }
 
 // SetMaxRewardAmount sets the MaxRewardAmount field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (o *OfferCommonFields) SetMaxRewardAmount(maxRewardAmount *Amount) {
+func (o *OfferCommonFields) SetMaxRewardAmount(maxRewardAmount *users.Amount) {
 	o.MaxRewardAmount = maxRewardAmount
 	o.require(offerCommonFieldsFieldMaxRewardAmount)
 }
@@ -2971,7 +2854,7 @@ func (o *OfferCommonFields) SetDescription(description *string) {
 
 // SetComponents sets the Components field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (o *OfferCommonFields) SetComponents(components *kardgosdk.OfferComponents) {
+func (o *OfferCommonFields) SetComponents(components *common.OfferComponents) {
 	o.Components = components
 	o.require(offerCommonFieldsFieldComponents)
 }
@@ -3230,8 +3113,8 @@ var (
 )
 
 type OfferRelationship struct {
-	Offers   *kardgosdk.RelationshipMultiple `json:"offers" url:"offers"`
-	Category *kardgosdk.RelationshipMultiple `json:"category" url:"category"`
+	Offers   *common.RelationshipMultiple `json:"offers" url:"offers"`
+	Category *common.RelationshipMultiple `json:"category" url:"category"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -3240,14 +3123,14 @@ type OfferRelationship struct {
 	rawJSON         json.RawMessage
 }
 
-func (o *OfferRelationship) GetOffers() *kardgosdk.RelationshipMultiple {
+func (o *OfferRelationship) GetOffers() *common.RelationshipMultiple {
 	if o == nil {
 		return nil
 	}
 	return o.Offers
 }
 
-func (o *OfferRelationship) GetCategory() *kardgosdk.RelationshipMultiple {
+func (o *OfferRelationship) GetCategory() *common.RelationshipMultiple {
 	if o == nil {
 		return nil
 	}
@@ -3270,14 +3153,14 @@ func (o *OfferRelationship) require(field *big.Int) {
 
 // SetOffers sets the Offers field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (o *OfferRelationship) SetOffers(offers *kardgosdk.RelationshipMultiple) {
+func (o *OfferRelationship) SetOffers(offers *common.RelationshipMultiple) {
 	o.Offers = offers
 	o.require(offerRelationshipFieldOffers)
 }
 
 // SetCategory sets the Category field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (o *OfferRelationship) SetCategory(category *kardgosdk.RelationshipMultiple) {
+func (o *OfferRelationship) SetCategory(category *common.RelationshipMultiple) {
 	o.Category = category
 	o.require(offerRelationshipFieldCategory)
 }
@@ -3470,7 +3353,7 @@ var (
 
 type OffersResponseObject struct {
 	Data     []*OfferDataUnion          `json:"data" url:"data"`
-	Links    *kardgosdk.Links           `json:"links" url:"links"`
+	Links    *common.Links              `json:"links" url:"links"`
 	Included []EligibilityOfferIncluded `json:"included,omitempty" url:"included,omitempty"`
 	Meta     *OffersMeta                `json:"meta,omitempty" url:"meta,omitempty"`
 
@@ -3488,7 +3371,7 @@ func (o *OffersResponseObject) GetData() []*OfferDataUnion {
 	return o.Data
 }
 
-func (o *OffersResponseObject) GetLinks() *kardgosdk.Links {
+func (o *OffersResponseObject) GetLinks() *common.Links {
 	if o == nil {
 		return nil
 	}
@@ -3532,7 +3415,7 @@ func (o *OffersResponseObject) SetData(data []*OfferDataUnion) {
 
 // SetLinks sets the Links field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (o *OffersResponseObject) SetLinks(links *kardgosdk.Links) {
+func (o *OffersResponseObject) SetLinks(links *common.Links) {
 	o.Links = links
 	o.require(offersResponseObjectFieldLinks)
 }
@@ -3914,7 +3797,7 @@ type PlacementBatchAttributes struct {
 	// Computed as `lastActivatedAt + placement.refreshInterval`. Absent for cold slots that have never been activated.
 	ExpiresAt *time.Time `json:"expiresAt,omitempty" url:"expiresAt,omitempty"`
 	// Slot-level UI components. Carries `shortDescription` and `longDescription` (activation copy derived from the parent placement's `refreshInterval`), plus either a `cta` (POST to the slot's activate endpoint) when the slot has no active (non-expired) activation, or a `logoFlare` decoration when it does — `cta` and `logoFlare` are mutually exclusive on a single slot. Omitted for slots of a group placement, which has no activation cycle.
-	Components *kardgosdk.OfferComponents `json:"components,omitempty" url:"components,omitempty"`
+	Components *common.OfferComponents `json:"components,omitempty" url:"components,omitempty"`
 	// Slot-level visual assets. Currently a single `IMG_VIEW` SVG showing the slot's initials, themed via the `--icon-fill` CSS custom property.
 	Assets []*Asset `json:"assets,omitempty" url:"assets,omitempty"`
 	// The set of offers eligible for the user under this slot's content strategy.
@@ -3955,7 +3838,7 @@ func (p *PlacementBatchAttributes) GetExpiresAt() *time.Time {
 	return p.ExpiresAt
 }
 
-func (p *PlacementBatchAttributes) GetComponents() *kardgosdk.OfferComponents {
+func (p *PlacementBatchAttributes) GetComponents() *common.OfferComponents {
 	if p == nil {
 		return nil
 	}
@@ -4020,7 +3903,7 @@ func (p *PlacementBatchAttributes) SetExpiresAt(expiresAt *time.Time) {
 
 // SetComponents sets the Components field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (p *PlacementBatchAttributes) SetComponents(components *kardgosdk.OfferComponents) {
+func (p *PlacementBatchAttributes) SetComponents(components *common.OfferComponents) {
 	p.Components = components
 	p.require(placementBatchAttributesFieldComponents)
 }
@@ -4283,7 +4166,7 @@ var (
 
 type StandardOffer struct {
 	// Offer ID in Kard's system
-	Id            kardgosdk.MongoId             `json:"id" url:"id"`
+	Id            common.MongoId                `json:"id" url:"id"`
 	Attributes    StandardOfferFields           `json:"attributes" url:"attributes"`
 	Relationships *EligibilityOfferRelationship `json:"relationships,omitempty" url:"relationships,omitempty"`
 	// Links for the offer. Returned only when the request sets `includeWebViewLinks=true` on Get Offers By User, Get Placement Content, or Get Locations By User.
@@ -4296,7 +4179,7 @@ type StandardOffer struct {
 	rawJSON         json.RawMessage
 }
 
-func (s *StandardOffer) GetId() kardgosdk.MongoId {
+func (s *StandardOffer) GetId() common.MongoId {
 	if s == nil {
 		return ""
 	}
@@ -4340,7 +4223,7 @@ func (s *StandardOffer) require(field *big.Int) {
 
 // SetId sets the Id field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (s *StandardOffer) SetId(id kardgosdk.MongoId) {
+func (s *StandardOffer) SetId(id common.MongoId) {
 	s.Id = id
 	s.require(standardOfferFieldId)
 }
@@ -4415,7 +4298,7 @@ var (
 
 type StandardOfferCore struct {
 	// Offer ID in Kard's system
-	Id         kardgosdk.MongoId   `json:"id" url:"id"`
+	Id         common.MongoId      `json:"id" url:"id"`
 	Attributes StandardOfferFields `json:"attributes" url:"attributes"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -4425,7 +4308,7 @@ type StandardOfferCore struct {
 	rawJSON         json.RawMessage
 }
 
-func (s *StandardOfferCore) GetId() kardgosdk.MongoId {
+func (s *StandardOfferCore) GetId() common.MongoId {
 	if s == nil {
 		return ""
 	}
@@ -4455,7 +4338,7 @@ func (s *StandardOfferCore) require(field *big.Int) {
 
 // SetId sets the Id field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (s *StandardOfferCore) SetId(id kardgosdk.MongoId) {
+func (s *StandardOfferCore) SetId(id common.MongoId) {
 	s.Id = id
 	s.require(standardOfferCoreFieldId)
 }

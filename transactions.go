@@ -5,7 +5,9 @@ package kard
 import (
 	json "encoding/json"
 	fmt "fmt"
-	internal "github.com/KardFinancial/kard-go-sdk/v28/internal"
+	common "github.com/KardFinancial/kard-go-sdk/v29/common"
+	users "github.com/KardFinancial/kard-go-sdk/v29/common/users"
+	internal "github.com/KardFinancial/kard-go-sdk/v29/internal"
 	big "math/big"
 	time "time"
 )
@@ -33,7 +35,7 @@ type GetEarnedRewardsRequest struct {
 	FilterPaidInFullOnly *bool `json:"-" url:"filter[paidInFullOnly],omitempty"`
 	// Time window for the returned transactions, ending now. Supported values are `12M`, `6M`, `3M`, and `YTD` (since January 1 of the current year). Defaults to `12M` when omitted. Also scopes `lifetimeRewardsInCents`, so the meta total always matches the returned rows.
 	FilterRange *EarnedRewardsRange `json:"-" url:"filter[range],omitempty"`
-	// Comma-separated list of related resources to include in the response. Supported values are `merchant` and `offer`.
+	// Comma-separated list of related resources to include in the response. Supported values are `merchant`, `offer` and `offer.category`. `offer.category` is a relationship path: it includes each offer's category, and the offers themselves, which then link to their category under `relationships`.
 	Include *string `json:"-" url:"include,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -2875,7 +2877,7 @@ var (
 
 type GetEarnedRewardsResponse struct {
 	Data  []*RewardedTransactionUnion `json:"data" url:"data"`
-	Links *Links                      `json:"links" url:"links"`
+	Links *common.Links               `json:"links" url:"links"`
 	// Additional metadata for the earned rewards response.
 	Meta *GetEarnedRewardsMeta `json:"meta" url:"meta"`
 	// Additional resources referenced in the response
@@ -2895,7 +2897,7 @@ func (g *GetEarnedRewardsResponse) GetData() []*RewardedTransactionUnion {
 	return g.Data
 }
 
-func (g *GetEarnedRewardsResponse) GetLinks() *Links {
+func (g *GetEarnedRewardsResponse) GetLinks() *common.Links {
 	if g == nil {
 		return nil
 	}
@@ -2939,7 +2941,7 @@ func (g *GetEarnedRewardsResponse) SetData(data []*RewardedTransactionUnion) {
 
 // SetLinks sets the Links field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetEarnedRewardsResponse) SetLinks(links *Links) {
+func (g *GetEarnedRewardsResponse) SetLinks(links *common.Links) {
 	g.Links = links
 	g.require(getEarnedRewardsResponseFieldLinks)
 }
@@ -3846,7 +3848,7 @@ type RewardedTransactionAttributes struct {
 	// Timestamp representing the month when the transaction has been paid out to issuer
 	PayoutTimestamp *time.Time `json:"payoutTimestamp,omitempty" url:"payoutTimestamp,omitempty"`
 	// UI component data for the reward, built from the offer state persisted on the matched transaction (e.g. a progress bar for progressive and punch-card offers). Omitted when the reward carries no persisted state.
-	Components *OfferComponents `json:"components,omitempty" url:"components,omitempty"`
+	Components *common.OfferComponents `json:"components,omitempty" url:"components,omitempty"`
 	// Post experience survey URL, if available. This will be present for rewards associated with local offers.
 	SurveyUrl *string `json:"surveyUrl,omitempty" url:"surveyUrl,omitempty"`
 
@@ -3900,7 +3902,7 @@ func (r *RewardedTransactionAttributes) GetPayoutTimestamp() *time.Time {
 	return r.PayoutTimestamp
 }
 
-func (r *RewardedTransactionAttributes) GetComponents() *OfferComponents {
+func (r *RewardedTransactionAttributes) GetComponents() *common.OfferComponents {
 	if r == nil {
 		return nil
 	}
@@ -3976,7 +3978,7 @@ func (r *RewardedTransactionAttributes) SetPayoutTimestamp(payoutTimestamp *time
 
 // SetComponents sets the Components field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (r *RewardedTransactionAttributes) SetComponents(components *OfferComponents) {
+func (r *RewardedTransactionAttributes) SetComponents(components *common.OfferComponents) {
 	r.Components = components
 	r.require(rewardedTransactionAttributesFieldComponents)
 }
@@ -4497,6 +4499,193 @@ func (s States) Ptr() *States {
 	return &s
 }
 
+var (
+	transactionCategoryAttributesFieldName = big.NewInt(1 << 0)
+)
+
+type TransactionCategoryAttributes struct {
+	// Name of the category
+	Name common.CategoryOption `json:"name" url:"name"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (t *TransactionCategoryAttributes) GetName() common.CategoryOption {
+	if t == nil {
+		return ""
+	}
+	return t.Name
+}
+
+func (t *TransactionCategoryAttributes) GetExtraProperties() map[string]interface{} {
+	if t == nil {
+		return nil
+	}
+	return t.extraProperties
+}
+
+func (t *TransactionCategoryAttributes) require(field *big.Int) {
+	if t.explicitFields == nil {
+		t.explicitFields = big.NewInt(0)
+	}
+	t.explicitFields.Or(t.explicitFields, field)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TransactionCategoryAttributes) SetName(name common.CategoryOption) {
+	t.Name = name
+	t.require(transactionCategoryAttributesFieldName)
+}
+
+func (t *TransactionCategoryAttributes) UnmarshalJSON(data []byte) error {
+	type unmarshaler TransactionCategoryAttributes
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*t = TransactionCategoryAttributes(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *t)
+	if err != nil {
+		return err
+	}
+	t.extraProperties = extraProperties
+	t.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (t *TransactionCategoryAttributes) MarshalJSON() ([]byte, error) {
+	type embed TransactionCategoryAttributes
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*t),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (t *TransactionCategoryAttributes) String() string {
+	if t == nil {
+		return "<nil>"
+	}
+	if len(t.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(t); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", t)
+}
+
+var (
+	transactionCategoryResourceFieldId         = big.NewInt(1 << 0)
+	transactionCategoryResourceFieldAttributes = big.NewInt(1 << 1)
+)
+
+type TransactionCategoryResource struct {
+	// Category identifier
+	Id string `json:"id" url:"id"`
+	// Category attributes
+	Attributes *TransactionCategoryAttributes `json:"attributes" url:"attributes"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (t *TransactionCategoryResource) GetId() string {
+	if t == nil {
+		return ""
+	}
+	return t.Id
+}
+
+func (t *TransactionCategoryResource) GetAttributes() *TransactionCategoryAttributes {
+	if t == nil {
+		return nil
+	}
+	return t.Attributes
+}
+
+func (t *TransactionCategoryResource) GetExtraProperties() map[string]interface{} {
+	if t == nil {
+		return nil
+	}
+	return t.extraProperties
+}
+
+func (t *TransactionCategoryResource) require(field *big.Int) {
+	if t.explicitFields == nil {
+		t.explicitFields = big.NewInt(0)
+	}
+	t.explicitFields.Or(t.explicitFields, field)
+}
+
+// SetId sets the Id field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TransactionCategoryResource) SetId(id string) {
+	t.Id = id
+	t.require(transactionCategoryResourceFieldId)
+}
+
+// SetAttributes sets the Attributes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TransactionCategoryResource) SetAttributes(attributes *TransactionCategoryAttributes) {
+	t.Attributes = attributes
+	t.require(transactionCategoryResourceFieldAttributes)
+}
+
+func (t *TransactionCategoryResource) UnmarshalJSON(data []byte) error {
+	type unmarshaler TransactionCategoryResource
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*t = TransactionCategoryResource(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *t)
+	if err != nil {
+		return err
+	}
+	t.extraProperties = extraProperties
+	t.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (t *TransactionCategoryResource) MarshalJSON() ([]byte, error) {
+	type embed TransactionCategoryResource
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*t),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (t *TransactionCategoryResource) String() string {
+	if t == nil {
+		return "<nil>"
+	}
+	if len(t.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(t); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", t)
+}
+
 type TransactionClassification string
 
 const (
@@ -4562,6 +4751,7 @@ type TransactionIncludedResource struct {
 	Type     string
 	Merchant *TransactionMerchantResource
 	Offer    *TransactionOfferResource
+	Category *TransactionCategoryResource
 }
 
 func (t *TransactionIncludedResource) GetType() string {
@@ -4583,6 +4773,13 @@ func (t *TransactionIncludedResource) GetOffer() *TransactionOfferResource {
 		return nil
 	}
 	return t.Offer
+}
+
+func (t *TransactionIncludedResource) GetCategory() *TransactionCategoryResource {
+	if t == nil {
+		return nil
+	}
+	return t.Category
 }
 
 func (t *TransactionIncludedResource) UnmarshalJSON(data []byte) error {
@@ -4609,6 +4806,12 @@ func (t *TransactionIncludedResource) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		t.Offer = value
+	case "category":
+		value := new(TransactionCategoryResource)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		t.Category = value
 	}
 	return nil
 }
@@ -4623,12 +4826,16 @@ func (t TransactionIncludedResource) MarshalJSON() ([]byte, error) {
 	if t.Offer != nil {
 		return internal.MarshalJSONWithExtraProperty(t.Offer, "type", "offer")
 	}
+	if t.Category != nil {
+		return internal.MarshalJSONWithExtraProperty(t.Category, "type", "category")
+	}
 	return nil, fmt.Errorf("type %T does not define a non-empty union type", t)
 }
 
 type TransactionIncludedResourceVisitor interface {
 	VisitMerchant(*TransactionMerchantResource) error
 	VisitOffer(*TransactionOfferResource) error
+	VisitCategory(*TransactionCategoryResource) error
 }
 
 func (t *TransactionIncludedResource) Accept(visitor TransactionIncludedResourceVisitor) error {
@@ -4637,6 +4844,9 @@ func (t *TransactionIncludedResource) Accept(visitor TransactionIncludedResource
 	}
 	if t.Offer != nil {
 		return visitor.VisitOffer(t.Offer)
+	}
+	if t.Category != nil {
+		return visitor.VisitCategory(t.Category)
 	}
 	return fmt.Errorf("type %T does not define a non-empty union type", t)
 }
@@ -4651,6 +4861,9 @@ func (t *TransactionIncludedResource) validate() error {
 	}
 	if t.Offer != nil {
 		fields = append(fields, "offer")
+	}
+	if t.Category != nil {
+		fields = append(fields, "category")
 	}
 	if len(fields) == 0 {
 		if t.Type != "" {
@@ -4881,13 +5094,47 @@ func (t *TransactionMerchantResource) String() string {
 	return fmt.Sprintf("%#v", t)
 }
 
+// The offer's own attributes, named as on the standard offer returned by Get Offers By User. Only
+// `purchaseChannel` is always present: the rest are omitted when the offer's record can no longer
+// be read. Attributes that depend on the request or the issuer (`userReward`, `assets`,
+// `websiteUrl`, `description`, `components`) are not reported here.
 var (
-	transactionOfferAttributesFieldPurchaseChannel = big.NewInt(1 << 0)
+	transactionOfferAttributesFieldPurchaseChannel      = big.NewInt(1 << 0)
+	transactionOfferAttributesFieldName                 = big.NewInt(1 << 1)
+	transactionOfferAttributesFieldTerms                = big.NewInt(1 << 2)
+	transactionOfferAttributesFieldMaxRedemptions       = big.NewInt(1 << 3)
+	transactionOfferAttributesFieldStartDate            = big.NewInt(1 << 4)
+	transactionOfferAttributesFieldExpirationDate       = big.NewInt(1 << 5)
+	transactionOfferAttributesFieldIsTargeted           = big.NewInt(1 << 6)
+	transactionOfferAttributesFieldMinTransactionAmount = big.NewInt(1 << 7)
+	transactionOfferAttributesFieldMaxTransactionAmount = big.NewInt(1 << 8)
+	transactionOfferAttributesFieldMinRewardAmount      = big.NewInt(1 << 9)
+	transactionOfferAttributesFieldMaxRewardAmount      = big.NewInt(1 << 10)
 )
 
 type TransactionOfferAttributes struct {
-	// Purchase channels
+	// The purchase channel the reward was earned through, as recorded on the match.
 	PurchaseChannel []string `json:"purchaseChannel" url:"purchaseChannel"`
+	// Name of offer
+	Name *string `json:"name,omitempty" url:"name,omitempty"`
+	// Terms and conditions on offer
+	Terms *string `json:"terms,omitempty" url:"terms,omitempty"`
+	// Maximum times cardholder can redeem offer, if applicable
+	MaxRedemptions *int `json:"maxRedemptions,omitempty" url:"maxRedemptions,omitempty"`
+	// Beginning date of offer (UTC)
+	StartDate *time.Time `json:"startDate,omitempty" url:"startDate,omitempty"`
+	// Expiration date of offer if applicable (UTC)
+	ExpirationDate *time.Time `json:"expirationDate,omitempty" url:"expirationDate,omitempty"`
+	// Whether the offer is targeted to segments of cardholders
+	IsTargeted *bool `json:"isTargeted,omitempty" url:"isTargeted,omitempty"`
+	// Minimum Transaction Amount required to redeem offer, if available on offer
+	MinTransactionAmount *users.Amount `json:"minTransactionAmount,omitempty" url:"minTransactionAmount,omitempty"`
+	// Maximum Transaction Amount allowed to redeem offer, if available on offer
+	MaxTransactionAmount *users.Amount `json:"maxTransactionAmount,omitempty" url:"maxTransactionAmount,omitempty"`
+	// Minimum Reward Amount, if available on offer
+	MinRewardAmount *users.Amount `json:"minRewardAmount,omitempty" url:"minRewardAmount,omitempty"`
+	// Maximum Reward Amount, if available on offer
+	MaxRewardAmount *users.Amount `json:"maxRewardAmount,omitempty" url:"maxRewardAmount,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -4901,6 +5148,76 @@ func (t *TransactionOfferAttributes) GetPurchaseChannel() []string {
 		return nil
 	}
 	return t.PurchaseChannel
+}
+
+func (t *TransactionOfferAttributes) GetName() *string {
+	if t == nil {
+		return nil
+	}
+	return t.Name
+}
+
+func (t *TransactionOfferAttributes) GetTerms() *string {
+	if t == nil {
+		return nil
+	}
+	return t.Terms
+}
+
+func (t *TransactionOfferAttributes) GetMaxRedemptions() *int {
+	if t == nil {
+		return nil
+	}
+	return t.MaxRedemptions
+}
+
+func (t *TransactionOfferAttributes) GetStartDate() *time.Time {
+	if t == nil {
+		return nil
+	}
+	return t.StartDate
+}
+
+func (t *TransactionOfferAttributes) GetExpirationDate() *time.Time {
+	if t == nil {
+		return nil
+	}
+	return t.ExpirationDate
+}
+
+func (t *TransactionOfferAttributes) GetIsTargeted() *bool {
+	if t == nil {
+		return nil
+	}
+	return t.IsTargeted
+}
+
+func (t *TransactionOfferAttributes) GetMinTransactionAmount() *users.Amount {
+	if t == nil {
+		return nil
+	}
+	return t.MinTransactionAmount
+}
+
+func (t *TransactionOfferAttributes) GetMaxTransactionAmount() *users.Amount {
+	if t == nil {
+		return nil
+	}
+	return t.MaxTransactionAmount
+}
+
+func (t *TransactionOfferAttributes) GetMinRewardAmount() *users.Amount {
+	if t == nil {
+		return nil
+	}
+	return t.MinRewardAmount
+}
+
+func (t *TransactionOfferAttributes) GetMaxRewardAmount() *users.Amount {
+	if t == nil {
+		return nil
+	}
+	return t.MaxRewardAmount
 }
 
 func (t *TransactionOfferAttributes) GetExtraProperties() map[string]interface{} {
@@ -4924,13 +5241,91 @@ func (t *TransactionOfferAttributes) SetPurchaseChannel(purchaseChannel []string
 	t.require(transactionOfferAttributesFieldPurchaseChannel)
 }
 
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TransactionOfferAttributes) SetName(name *string) {
+	t.Name = name
+	t.require(transactionOfferAttributesFieldName)
+}
+
+// SetTerms sets the Terms field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TransactionOfferAttributes) SetTerms(terms *string) {
+	t.Terms = terms
+	t.require(transactionOfferAttributesFieldTerms)
+}
+
+// SetMaxRedemptions sets the MaxRedemptions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TransactionOfferAttributes) SetMaxRedemptions(maxRedemptions *int) {
+	t.MaxRedemptions = maxRedemptions
+	t.require(transactionOfferAttributesFieldMaxRedemptions)
+}
+
+// SetStartDate sets the StartDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TransactionOfferAttributes) SetStartDate(startDate *time.Time) {
+	t.StartDate = startDate
+	t.require(transactionOfferAttributesFieldStartDate)
+}
+
+// SetExpirationDate sets the ExpirationDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TransactionOfferAttributes) SetExpirationDate(expirationDate *time.Time) {
+	t.ExpirationDate = expirationDate
+	t.require(transactionOfferAttributesFieldExpirationDate)
+}
+
+// SetIsTargeted sets the IsTargeted field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TransactionOfferAttributes) SetIsTargeted(isTargeted *bool) {
+	t.IsTargeted = isTargeted
+	t.require(transactionOfferAttributesFieldIsTargeted)
+}
+
+// SetMinTransactionAmount sets the MinTransactionAmount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TransactionOfferAttributes) SetMinTransactionAmount(minTransactionAmount *users.Amount) {
+	t.MinTransactionAmount = minTransactionAmount
+	t.require(transactionOfferAttributesFieldMinTransactionAmount)
+}
+
+// SetMaxTransactionAmount sets the MaxTransactionAmount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TransactionOfferAttributes) SetMaxTransactionAmount(maxTransactionAmount *users.Amount) {
+	t.MaxTransactionAmount = maxTransactionAmount
+	t.require(transactionOfferAttributesFieldMaxTransactionAmount)
+}
+
+// SetMinRewardAmount sets the MinRewardAmount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TransactionOfferAttributes) SetMinRewardAmount(minRewardAmount *users.Amount) {
+	t.MinRewardAmount = minRewardAmount
+	t.require(transactionOfferAttributesFieldMinRewardAmount)
+}
+
+// SetMaxRewardAmount sets the MaxRewardAmount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TransactionOfferAttributes) SetMaxRewardAmount(maxRewardAmount *users.Amount) {
+	t.MaxRewardAmount = maxRewardAmount
+	t.require(transactionOfferAttributesFieldMaxRewardAmount)
+}
+
 func (t *TransactionOfferAttributes) UnmarshalJSON(data []byte) error {
-	type unmarshaler TransactionOfferAttributes
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
+	type embed TransactionOfferAttributes
+	var unmarshaler = struct {
+		embed
+		StartDate      *internal.DateTime `json:"startDate,omitempty"`
+		ExpirationDate *internal.DateTime `json:"expirationDate,omitempty"`
+	}{
+		embed: embed(*t),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
 		return err
 	}
-	*t = TransactionOfferAttributes(value)
+	*t = TransactionOfferAttributes(unmarshaler.embed)
+	t.StartDate = unmarshaler.StartDate.TimePtr()
+	t.ExpirationDate = unmarshaler.ExpirationDate.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *t)
 	if err != nil {
 		return err
@@ -4944,8 +5339,12 @@ func (t *TransactionOfferAttributes) MarshalJSON() ([]byte, error) {
 	type embed TransactionOfferAttributes
 	var marshaler = struct {
 		embed
+		StartDate      *internal.DateTime `json:"startDate,omitempty"`
+		ExpirationDate *internal.DateTime `json:"expirationDate,omitempty"`
 	}{
-		embed: embed(*t),
+		embed:          embed(*t),
+		StartDate:      internal.NewOptionalDateTime(t.StartDate),
+		ExpirationDate: internal.NewOptionalDateTime(t.ExpirationDate),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
 	return json.Marshal(explicitMarshaler)
@@ -4967,8 +5366,93 @@ func (t *TransactionOfferAttributes) String() string {
 }
 
 var (
-	transactionOfferResourceFieldId         = big.NewInt(1 << 0)
-	transactionOfferResourceFieldAttributes = big.NewInt(1 << 1)
+	transactionOfferRelationshipsFieldCategory = big.NewInt(1 << 0)
+)
+
+type TransactionOfferRelationships struct {
+	Category *common.RelationshipMultiple `json:"category" url:"category"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (t *TransactionOfferRelationships) GetCategory() *common.RelationshipMultiple {
+	if t == nil {
+		return nil
+	}
+	return t.Category
+}
+
+func (t *TransactionOfferRelationships) GetExtraProperties() map[string]interface{} {
+	if t == nil {
+		return nil
+	}
+	return t.extraProperties
+}
+
+func (t *TransactionOfferRelationships) require(field *big.Int) {
+	if t.explicitFields == nil {
+		t.explicitFields = big.NewInt(0)
+	}
+	t.explicitFields.Or(t.explicitFields, field)
+}
+
+// SetCategory sets the Category field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TransactionOfferRelationships) SetCategory(category *common.RelationshipMultiple) {
+	t.Category = category
+	t.require(transactionOfferRelationshipsFieldCategory)
+}
+
+func (t *TransactionOfferRelationships) UnmarshalJSON(data []byte) error {
+	type unmarshaler TransactionOfferRelationships
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*t = TransactionOfferRelationships(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *t)
+	if err != nil {
+		return err
+	}
+	t.extraProperties = extraProperties
+	t.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (t *TransactionOfferRelationships) MarshalJSON() ([]byte, error) {
+	type embed TransactionOfferRelationships
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*t),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (t *TransactionOfferRelationships) String() string {
+	if t == nil {
+		return "<nil>"
+	}
+	if len(t.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(t); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", t)
+}
+
+var (
+	transactionOfferResourceFieldId            = big.NewInt(1 << 0)
+	transactionOfferResourceFieldAttributes    = big.NewInt(1 << 1)
+	transactionOfferResourceFieldRelationships = big.NewInt(1 << 2)
 )
 
 type TransactionOfferResource struct {
@@ -4976,6 +5460,8 @@ type TransactionOfferResource struct {
 	Id string `json:"id" url:"id"`
 	// Offer attributes
 	Attributes *TransactionOfferAttributes `json:"attributes" url:"attributes"`
+	// The offer's category. Only present when `offer.category` is included and the offer has one.
+	Relationships *TransactionOfferRelationships `json:"relationships,omitempty" url:"relationships,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -4996,6 +5482,13 @@ func (t *TransactionOfferResource) GetAttributes() *TransactionOfferAttributes {
 		return nil
 	}
 	return t.Attributes
+}
+
+func (t *TransactionOfferResource) GetRelationships() *TransactionOfferRelationships {
+	if t == nil {
+		return nil
+	}
+	return t.Relationships
 }
 
 func (t *TransactionOfferResource) GetExtraProperties() map[string]interface{} {
@@ -5024,6 +5517,13 @@ func (t *TransactionOfferResource) SetId(id string) {
 func (t *TransactionOfferResource) SetAttributes(attributes *TransactionOfferAttributes) {
 	t.Attributes = attributes
 	t.require(transactionOfferResourceFieldAttributes)
+}
+
+// SetRelationships sets the Relationships field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TransactionOfferResource) SetRelationships(relationships *TransactionOfferRelationships) {
+	t.Relationships = relationships
+	t.require(transactionOfferResourceFieldRelationships)
 }
 
 func (t *TransactionOfferResource) UnmarshalJSON(data []byte) error {
@@ -6121,10 +6621,10 @@ var (
 )
 
 type TransactionsResponseData struct {
-	Type ResourceType `json:"type" url:"type"`
+	Type common.ResourceType `json:"type" url:"type"`
 	// The request id of the pending job
-	Id         string `json:"id" url:"id"`
-	Attributes *Job   `json:"attributes" url:"attributes"`
+	Id         string      `json:"id" url:"id"`
+	Attributes *common.Job `json:"attributes" url:"attributes"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -6133,7 +6633,7 @@ type TransactionsResponseData struct {
 	rawJSON         json.RawMessage
 }
 
-func (t *TransactionsResponseData) GetType() ResourceType {
+func (t *TransactionsResponseData) GetType() common.ResourceType {
 	if t == nil {
 		return ""
 	}
@@ -6147,7 +6647,7 @@ func (t *TransactionsResponseData) GetId() string {
 	return t.Id
 }
 
-func (t *TransactionsResponseData) GetAttributes() *Job {
+func (t *TransactionsResponseData) GetAttributes() *common.Job {
 	if t == nil {
 		return nil
 	}
@@ -6170,7 +6670,7 @@ func (t *TransactionsResponseData) require(field *big.Int) {
 
 // SetType sets the Type field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransactionsResponseData) SetType(type_ ResourceType) {
+func (t *TransactionsResponseData) SetType(type_ common.ResourceType) {
 	t.Type = type_
 	t.require(transactionsResponseDataFieldType)
 }
@@ -6184,7 +6684,7 @@ func (t *TransactionsResponseData) SetId(id string) {
 
 // SetAttributes sets the Attributes field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TransactionsResponseData) SetAttributes(attributes *Job) {
+func (t *TransactionsResponseData) SetAttributes(attributes *common.Job) {
 	t.Attributes = attributes
 	t.require(transactionsResponseDataFieldAttributes)
 }

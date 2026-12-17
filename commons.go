@@ -2026,7 +2026,6 @@ const (
 	NotificationTypeEmailNotificationPlacementFile NotificationType = "emailNotificationPlacementFile"
 	NotificationTypePayoutReconciliationFile       NotificationType = "payoutReconciliationFile"
 	NotificationTypeAttributionEventsFile          NotificationType = "attributionEventsFile"
-	NotificationTypeUserTransferUpdate             NotificationType = "userTransferUpdate"
 )
 
 func NewNotificationTypeFromString(s string) (NotificationType, error) {
@@ -2049,8 +2048,6 @@ func NewNotificationTypeFromString(s string) (NotificationType, error) {
 		return NotificationTypePayoutReconciliationFile, nil
 	case "attributionEventsFile":
 		return NotificationTypeAttributionEventsFile, nil
-	case "userTransferUpdate":
-		return NotificationTypeUserTransferUpdate, nil
 	}
 	var t NotificationType
 	return "", fmt.Errorf("%s is not a valid %T", s, t)

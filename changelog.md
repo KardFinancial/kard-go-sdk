@@ -1,3 +1,7 @@
+## v28.1.1 - 2026-12-17
+* SDK regeneration
+* Unable to analyze changes with AI, incrementing PATCH version.
+
 ## v28.1.0 - 2026-12-16
 ### Added
 * **`FileTypePayableStatementFile`** — new `FileType` enum value (`"payableStatementFile"`) representing the CSV sent with each payable, containing the transactions it pays plus open transactions through the end of the previous month. `NewFileTypeFromString()` now recognises this value, and `FileMetadataAttribute.FileName`, `PeriodStart`, and `PeriodEnd` are populated for this file type.

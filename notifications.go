@@ -2441,7 +2441,6 @@ type NotificationDataUnion struct {
 	EmailNotificationPlacementFile *EmailNotificationPlacementFileData
 	PayoutReconciliationFile       *PayoutReconciliationFileData
 	AttributionEventsFile          *AttributionEventsFileData
-	UserTransferUpdate             *UserTransferUpdateData
 }
 
 func (n *NotificationDataUnion) GetType() string {
@@ -2514,13 +2513,6 @@ func (n *NotificationDataUnion) GetAttributionEventsFile() *AttributionEventsFil
 	return n.AttributionEventsFile
 }
 
-func (n *NotificationDataUnion) GetUserTransferUpdate() *UserTransferUpdateData {
-	if n == nil {
-		return nil
-	}
-	return n.UserTransferUpdate
-}
-
 func (n *NotificationDataUnion) UnmarshalJSON(data []byte) error {
 	var unmarshaler struct {
 		Type string `json:"type"`
@@ -2587,12 +2579,6 @@ func (n *NotificationDataUnion) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		n.AttributionEventsFile = value
-	case "userTransferUpdate":
-		value := new(UserTransferUpdateData)
-		if err := json.Unmarshal(data, &value); err != nil {
-			return err
-		}
-		n.UserTransferUpdate = value
 	}
 	return nil
 }
@@ -2628,9 +2614,6 @@ func (n NotificationDataUnion) MarshalJSON() ([]byte, error) {
 	if n.AttributionEventsFile != nil {
 		return internal.MarshalJSONWithExtraProperty(n.AttributionEventsFile, "type", "attributionEventsFile")
 	}
-	if n.UserTransferUpdate != nil {
-		return internal.MarshalJSONWithExtraProperty(n.UserTransferUpdate, "type", "userTransferUpdate")
-	}
 	return nil, fmt.Errorf("type %T does not define a non-empty union type", n)
 }
 
@@ -2644,7 +2627,6 @@ type NotificationDataUnionVisitor interface {
 	VisitEmailNotificationPlacementFile(*EmailNotificationPlacementFileData) error
 	VisitPayoutReconciliationFile(*PayoutReconciliationFileData) error
 	VisitAttributionEventsFile(*AttributionEventsFileData) error
-	VisitUserTransferUpdate(*UserTransferUpdateData) error
 }
 
 func (n *NotificationDataUnion) Accept(visitor NotificationDataUnionVisitor) error {
@@ -2674,9 +2656,6 @@ func (n *NotificationDataUnion) Accept(visitor NotificationDataUnionVisitor) err
 	}
 	if n.AttributionEventsFile != nil {
 		return visitor.VisitAttributionEventsFile(n.AttributionEventsFile)
-	}
-	if n.UserTransferUpdate != nil {
-		return visitor.VisitUserTransferUpdate(n.UserTransferUpdate)
 	}
 	return fmt.Errorf("type %T does not define a non-empty union type", n)
 }
@@ -2712,9 +2691,6 @@ func (n *NotificationDataUnion) validate() error {
 	}
 	if n.AttributionEventsFile != nil {
 		fields = append(fields, "attributionEventsFile")
-	}
-	if n.UserTransferUpdate != nil {
-		fields = append(fields, "userTransferUpdate")
 	}
 	if len(fields) == 0 {
 		if n.Type != "" {
@@ -3854,390 +3830,4 @@ func (u *UserReward) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", u)
-}
-
-var (
-	userTransferUpdateAttributesFieldStatus              = big.NewInt(1 << 0)
-	userTransferUpdateAttributesFieldOriginatingIssuerId = big.NewInt(1 << 1)
-	userTransferUpdateAttributesFieldDestinationIssuerId = big.NewInt(1 << 2)
-	userTransferUpdateAttributesFieldCompletedAt         = big.NewInt(1 << 3)
-	userTransferUpdateAttributesFieldFailureReason       = big.NewInt(1 << 4)
-)
-
-type UserTransferUpdateAttributes struct {
-	// The final status of the transfer
-	Status UserTransferUpdateStatus `json:"status" url:"status"`
-	// Child organization the user moved from
-	OriginatingIssuerId string `json:"originatingIssuerId" url:"originatingIssuerId"`
-	// Child organization the user moved to
-	DestinationIssuerId string `json:"destinationIssuerId" url:"destinationIssuerId"`
-	// When the transfer reached `COMPLETED` or `FAILED`
-	CompletedAt time.Time `json:"completedAt" url:"completedAt"`
-	// Why the transfer failed. Only set when `status` is `FAILED`.
-	FailureReason *string `json:"failureReason,omitempty" url:"failureReason,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (u *UserTransferUpdateAttributes) GetStatus() UserTransferUpdateStatus {
-	if u == nil {
-		return ""
-	}
-	return u.Status
-}
-
-func (u *UserTransferUpdateAttributes) GetOriginatingIssuerId() string {
-	if u == nil {
-		return ""
-	}
-	return u.OriginatingIssuerId
-}
-
-func (u *UserTransferUpdateAttributes) GetDestinationIssuerId() string {
-	if u == nil {
-		return ""
-	}
-	return u.DestinationIssuerId
-}
-
-func (u *UserTransferUpdateAttributes) GetCompletedAt() time.Time {
-	if u == nil {
-		return time.Time{}
-	}
-	return u.CompletedAt
-}
-
-func (u *UserTransferUpdateAttributes) GetFailureReason() *string {
-	if u == nil {
-		return nil
-	}
-	return u.FailureReason
-}
-
-func (u *UserTransferUpdateAttributes) GetExtraProperties() map[string]interface{} {
-	if u == nil {
-		return nil
-	}
-	return u.extraProperties
-}
-
-func (u *UserTransferUpdateAttributes) require(field *big.Int) {
-	if u.explicitFields == nil {
-		u.explicitFields = big.NewInt(0)
-	}
-	u.explicitFields.Or(u.explicitFields, field)
-}
-
-// SetStatus sets the Status field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UserTransferUpdateAttributes) SetStatus(status UserTransferUpdateStatus) {
-	u.Status = status
-	u.require(userTransferUpdateAttributesFieldStatus)
-}
-
-// SetOriginatingIssuerId sets the OriginatingIssuerId field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UserTransferUpdateAttributes) SetOriginatingIssuerId(originatingIssuerId string) {
-	u.OriginatingIssuerId = originatingIssuerId
-	u.require(userTransferUpdateAttributesFieldOriginatingIssuerId)
-}
-
-// SetDestinationIssuerId sets the DestinationIssuerId field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UserTransferUpdateAttributes) SetDestinationIssuerId(destinationIssuerId string) {
-	u.DestinationIssuerId = destinationIssuerId
-	u.require(userTransferUpdateAttributesFieldDestinationIssuerId)
-}
-
-// SetCompletedAt sets the CompletedAt field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UserTransferUpdateAttributes) SetCompletedAt(completedAt time.Time) {
-	u.CompletedAt = completedAt
-	u.require(userTransferUpdateAttributesFieldCompletedAt)
-}
-
-// SetFailureReason sets the FailureReason field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UserTransferUpdateAttributes) SetFailureReason(failureReason *string) {
-	u.FailureReason = failureReason
-	u.require(userTransferUpdateAttributesFieldFailureReason)
-}
-
-func (u *UserTransferUpdateAttributes) UnmarshalJSON(data []byte) error {
-	type embed UserTransferUpdateAttributes
-	var unmarshaler = struct {
-		embed
-		CompletedAt *internal.DateTime `json:"completedAt"`
-	}{
-		embed: embed(*u),
-	}
-	if err := json.Unmarshal(data, &unmarshaler); err != nil {
-		return err
-	}
-	*u = UserTransferUpdateAttributes(unmarshaler.embed)
-	u.CompletedAt = unmarshaler.CompletedAt.Time()
-	extraProperties, err := internal.ExtractExtraProperties(data, *u)
-	if err != nil {
-		return err
-	}
-	u.extraProperties = extraProperties
-	u.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (u *UserTransferUpdateAttributes) MarshalJSON() ([]byte, error) {
-	type embed UserTransferUpdateAttributes
-	var marshaler = struct {
-		embed
-		CompletedAt *internal.DateTime `json:"completedAt"`
-	}{
-		embed:       embed(*u),
-		CompletedAt: internal.NewDateTime(u.CompletedAt),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (u *UserTransferUpdateAttributes) String() string {
-	if u == nil {
-		return "<nil>"
-	}
-	if len(u.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(u); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", u)
-}
-
-// Sent to the parent organization once, when a user transfer reaches `COMPLETED` or `FAILED`.
-// Child organizations don't receive it.
-var (
-	userTransferUpdateDataFieldId            = big.NewInt(1 << 0)
-	userTransferUpdateDataFieldAttributes    = big.NewInt(1 << 1)
-	userTransferUpdateDataFieldRelationships = big.NewInt(1 << 2)
-)
-
-type UserTransferUpdateData struct {
-	// The transfer ID. Dedupe on it together with `status`.
-	Id            string                           `json:"id" url:"id"`
-	Attributes    *UserTransferUpdateAttributes    `json:"attributes" url:"attributes"`
-	Relationships *UserTransferUpdateRelationships `json:"relationships" url:"relationships"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (u *UserTransferUpdateData) GetId() string {
-	if u == nil {
-		return ""
-	}
-	return u.Id
-}
-
-func (u *UserTransferUpdateData) GetAttributes() *UserTransferUpdateAttributes {
-	if u == nil {
-		return nil
-	}
-	return u.Attributes
-}
-
-func (u *UserTransferUpdateData) GetRelationships() *UserTransferUpdateRelationships {
-	if u == nil {
-		return nil
-	}
-	return u.Relationships
-}
-
-func (u *UserTransferUpdateData) GetExtraProperties() map[string]interface{} {
-	if u == nil {
-		return nil
-	}
-	return u.extraProperties
-}
-
-func (u *UserTransferUpdateData) require(field *big.Int) {
-	if u.explicitFields == nil {
-		u.explicitFields = big.NewInt(0)
-	}
-	u.explicitFields.Or(u.explicitFields, field)
-}
-
-// SetId sets the Id field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UserTransferUpdateData) SetId(id string) {
-	u.Id = id
-	u.require(userTransferUpdateDataFieldId)
-}
-
-// SetAttributes sets the Attributes field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UserTransferUpdateData) SetAttributes(attributes *UserTransferUpdateAttributes) {
-	u.Attributes = attributes
-	u.require(userTransferUpdateDataFieldAttributes)
-}
-
-// SetRelationships sets the Relationships field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UserTransferUpdateData) SetRelationships(relationships *UserTransferUpdateRelationships) {
-	u.Relationships = relationships
-	u.require(userTransferUpdateDataFieldRelationships)
-}
-
-func (u *UserTransferUpdateData) UnmarshalJSON(data []byte) error {
-	type unmarshaler UserTransferUpdateData
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*u = UserTransferUpdateData(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *u)
-	if err != nil {
-		return err
-	}
-	u.extraProperties = extraProperties
-	u.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (u *UserTransferUpdateData) MarshalJSON() ([]byte, error) {
-	type embed UserTransferUpdateData
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*u),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (u *UserTransferUpdateData) String() string {
-	if u == nil {
-		return "<nil>"
-	}
-	if len(u.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(u); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", u)
-}
-
-var (
-	userTransferUpdateRelationshipsFieldUser = big.NewInt(1 << 0)
-)
-
-type UserTransferUpdateRelationships struct {
-	User *RelationshipSingle `json:"user" url:"user"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (u *UserTransferUpdateRelationships) GetUser() *RelationshipSingle {
-	if u == nil {
-		return nil
-	}
-	return u.User
-}
-
-func (u *UserTransferUpdateRelationships) GetExtraProperties() map[string]interface{} {
-	if u == nil {
-		return nil
-	}
-	return u.extraProperties
-}
-
-func (u *UserTransferUpdateRelationships) require(field *big.Int) {
-	if u.explicitFields == nil {
-		u.explicitFields = big.NewInt(0)
-	}
-	u.explicitFields.Or(u.explicitFields, field)
-}
-
-// SetUser sets the User field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UserTransferUpdateRelationships) SetUser(user *RelationshipSingle) {
-	u.User = user
-	u.require(userTransferUpdateRelationshipsFieldUser)
-}
-
-func (u *UserTransferUpdateRelationships) UnmarshalJSON(data []byte) error {
-	type unmarshaler UserTransferUpdateRelationships
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*u = UserTransferUpdateRelationships(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *u)
-	if err != nil {
-		return err
-	}
-	u.extraProperties = extraProperties
-	u.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (u *UserTransferUpdateRelationships) MarshalJSON() ([]byte, error) {
-	type embed UserTransferUpdateRelationships
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*u),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (u *UserTransferUpdateRelationships) String() string {
-	if u == nil {
-		return "<nil>"
-	}
-	if len(u.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(u); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", u)
-}
-
-type UserTransferUpdateStatus string
-
-const (
-	UserTransferUpdateStatusCompleted UserTransferUpdateStatus = "COMPLETED"
-	UserTransferUpdateStatusFailed    UserTransferUpdateStatus = "FAILED"
-)
-
-func NewUserTransferUpdateStatusFromString(s string) (UserTransferUpdateStatus, error) {
-	switch s {
-	case "COMPLETED":
-		return UserTransferUpdateStatusCompleted, nil
-	case "FAILED":
-		return UserTransferUpdateStatusFailed, nil
-	}
-	var t UserTransferUpdateStatus
-	return "", fmt.Errorf("%s is not a valid %T", s, t)
-}
-
-func (u UserTransferUpdateStatus) Ptr() *UserTransferUpdateStatus {
-	return &u
 }

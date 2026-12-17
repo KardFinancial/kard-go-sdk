@@ -181,10 +181,11 @@ var (
 	getOffersByUserRequestFieldFilterCategory        = big.NewInt(1 << 5)
 	getOffersByUserRequestFieldFilterIsTargeted      = big.NewInt(1 << 6)
 	getOffersByUserRequestFieldFilterHasInteracted   = big.NewInt(1 << 7)
-	getOffersByUserRequestFieldSort                  = big.NewInt(1 << 8)
-	getOffersByUserRequestFieldInclude               = big.NewInt(1 << 9)
-	getOffersByUserRequestFieldSupportedComponents   = big.NewInt(1 << 10)
-	getOffersByUserRequestFieldIncludeWebViewLinks   = big.NewInt(1 << 11)
+	getOffersByUserRequestFieldFilterCanRedeem       = big.NewInt(1 << 8)
+	getOffersByUserRequestFieldSort                  = big.NewInt(1 << 9)
+	getOffersByUserRequestFieldInclude               = big.NewInt(1 << 10)
+	getOffersByUserRequestFieldSupportedComponents   = big.NewInt(1 << 11)
+	getOffersByUserRequestFieldIncludeWebViewLinks   = big.NewInt(1 << 12)
 )
 
 type GetOffersByUserRequest struct {
@@ -196,8 +197,11 @@ type GetOffersByUserRequest struct {
 	FilterPurchaseChannel []*kardgosdk.PurchaseChannel `json:"-" url:"filter[purchaseChannel],omitempty"`
 	FilterCategory        *kardgosdk.CategoryOption    `json:"-" url:"filter[category],omitempty"`
 	FilterIsTargeted      *bool                        `json:"-" url:"filter[isTargeted],omitempty"`
+	// Deprecated: use `filter[canRedeem]`, which also returns offers that do not require attribution and gives display-always offers no priority. This filter keeps working.
 	// When `true`, returns only offers the user has interacted with. First come offers that require an `ACTIVATE` attribution event and that the user has activated. Then come offers that require attribution with only an `IMPRESSION` event: viewing them through this endpoint logs that impression, so they need no prior event. When `false` or omitted, no interaction filter applies.
 	FilterHasInteracted *bool `json:"-" url:"filter[hasInteracted],omitempty"`
+	// When `true`, returns the kinds of offers `filter[hasInteracted]=true` returns, plus offers that do not require attribution, including offers that only use optional events such as `BOOST`. Offers that require an `ACTIVATE` event the user has activated come first. Unlike `filter[hasInteracted]`, display-always offers get no priority, so one can be left out when another offer takes its merchant channel slot. When both filters are `true`, `filter[hasInteracted]` applies. When `false` or omitted, no redeemability filter applies.
+	FilterCanRedeem *bool `json:"-" url:"filter[canRedeem],omitempty"`
 	// If provided, response will be sorted by the specified fields
 	Sort []*OfferSortOptions `json:"-" url:"sort,omitempty"`
 	// CSV list of included resources in the response (e.g "categories"). Allowed value is `categories`.
@@ -272,6 +276,13 @@ func (g *GetOffersByUserRequest) SetFilterIsTargeted(filterIsTargeted *bool) {
 func (g *GetOffersByUserRequest) SetFilterHasInteracted(filterHasInteracted *bool) {
 	g.FilterHasInteracted = filterHasInteracted
 	g.require(getOffersByUserRequestFieldFilterHasInteracted)
+}
+
+// SetFilterCanRedeem sets the FilterCanRedeem field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetOffersByUserRequest) SetFilterCanRedeem(filterCanRedeem *bool) {
+	g.FilterCanRedeem = filterCanRedeem
+	g.require(getOffersByUserRequestFieldFilterCanRedeem)
 }
 
 // SetSort sets the Sort field and marks it as non-optional;
@@ -2436,6 +2447,154 @@ func (l *LocationsResponseObject) String() string {
 	return fmt.Sprintf("%#v", l)
 }
 
+// Attribution event that activates an offer
+type OfferActivationType string
+
+const (
+	// The user activates the offer, for example by tapping it.
+	OfferActivationTypeActivate OfferActivationType = "ACTIVATE"
+	// The user is shown the offer.
+	OfferActivationTypeImpression OfferActivationType = "IMPRESSION"
+	// Reserved for future use; not returned today.
+	OfferActivationTypeCustom OfferActivationType = "CUSTOM"
+)
+
+func NewOfferActivationTypeFromString(s string) (OfferActivationType, error) {
+	switch s {
+	case "ACTIVATE":
+		return OfferActivationTypeActivate, nil
+	case "IMPRESSION":
+		return OfferActivationTypeImpression, nil
+	case "CUSTOM":
+		return OfferActivationTypeCustom, nil
+	}
+	var t OfferActivationType
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (o OfferActivationType) Ptr() *OfferActivationType {
+	return &o
+}
+
+var (
+	offerAttributionFieldIsRequired           = big.NewInt(1 << 0)
+	offerAttributionFieldActivationType       = big.NewInt(1 << 1)
+	offerAttributionFieldInvalidationInterval = big.NewInt(1 << 2)
+)
+
+type OfferAttribution struct {
+	// True when the offer requires an attribution event. With an `activationType`, the offer starts for the user only once that event happens (see `effectiveStartDate`).
+	IsRequired bool `json:"isRequired" url:"isRequired"`
+	// Attribution event that activates the offer. Omitted when no event activates it.
+	ActivationType *OfferActivationType `json:"activationType,omitempty" url:"activationType,omitempty"`
+	// ISO 8601 duration after which an activation event expires, for example `P30D`.
+	InvalidationInterval *string `json:"invalidationInterval,omitempty" url:"invalidationInterval,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (o *OfferAttribution) GetIsRequired() bool {
+	if o == nil {
+		return false
+	}
+	return o.IsRequired
+}
+
+func (o *OfferAttribution) GetActivationType() *OfferActivationType {
+	if o == nil {
+		return nil
+	}
+	return o.ActivationType
+}
+
+func (o *OfferAttribution) GetInvalidationInterval() *string {
+	if o == nil {
+		return nil
+	}
+	return o.InvalidationInterval
+}
+
+func (o *OfferAttribution) GetExtraProperties() map[string]interface{} {
+	if o == nil {
+		return nil
+	}
+	return o.extraProperties
+}
+
+func (o *OfferAttribution) require(field *big.Int) {
+	if o.explicitFields == nil {
+		o.explicitFields = big.NewInt(0)
+	}
+	o.explicitFields.Or(o.explicitFields, field)
+}
+
+// SetIsRequired sets the IsRequired field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OfferAttribution) SetIsRequired(isRequired bool) {
+	o.IsRequired = isRequired
+	o.require(offerAttributionFieldIsRequired)
+}
+
+// SetActivationType sets the ActivationType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OfferAttribution) SetActivationType(activationType *OfferActivationType) {
+	o.ActivationType = activationType
+	o.require(offerAttributionFieldActivationType)
+}
+
+// SetInvalidationInterval sets the InvalidationInterval field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OfferAttribution) SetInvalidationInterval(invalidationInterval *string) {
+	o.InvalidationInterval = invalidationInterval
+	o.require(offerAttributionFieldInvalidationInterval)
+}
+
+func (o *OfferAttribution) UnmarshalJSON(data []byte) error {
+	type unmarshaler OfferAttribution
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*o = OfferAttribution(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *o)
+	if err != nil {
+		return err
+	}
+	o.extraProperties = extraProperties
+	o.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (o *OfferAttribution) MarshalJSON() ([]byte, error) {
+	type embed OfferAttribution
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*o),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, o.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (o *OfferAttribution) String() string {
+	if o == nil {
+		return "<nil>"
+	}
+	if len(o.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(o.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(o); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", o)
+}
+
 var (
 	offerCommonFieldsFieldTerms                = big.NewInt(1 << 0)
 	offerCommonFieldsFieldMaxRedemptions       = big.NewInt(1 << 1)
@@ -2444,15 +2603,20 @@ var (
 	offerCommonFieldsFieldUserReward           = big.NewInt(1 << 4)
 	offerCommonFieldsFieldAssets               = big.NewInt(1 << 5)
 	offerCommonFieldsFieldStartDate            = big.NewInt(1 << 6)
-	offerCommonFieldsFieldExpirationDate       = big.NewInt(1 << 7)
-	offerCommonFieldsFieldIsTargeted           = big.NewInt(1 << 8)
-	offerCommonFieldsFieldMinTransactionAmount = big.NewInt(1 << 9)
-	offerCommonFieldsFieldMaxTransactionAmount = big.NewInt(1 << 10)
-	offerCommonFieldsFieldMinRewardAmount      = big.NewInt(1 << 11)
-	offerCommonFieldsFieldMaxRewardAmount      = big.NewInt(1 << 12)
-	offerCommonFieldsFieldWebsiteUrl           = big.NewInt(1 << 13)
-	offerCommonFieldsFieldDescription          = big.NewInt(1 << 14)
-	offerCommonFieldsFieldComponents           = big.NewInt(1 << 15)
+	offerCommonFieldsFieldEffectiveStartDate   = big.NewInt(1 << 7)
+	offerCommonFieldsFieldActivatedDate        = big.NewInt(1 << 8)
+	offerCommonFieldsFieldBoostedDate          = big.NewInt(1 << 9)
+	offerCommonFieldsFieldDeactivationDate     = big.NewInt(1 << 10)
+	offerCommonFieldsFieldAttribution          = big.NewInt(1 << 11)
+	offerCommonFieldsFieldExpirationDate       = big.NewInt(1 << 12)
+	offerCommonFieldsFieldIsTargeted           = big.NewInt(1 << 13)
+	offerCommonFieldsFieldMinTransactionAmount = big.NewInt(1 << 14)
+	offerCommonFieldsFieldMaxTransactionAmount = big.NewInt(1 << 15)
+	offerCommonFieldsFieldMinRewardAmount      = big.NewInt(1 << 16)
+	offerCommonFieldsFieldMaxRewardAmount      = big.NewInt(1 << 17)
+	offerCommonFieldsFieldWebsiteUrl           = big.NewInt(1 << 18)
+	offerCommonFieldsFieldDescription          = big.NewInt(1 << 19)
+	offerCommonFieldsFieldComponents           = big.NewInt(1 << 20)
 )
 
 type OfferCommonFields struct {
@@ -2468,6 +2632,16 @@ type OfferCommonFields struct {
 	Assets []*Asset `json:"assets" url:"assets"`
 	// Beginning date of offer (UTC)
 	StartDate time.Time `json:"startDate" url:"startDate"`
+	// Date the offer starts for this user (UTC). Equals `startDate` unless the offer requires an `ACTIVATE` or `IMPRESSION` attribution event (see `attribution`). For such an offer it is `null` until the user has that event, then the later of `startDate` and `activatedDate`. Omitted when the user's attribution events could not be loaded for an offer that requires one.
+	EffectiveStartDate *time.Time `json:"effectiveStartDate,omitempty" url:"effectiveStartDate,omitempty"`
+	// Date of the user's earliest still-valid attribution event matching `attribution.activationType` (UTC). Omitted when the user has no such event, the offer has no `activationType`, or the events could not be loaded. `VIEW` events never count.
+	ActivatedDate *time.Time `json:"activatedDate,omitempty" url:"activatedDate,omitempty"`
+	// Date of the user's earliest still-valid `BOOST` attribution event (UTC), for offers boosted by a `BOOST` event. Omitted when the user has no such event or the events could not be loaded.
+	BoostedDate *time.Time `json:"boostedDate,omitempty" url:"boostedDate,omitempty"`
+	// Date the user's activation expires (UTC): the latest still-valid activation event plus `attribution.invalidationInterval`. Omitted when the offer is not activated, has no invalidation interval, or the events could not be loaded.
+	DeactivationDate *time.Time `json:"deactivationDate,omitempty" url:"deactivationDate,omitempty"`
+	// How the offer uses attribution events. Omitted when the offer has no attribution configuration.
+	Attribution *OfferAttribution `json:"attribution,omitempty" url:"attribution,omitempty"`
 	// Expiration date of offer if applicable (UTC)
 	ExpirationDate time.Time `json:"expirationDate" url:"expirationDate"`
 	// True returns only targeted offers, false returns only non-targeted offers
@@ -2541,6 +2715,41 @@ func (o *OfferCommonFields) GetStartDate() time.Time {
 		return time.Time{}
 	}
 	return o.StartDate
+}
+
+func (o *OfferCommonFields) GetEffectiveStartDate() *time.Time {
+	if o == nil {
+		return nil
+	}
+	return o.EffectiveStartDate
+}
+
+func (o *OfferCommonFields) GetActivatedDate() *time.Time {
+	if o == nil {
+		return nil
+	}
+	return o.ActivatedDate
+}
+
+func (o *OfferCommonFields) GetBoostedDate() *time.Time {
+	if o == nil {
+		return nil
+	}
+	return o.BoostedDate
+}
+
+func (o *OfferCommonFields) GetDeactivationDate() *time.Time {
+	if o == nil {
+		return nil
+	}
+	return o.DeactivationDate
+}
+
+func (o *OfferCommonFields) GetAttribution() *OfferAttribution {
+	if o == nil {
+		return nil
+	}
+	return o.Attribution
 }
 
 func (o *OfferCommonFields) GetExpirationDate() time.Time {
@@ -2669,6 +2878,41 @@ func (o *OfferCommonFields) SetStartDate(startDate time.Time) {
 	o.require(offerCommonFieldsFieldStartDate)
 }
 
+// SetEffectiveStartDate sets the EffectiveStartDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OfferCommonFields) SetEffectiveStartDate(effectiveStartDate *time.Time) {
+	o.EffectiveStartDate = effectiveStartDate
+	o.require(offerCommonFieldsFieldEffectiveStartDate)
+}
+
+// SetActivatedDate sets the ActivatedDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OfferCommonFields) SetActivatedDate(activatedDate *time.Time) {
+	o.ActivatedDate = activatedDate
+	o.require(offerCommonFieldsFieldActivatedDate)
+}
+
+// SetBoostedDate sets the BoostedDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OfferCommonFields) SetBoostedDate(boostedDate *time.Time) {
+	o.BoostedDate = boostedDate
+	o.require(offerCommonFieldsFieldBoostedDate)
+}
+
+// SetDeactivationDate sets the DeactivationDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OfferCommonFields) SetDeactivationDate(deactivationDate *time.Time) {
+	o.DeactivationDate = deactivationDate
+	o.require(offerCommonFieldsFieldDeactivationDate)
+}
+
+// SetAttribution sets the Attribution field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OfferCommonFields) SetAttribution(attribution *OfferAttribution) {
+	o.Attribution = attribution
+	o.require(offerCommonFieldsFieldAttribution)
+}
+
 // SetExpirationDate sets the ExpirationDate field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (o *OfferCommonFields) SetExpirationDate(expirationDate time.Time) {
@@ -2736,8 +2980,12 @@ func (o *OfferCommonFields) UnmarshalJSON(data []byte) error {
 	type embed OfferCommonFields
 	var unmarshaler = struct {
 		embed
-		StartDate      *internal.DateTime `json:"startDate"`
-		ExpirationDate *internal.DateTime `json:"expirationDate"`
+		StartDate          *internal.DateTime `json:"startDate"`
+		EffectiveStartDate *internal.DateTime `json:"effectiveStartDate,omitempty"`
+		ActivatedDate      *internal.DateTime `json:"activatedDate,omitempty"`
+		BoostedDate        *internal.DateTime `json:"boostedDate,omitempty"`
+		DeactivationDate   *internal.DateTime `json:"deactivationDate,omitempty"`
+		ExpirationDate     *internal.DateTime `json:"expirationDate"`
 	}{
 		embed: embed(*o),
 	}
@@ -2746,6 +2994,10 @@ func (o *OfferCommonFields) UnmarshalJSON(data []byte) error {
 	}
 	*o = OfferCommonFields(unmarshaler.embed)
 	o.StartDate = unmarshaler.StartDate.Time()
+	o.EffectiveStartDate = unmarshaler.EffectiveStartDate.TimePtr()
+	o.ActivatedDate = unmarshaler.ActivatedDate.TimePtr()
+	o.BoostedDate = unmarshaler.BoostedDate.TimePtr()
+	o.DeactivationDate = unmarshaler.DeactivationDate.TimePtr()
 	o.ExpirationDate = unmarshaler.ExpirationDate.Time()
 	extraProperties, err := internal.ExtractExtraProperties(data, *o)
 	if err != nil {
@@ -2760,12 +3012,20 @@ func (o *OfferCommonFields) MarshalJSON() ([]byte, error) {
 	type embed OfferCommonFields
 	var marshaler = struct {
 		embed
-		StartDate      *internal.DateTime `json:"startDate"`
-		ExpirationDate *internal.DateTime `json:"expirationDate"`
+		StartDate          *internal.DateTime `json:"startDate"`
+		EffectiveStartDate *internal.DateTime `json:"effectiveStartDate,omitempty"`
+		ActivatedDate      *internal.DateTime `json:"activatedDate,omitempty"`
+		BoostedDate        *internal.DateTime `json:"boostedDate,omitempty"`
+		DeactivationDate   *internal.DateTime `json:"deactivationDate,omitempty"`
+		ExpirationDate     *internal.DateTime `json:"expirationDate"`
 	}{
-		embed:          embed(*o),
-		StartDate:      internal.NewDateTime(o.StartDate),
-		ExpirationDate: internal.NewDateTime(o.ExpirationDate),
+		embed:              embed(*o),
+		StartDate:          internal.NewDateTime(o.StartDate),
+		EffectiveStartDate: internal.NewOptionalDateTime(o.EffectiveStartDate),
+		ActivatedDate:      internal.NewOptionalDateTime(o.ActivatedDate),
+		BoostedDate:        internal.NewOptionalDateTime(o.BoostedDate),
+		DeactivationDate:   internal.NewOptionalDateTime(o.DeactivationDate),
+		ExpirationDate:     internal.NewDateTime(o.ExpirationDate),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, o.explicitFields)
 	return json.Marshal(explicitMarshaler)

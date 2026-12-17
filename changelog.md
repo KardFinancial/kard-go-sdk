@@ -1,3 +1,10 @@
+## v28.2.0 - 2026-12-17
+### Added
+* **`OfferAttribution`** — new struct describing how an offer uses attribution events, with fields `IsRequired`, `ActivationType`, and `InvalidationInterval`.
+* **`OfferActivationType`** — new enum (`ACTIVATE`, `IMPRESSION`, `CUSTOM`) representing the attribution event that activates an offer; construct values with `NewOfferActivationTypeFromString()`.
+* **`OfferCommonFields.EffectiveStartDate`, `ActivatedDate`, `BoostedDate`, `DeactivationDate`, and `Attribution`** — new optional fields on every offer response carrying per-user attribution state and the effective start date after activation.
+* **`GetOffersByUserRequest.FilterCanRedeem`** — new optional filter (set via `SetFilterCanRedeem`) that returns offers the user can redeem, including those that require no attribution; supersedes `FilterHasInteracted`, which is now deprecated.
+
 ## v28.1.1 - 2026-12-17
 * SDK regeneration
 * Unable to analyze changes with AI, incrementing PATCH version.

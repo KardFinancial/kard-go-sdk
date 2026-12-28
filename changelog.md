@@ -1,3 +1,10 @@
+## v29.2.0 - 2026-12-28
+### Added
+* **`AttributionMediumPreLogin`** — new `AttributionMedium` constant (`"PRE_LOGIN"`) in the `issuers` package, recognized by `NewAttributionMediumFromString()`.
+* **`OfferMediumPreLogin`** — new `OfferMedium` constant (`"PRE_LOGIN"`) in the `users` package, recognized by `NewOfferMediumFromString()`.
+* **`AttributionState.Source` and `AttributionState.Channel`** — two new optional `*string` fields for free-text attribution context; `Source` names where the event came from (e.g. a specific email or pre-login page) and `Channel` names where it took place (e.g. website or mobile app).
+* **`GetSource()`, `GetChannel()`, `SetSource()`, and `SetChannel()`** — new accessor and mutator methods on `AttributionState` for the new `Source` and `Channel` fields.
+
 ## v29.1.0 - 2026-12-17
 ### Added
 * **`OfferAttribution.DeactivationDate`** — new optional `*time.Time` field indicating when the user's attribution on an offer expires (UTC); access via `GetDeactivationDate()` and set explicitly via `SetDeactivationDate()`.

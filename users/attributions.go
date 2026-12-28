@@ -1055,6 +1055,8 @@ var (
 	attributionStateFieldFilters     = big.NewInt(1 << 1)
 	attributionStateFieldPlacementId = big.NewInt(1 << 2)
 	attributionStateFieldSlotId      = big.NewInt(1 << 3)
+	attributionStateFieldSource      = big.NewInt(1 << 4)
+	attributionStateFieldChannel     = big.NewInt(1 << 5)
 )
 
 type AttributionState struct {
@@ -1066,6 +1068,14 @@ type AttributionState struct {
 	PlacementId *string `json:"placementId,omitempty" url:"placementId,omitempty"`
 	// Stable identifier for the slot within the placement
 	SlotId *string `json:"slotId,omitempty" url:"slotId,omitempty"`
+	// Free text naming where the attribution event came from, such as a specific email
+	// or a pre-login page. Included in your attribution event files
+	// and returned in `state` when you list attributions.
+	Source *string `json:"source,omitempty" url:"source,omitempty"`
+	// Free text naming where the attribution event took place, such as your website or
+	// your mobile app. Included in your attribution event files
+	// and returned in `state` when you list attributions.
+	Channel *string `json:"channel,omitempty" url:"channel,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1100,6 +1110,20 @@ func (a *AttributionState) GetSlotId() *string {
 		return nil
 	}
 	return a.SlotId
+}
+
+func (a *AttributionState) GetSource() *string {
+	if a == nil {
+		return nil
+	}
+	return a.Source
+}
+
+func (a *AttributionState) GetChannel() *string {
+	if a == nil {
+		return nil
+	}
+	return a.Channel
 }
 
 func (a *AttributionState) GetExtraProperties() map[string]interface{} {
@@ -1142,6 +1166,20 @@ func (a *AttributionState) SetPlacementId(placementId *string) {
 func (a *AttributionState) SetSlotId(slotId *string) {
 	a.SlotId = slotId
 	a.require(attributionStateFieldSlotId)
+}
+
+// SetSource sets the Source field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AttributionState) SetSource(source *string) {
+	a.Source = source
+	a.require(attributionStateFieldSource)
+}
+
+// SetChannel sets the Channel field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AttributionState) SetChannel(channel *string) {
+	a.Channel = channel
+	a.require(attributionStateFieldChannel)
 }
 
 func (a *AttributionState) UnmarshalJSON(data []byte) error {
@@ -2393,12 +2431,13 @@ func (o *OfferAttributionRequest) String() string {
 type OfferMedium string
 
 const (
-	OfferMediumBrowse OfferMedium = "BROWSE"
-	OfferMediumEmail  OfferMedium = "EMAIL"
-	OfferMediumMap    OfferMedium = "MAP"
-	OfferMediumSearch OfferMedium = "SEARCH"
-	OfferMediumCta    OfferMedium = "CTA"
-	OfferMediumPush   OfferMedium = "PUSH"
+	OfferMediumBrowse   OfferMedium = "BROWSE"
+	OfferMediumEmail    OfferMedium = "EMAIL"
+	OfferMediumMap      OfferMedium = "MAP"
+	OfferMediumSearch   OfferMedium = "SEARCH"
+	OfferMediumCta      OfferMedium = "CTA"
+	OfferMediumPush     OfferMedium = "PUSH"
+	OfferMediumPreLogin OfferMedium = "PRE_LOGIN"
 )
 
 func NewOfferMediumFromString(s string) (OfferMedium, error) {
@@ -2415,6 +2454,8 @@ func NewOfferMediumFromString(s string) (OfferMedium, error) {
 		return OfferMediumCta, nil
 	case "PUSH":
 		return OfferMediumPush, nil
+	case "PRE_LOGIN":
+		return OfferMediumPreLogin, nil
 	}
 	var t OfferMedium
 	return "", fmt.Errorf("%s is not a valid %T", s, t)

@@ -153,12 +153,13 @@ func (l *ListAttributionsRequest) SetPageSize(pageSize *int) {
 type AttributionMedium string
 
 const (
-	AttributionMediumBrowse AttributionMedium = "BROWSE"
-	AttributionMediumEmail  AttributionMedium = "EMAIL"
-	AttributionMediumMap    AttributionMedium = "MAP"
-	AttributionMediumSearch AttributionMedium = "SEARCH"
-	AttributionMediumCta    AttributionMedium = "CTA"
-	AttributionMediumPush   AttributionMedium = "PUSH"
+	AttributionMediumBrowse   AttributionMedium = "BROWSE"
+	AttributionMediumEmail    AttributionMedium = "EMAIL"
+	AttributionMediumMap      AttributionMedium = "MAP"
+	AttributionMediumSearch   AttributionMedium = "SEARCH"
+	AttributionMediumCta      AttributionMedium = "CTA"
+	AttributionMediumPush     AttributionMedium = "PUSH"
+	AttributionMediumPreLogin AttributionMedium = "PRE_LOGIN"
 )
 
 func NewAttributionMediumFromString(s string) (AttributionMedium, error) {
@@ -175,6 +176,8 @@ func NewAttributionMediumFromString(s string) (AttributionMedium, error) {
 		return AttributionMediumCta, nil
 	case "PUSH":
 		return AttributionMediumPush, nil
+	case "PRE_LOGIN":
+		return AttributionMediumPreLogin, nil
 	}
 	var t AttributionMedium
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -487,7 +490,7 @@ type IssuerNotificationAttributionAttributes struct {
 	EventDate time.Time `json:"eventDate" url:"eventDate"`
 	// When Kard recorded the event
 	CreatedAt time.Time `json:"createdAt" url:"createdAt"`
-	// Placement context, present only when you sent it
+	// Placement context, plus `source` and `channel`. Each field is present only when you sent it.
 	State *users.AttributionState `json:"state,omitempty" url:"state,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -900,7 +903,7 @@ type IssuerOfferAttributionAttributes struct {
 	EventDate time.Time `json:"eventDate" url:"eventDate"`
 	// When Kard recorded the event
 	CreatedAt time.Time `json:"createdAt" url:"createdAt"`
-	// Placement context, present only when you sent it
+	// Placement context, plus `source` and `channel`. Each field is present only when you sent it.
 	State *users.AttributionState `json:"state,omitempty" url:"state,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -1313,7 +1316,7 @@ type IssuerPlacementSlotAttributionAttributes struct {
 	EventDate time.Time `json:"eventDate" url:"eventDate"`
 	// When Kard recorded the event
 	CreatedAt time.Time `json:"createdAt" url:"createdAt"`
-	// Placement context, present only when you sent it
+	// Placement context, plus `source` and `channel`. Each field is present only when you sent it.
 	State *users.AttributionState `json:"state,omitempty" url:"state,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted

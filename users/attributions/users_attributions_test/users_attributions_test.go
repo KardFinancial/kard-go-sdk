@@ -115,6 +115,26 @@ func TestUsersAttributionsCreateWithWireMock(
 				},
 			},
 			&users.CreateAttributionRequestUnion{
+				OfferAttribution: &users.OfferAttributionRequest{
+					Attributes: &users.OfferAttributionAttributes{
+						EntityId:  "60e4ba1da31c5a22a144c078",
+						EventCode: users.EventCodeImpression,
+						Medium:    users.OfferMediumPreLogin,
+						EventDate: kard.MustParseDateTime(
+							"2025-01-01T00:00:00Z",
+						),
+						State: &users.AttributionState{
+							Source: kard.String(
+								"rewards-landing-page",
+							),
+							Channel: kard.String(
+								"mobile-app",
+							),
+						},
+					},
+				},
+			},
+			&users.CreateAttributionRequestUnion{
 				NotificationAttribution: &users.NotificationAttributionRequest{
 					Attributes: &users.NotificationAttributionAttributes{
 						EntityId:  "60e4ba1da31c5a22a144c076",
